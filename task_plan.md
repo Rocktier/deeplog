@@ -104,7 +104,9 @@ Phase 1（需求整合 & 规划体系建立）— 进行中
 |-------|---------|------------|
 | 目录名大小写不一致（deeplog vs Deeplog） | 1 | 以实际创建的 `Deeplog`（大写 D）为准 |
 | `swift package describe` 报 `sandbox-exec: Operation not permitted` | 1 | 执行环境沙箱限制，加 `--disable-sandbox` 标志 |
-| `xcodegen` 报 `Unknown Target type: app_extension` | 1 | 类型名改为 `appExtension` |
+| `xcodegen` 报 `Unknown Target type: app_extension` | 1-3 | 该 xcodegen 2.46 精简版只支持 application/framework/bundle；Widget 源码保留，README 写明在 Xcode 手动添加 Widget Extension |
+| `swift test` 报 `no such module 'XCTest'` | 1 | 本机 Command Line Tools 无 XCTest；改用零依赖纯 Swift 测试 runner（`swift run CoreTests`） |
+| Swift 6 报静态变量非并发安全 | 1 | 给 TestRunner 加 `@MainActor` |
 
 ## Notes
 

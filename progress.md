@@ -20,6 +20,31 @@
   - `progress.md`（创建）
   - `docs/superpowers/specs/`（目录创建）
 
+### Phase 3: 实现计划
+- **Status:** complete
+- Actions taken:
+  - writing-plans 生成 13 个 Task 的实现计划
+  - 用户选择「本会话直接干」
+- Files created/modified:
+  - `docs/plans/2026-11-27-deeplog-implementation.md`
+
+### Phase 4: 工程搭建 & 核心功能实现（第一批 Task 1-3 完成）
+- **Status:** in_progress
+- Actions taken:
+  - Task 1: git init + 关联 Rocktier/deeplog；建 SwiftPM 三包 + XcodeGen 工程；commit `5c8d1f0`
+  - Task 2: Project / PracticeSession 模型 + 纯 Swift 测试 runner；commit `7f35037`
+  - Task 3: TimerEngine 绝对时间戳计时引擎；commit `999d1e7`
+  - 关键适配：本机无 XCTest（仅 Command Line Tools）→ 改用零依赖纯 Swift 测试 runner；xcodegen 2.46 精简版不支持 Widget target → Widget 源码保留，README 写明在 Xcode 里手动添加
+- Files created/modified:
+  - `.gitignore`, `Package.swift`, `project.yml`, `Deeplog.xcodeproj/project.pbxproj`
+  - `Packages/DeeplogCore/Package.swift`, `Sources/DeeplogCore/{Models,TimerEngine}.swift`
+  - `Packages/DeeplogCore/Tests/CoreTests/{Assert,main}.swift`
+  - `Packages/DeeplogData/Package.swift`, `Packages/DeeplogUI/Package.swift`
+  - `Sources/DeeplogApp/DeeplogApp.swift`, `Sources/DeeplogWidget/DeeplogWidget.swift`
+- Test Results:
+  - Task 2: 4 passed / 0 failed
+  - Task 3: 12 passed / 0 failed
+
 ### Phase 2: 设计（superpowers-brainstorming 门槛）
 - **Status:** in_progress（等待用户审查规格）
 - Actions taken:
