@@ -8,6 +8,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "DeeplogCore"),
-        .testTarget(name: "DeeplogCoreTests", dependencies: ["DeeplogCore"]),
+        // Pure-Swift test runner (no XCTest dependency) so tests run under
+        // Command Line Tools without full Xcode. Uses swift run TestCore.
+        .executableTarget(
+            name: "CoreTests",
+            dependencies: ["DeeplogCore"],
+            path: "Tests/CoreTests"
+        ),
     ]
 )
