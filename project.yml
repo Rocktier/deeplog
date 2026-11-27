@@ -1,0 +1,48 @@
+name: Deeplog
+options:
+  bundleIdPrefix: com.rocktier
+  deploymentTarget:
+    iOS: "17.0"
+  groupSortPosition: top
+
+packages:
+  DeeplogCore:
+    path: Packages/DeeplogCore
+  DeeplogData:
+    path: Packages/DeeplogData
+  DeeplogUI:
+    path: Packages/DeeplogUI
+
+targets:
+  DeeplogApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogApp
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogData
+      - package: DeeplogUI
+    info:
+      path: Sources/DeeplogApp/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog
+        CFBundleIdentifier: com.rocktier.deeplog
+        UILaunchScreen: {}
+    settings:
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: ""
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: ""
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
+
+# NOTE: WidgetKit target is intentionally NOT generated here.
+# This environment's xcodegen (2.46, stripped build) only supports
+# application/framework/bundle target types. The Widget source is ready at
+# Sources/DeeplogWidget/ — add it in Xcode via File > New > Target >
+# Widget Extension, then set its bundle id to com.rocktier.deeplog.widget
+# and add DeeplogCore/DeeplogData as frameworks/libraries.

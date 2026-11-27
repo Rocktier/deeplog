@@ -1,0 +1,76 @@
+# Findings & Decisions
+
+<!-- 项目的外部记忆。任何发现后更新，尤其是 2 次查看/浏览器/搜索操作后。 -->
+
+## Requirements
+
+来自用户 2026-11-27 的明确要求：
+- 把 Grok 与 Gemini 两份报告的核心内容**全部整理出来**
+- 在 `/Users/danglei/Documents/vibe coding/iOS/Deeplog`（用户口误说 deeplog，实际目录 Deeplog）组织项目
+- 使用 **planning-with-files** 和 **superpowers** 组织
+- 当前代码为 0，即将从 0 开始做
+- 产品名称已定为 **Deeplog**（本轮二选一决策结论）
+
+完整需求基线见 `docs/PROJECT_BRIEF.md`（唯一事实源）。
+
+## Research Findings
+
+### 来自 Grok 对话记录（31 轮，~/Downloads/grok-ios-hourglass-discussion.md）
+- 起点是「有道云笔记 + 滴答清单」融合面向海外收费，Grok 判定竞争极激烈、独立开发者成功概率中低。
+- 转向寻找「中国已爆、海外空白」品类，锁定长期主义计时（一万小时类）——中国「一万小时」App 已验证需求与低价会员付费。
+- 海外已质疑「一万小时=专家」，必须去伪科学叙事，改讲 deliberate practice / 时间复利可见。
+- Grok 主推 Hourglass；用户后续提出「极简、以简为美」后对话因免费额度中断。
+- 用户设备约束：仅 2020 M1 MBP，无 iPhone；此前已用 GitHub Actions 成功构建并提交一款简单离线应用到 App Store（审核中）。
+- 关键结论：iOS 17+ 最低支持；$6.99 一次性买断；3 天试用；免费版 1 项目；3 Tab + 齿轮设置。
+
+### 来自 Gemini 纪要（~/Downloads/ios.md）
+- 收敛为工程级交接文档，六大块：定位/审美/命名/架构数据/变现/技术栈。
+- 推翻 Hourglass：重名极多 + 沙漏意象与长期累积相反 → 推 Deeplog / Hourlog。
+- 数据模型落到字段级：Project + PracticeSession 两个事实源，其余实时聚合。
+- 计时引擎：绝对时间戳（lastResumedAt + accumulatedSeconds），后台/杀进程/跨时区精确还原；支持手动补录。
+- 技术栈定案：Swift 6 + SwiftUI / iOS 17+ / 轻量 MVVM + @Observable / SwiftData+CloudKit / WidgetKit+StoreKit 2 / Swift Charts / GitHub Actions + 二手真机。
+- 配色两套：深炭黑+冰蓝 / 暖米白+鼠尾草绿；Liquid Glass 渐进增强。
+
+### 本轮新增决策
+- **Deeplog vs Hourglass → Deeplog**：deep 挂接 Deep Work/Deliberate Practice 正向语义；造词可占名；符合 Obsidian/Things/Craft 抽象质感路线。Hourglass 重名 + 倒计时意象是硬伤。
+- 两份报告合并为 `docs/PROJECT_BRIEF.md`，冲突处已裁决（第 9 节）。
+- **真机方案 → 先用模拟器开发，晚点再买真机**（用户 2026-11-27 确认）：先在模拟器完成功能开发，TestFlight/上架前再采购真机验证后台计时、小组件、CloudKit、StoreKit。风险：后台/小组件问题延后暴露，需在 Phase 5 预留充分真机验证时间。
+- **账号与仓库状态 → 开发者账号已有，GitHub 仓库未建**（用户 2026-11-27 确认）：bundle id 待定，仓库初始化 + GitHub Actions 工作流需纳入 Phase 4 前置步骤。
+- **MVP 范围 → 全都要，一次做到位**（用户 2026-11-27 确认）：第一阶段包含计时+项目+洞察+WidgetKit 小组件+Onboarding+iCloud 同步+CSV 导出+付费墙+买断，一次跑通完整审核与商业闭环。
+- **GitHub 仓库 → 已建好且为空**：`https://github.com/Rocktier/deeplog`（用户 2026-11-27 提供）。已用 `git ls-remote` 验证可访问、无 refs，从 0 起步。
+- **工程架构 → 方案 A（SwiftPM 本地包 + 单 App Target）**（用户 2026-11-27 确认）：拆 DeeplogCore（纯 Swift 计时/聚合逻辑）、DeeplogData（SwiftData/CloudKit）、DeeplogUI（共享组件）；Widget 单独 target 依赖 Core+Data。核心诉求：计时引擎与聚合逻辑只有一份实现。
+
+## Technical Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| 采用 Deeplog 命名 | 见上，挂接海外正向语义、可占名 |
+| PROJECT_BRIEF 作为唯一事实源 | 两份报告有冲突，需要单一裁决后基线 |
+| 遵循 superpowers 门槛：先设计后编码 | 用户明确要求用 superpowers；其硬性规则禁止未经批准写码 |
+| planning 三件套放项目根目录 | planning-with-files 规范 |
+| SwiftData + CloudKit（无自建后端） | 隐私优先、自动 iCloud、降低运维成本 |
+| 绝对时间戳计时 | 不依赖前台累加，后台/杀进程/跨时区可靠 |
+
+## Issues Encountered
+
+| Issue | Resolution |
+|-------|------------|
+| 用户说的目录名 `deeplog` 与实际 `Deeplog` 大小写不符 | 以实际目录 `Deeplog` 为准 |
+| 两份报告命名冲突（Hourglass vs Deeplog） | 本轮明确裁决为 Deeplog，写入 PROJECT_BRIEF 第 9 节 |
+| superpowers 要求批准 vs 用户想立即开工 | 遵守技能门槛：本轮先出设计规格，待用户批准后再进入实现计划 |
+
+## Resources
+
+- Grok 对话记录：`/Users/danglei/Downloads/grok-ios-hourglass-discussion.md`
+- Gemini 纪要：`/Users/danglei/Downloads/ios.md`
+- 项目基线：`/Users/danglei/Documents/vibe coding/iOS/Deeplog/docs/PROJECT_BRIEF.md`
+- planning-with-files 技能：`~/.workbuddy/skills/planning-with-files/`
+- superpowers-brainstorming 技能：`~/.workbuddy/skills/superpowers-brainstorming/`
+
+## Visual/Browser Findings
+
+<!-- 本轮无浏览器/图片操作。Grok 生成的概念图未随文本导出，仅保留文字描述。 -->
+
+---
+
+*2-Action Rule：每 2 次查看/浏览器/搜索操作后立即更新本文件。*
