@@ -1,5 +1,31 @@
 # Progress Log
 
+## Session: 2026-11-28（晚 · Windows 接手会话 · Release 管线打通 ✅）
+
+### 环境
+- 新机器：Windows（F:\iOS\DeepLog），无 Swift 工具链，构建/测试全靠 GitHub Actions
+- 克隆 `Rocktier/deeplog`：直连 GitHub 失败（连接重置）→ 用户开代理 → git repo-local
+  config 设 `http.proxy=socks5://127.0.0.1:1080` + `http.version=HTTP/1.1`（已固化）
+
+### Release 三连败排障（交接卡之后的 run 46156139175 / 46156532431 / 46156812879）
+- 真错（`gh run view --log-failed`）：altool 上传校验 2×409
+  1. ITMS-90474 类：bundle 未声明 `UISupportedInterfaceOrientations`（iPad 多任务要求）
+  2. SDK 版本：macos-15 runner 上 Xcode 16.4 = iOS 18.5 SDK，ASC 要求 iOS 26 SDK+
+- 修复（commit 810475c）：
+  - project.yml/Info.plist：竖屏专属 `[UIInterfaceOrientationPortrait]` + `UIRequiresFullScreen`
+    + `TARGETED_DEVICE_FAMILY=1`（产品为 iPhone 竖屏计时器，docs 无 iPad 承诺）
+  - release.yml：`macos-15`→`macos-26`（Xcode 26.5）；弃 altool，exportOptions
+    `destination=upload`（Xcode 校验+直传一步）；`build_number` workflow input +
+    `CFBundleVersion=$(CURRENT_PROJECT_VERSION)`（防 build 号重复被拒）
+  - ci.yml：同步升 macos-26（CI 与 Release 工具链一致）
+- **结果：run `46159485953` 全绿（4m16s），`Uploaded DeeplogApp`，build 1.0 (1) 交付成功**
+- ASC 送达确认邮件（用户转发）：仅 ITMS-90725 前瞻 warning（2027-04 起要 iOS 27 SDK），
+  无需现在处理；届时 runner 改 `xcode-27` 标签
+- 遗留小噪音：`destination=upload` 不落 ipa → artifact 步骤报 "No files were found"（无害）
+
+### 文档
+- HANDOFF.md 重写第三节（当前状态=管线已通）、二/四/五节（Windows 环境、proxy、Widget 缺席说明）
+
 ## Session: 2026-11-28（下午 · ASC 自动化 + Release 管线 + Logo/动效）
 
 ### ASC 全自动化（ego-browser + gh + ASC API）

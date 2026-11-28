@@ -45,7 +45,8 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 ### Phase 6: 上架 & 交付
 - [x] App Store Connect：App 记录（Deeplog - Practice Timer）+ IAP $6.99 + 剔除中国大陆
 - [x] Release 管线：GitHub Actions archive→export→TestFlight（ASC API Key 自动签名）
-- [ ] TestFlight 包验证（Release run 46155220488 结果）
+- [x] **首个 build 上传成功**：run 46159485953，1.0 (1)，ASC 送达确认邮件已收（ITMS-90725 仅前瞻 warning）
+- [ ] TestFlight 处理完成 → 内部测试组装机 → 真机验证
 - [ ] IAP 审核截图（CI 截图 job 产出后补传）
 - [ ] App Store 物料：副标题/关键词/描述/截图
 - [ ] 提交审核
