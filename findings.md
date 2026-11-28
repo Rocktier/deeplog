@@ -68,7 +68,31 @@
 - 设计稿：`docs/design/deeplog-ui-draft.fig` + 可复现脚本 `docs/design/draft-01-home-timer.js`（Home/Timer v0.2 已过 HIG 自查）。
 - OpenPencil 实操备忘：`eval --stdin` 无 stdout（用 `eval -c 'return ...'` 取值）；PNG 导出有渲染延迟（脚本跑完 sleep ≥3s 再导）；zsh 不分词，多 ID 用 `cut -d' ' -fN`；arcData innerRadius 渲染不可靠，进度弧用「描边 + dashPattern + relativeTransform 旋转 90°」实现；文本节点树里 name 不自动同步 characters。
 
-## Apple HIG 约束（2026-11-28 阅读 developer.apple.com/design，实现必须遵守）
+## iPhone 配色主题系统（用户 2026-11-28 提出，已实现）
+
+- 需求：用户用不同颜色 iPhone 时能找到贴合自己设备配色的主题。
+- **Theme 目录（DeeplogUI/DesignTokens.swift）8 款**：浅色 Green / Sierra Blue / Starlight / Pink；深色 Midnight / Deep Purple / Space Black / Desert Titanium。
+- 每款 = 底色外观（light/dark，带 2–4% 色相倾向）+ 低饱和 accent（与 Apple 配色营销名一致）；buttonText 统一近黑（所有 accent 亮度均通过对比）。
+- **迁移兼容**：旧存储值 glacier→Midnight、sage→Green（`Theme.resolved`）。
+- 设计稿：Theme Gallery 卡（画布第二行右端，与代码目录一致）；设置页网格选择器在 Settings 批次出稿。
+- 环境键更名：`\.palette` → `\.theme`（无存量消费者，安全）。
+
+## 「一万小时」品类拆解（2026-11-28 调研，对照 Deeplog 范围）
+
+代表应用：iHour·时间投资（少数派 3.0 评测）、App Store「一万小时」系（专注打卡计时器 / 技能追踪）。来源见会话记录。三档结论：
+
+**已覆盖**：手动打卡补录、心流导向正计时（iHour 同样摒弃番茄钟休息）、统计图表、CSV 导出（iHour 无）、深色模式（iHour 缺失）、小组件（已规划 Task 10）、多端预留。
+
+**值得吸收（按优先级）**：
+1. **报表分享图**（日/周/月累计海报，分享社媒）——海外 IG/X 分享是免费增长引擎；Insights 批次加「导出分享卡」
+2. **温和连续天数**（当前/最长投入天数，不清零不羞辱）——无焦虑原则下可做；详情页展示
+3. **定时提醒**（本地通知，周期性温和提醒开始计时）——第二阶段
+4. **里程碑庆祝**（克制版成就：项目达 100h 时环上一次性庆祝 + 触觉，不做徽章墙）
+5. **离开计时页召回通知**（Deep Mode 专属：离开后推送提醒返回，iHour 的防退出手段）
+
+**刻意不做（与定位冲突）**：怪兽图鉴/游戏化收集（违背克制美学）、徽章墙（brief 已裁决）、社区广场（隐私优先、单人工具）、番茄钟（品类定位差异，iHour 亦摒弃）、自定义背景图（干扰内容层）。
+
+**后置观察**：iPad/macOS 端、Apple Watch（Phase 3）、AI 复盘总结（新趋势，观察即可）、每日配额（targetHours 之外的子目标，第二阶段评估）。
 
 **Color**
 - 自定义色必须提供 light/dark + 增强对比（Increase Contrast）变体 → DesignTokens 待补 increased-contrast 档
