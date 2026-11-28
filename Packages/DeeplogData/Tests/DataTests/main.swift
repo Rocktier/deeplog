@@ -82,4 +82,42 @@ do {
     TestRunner.check(all.count == 2, "since: nil 返回全部会话")
 }
 
+// MARK: - CSVExporter
+
+do {
+    print("[CSVExporter]")
+    let p = Project(title: "写作")
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    let s = PracticeSession(
+        projectId: p.id, startedAt: t0, endedAt: t0.addingTimeInterval(3600),
+        accumulatedSeconds: 3600, note: "测试,逗号"
+    )
+    let csv = CSVExporter.export(sessions: [s], projects: [p], at: t0.addingTimeInterval(3600))
+    let lines = csv.split(separator: "\n").map(String.init)
+    TestRunner.check(
+        lines[0] == "project,startedAt,endedAt,hours,note",
+        "CSV 首行为表头"
+    )
+    TestRunner.check(lines[1].contains("写作"), "CSV 行包含项目名")
+    TestRunner.check(lines[1].contains("\"测试,逗号\""), "含逗号备注被引号包裹")
+    TestRunner.check(lines[1].contains(",1.00,"), "时长列格式化为两位小数")
+
+    // RFC-4180：引号转义 + 含换行（整串断言，不按 \n 切行）
+    let quoted = PracticeSession(
+        projectId: p.id, startedAt: t0, endedAt: t0,
+        accumulatedSeconds: 60, note: "他说\"加油\"\n然后走了"
+    )
+    let csv2 = CSVExporter.export(sessions: [quoted], projects: [p], at: t0)
+    TestRunner.check(
+        csv2.contains("\"他说\"\"加油\"\"\n然后走了\""),
+        "引号加倍且含换行备注整体被引号包裹"
+    )
+
+    // 运行中会话：endedAt 列为空
+    let running = PracticeSession(projectId: p.id, startedAt: t0, accumulatedSeconds: 120)
+    let csv3 = CSVExporter.export(sessions: [running], projects: [p], at: t0.addingTimeInterval(120))
+    let row3 = csv3.split(separator: "\n").map(String.init)[1]
+    TestRunner.check(row3.contains("0.03"), "运行中会话按绝对时间计入时长")
+}
+
 TestRunner.finish()
