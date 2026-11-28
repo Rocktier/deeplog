@@ -416,6 +416,111 @@ text(figma.currentPage, "Theme Gallery（设置页主题选择器预览，与 Th
   { r: 0.3, g: 0.3, b: 0.3 }, 1740, 1000);
 drawThemeGallery(1740, 1040);
 
+// 第三行：主题选择的两个入口 —— Settings-Appearance 页 + Onboarding 选色步
+function miniChip(parent, t, x, y, size, selected) {
+  const chip = figma.createFrame();
+  chip.name = `chip-${t.name}`;
+  chip.resize(size, size + 26);
+  chip.cornerRadius = 16;
+  chip.fills = [solid(t.bg)];
+  chip.strokes = selected ? [solid({ r: 0.3, g: 0.55, b: 0.75 })] : [solid({ r: 0.75, g: 0.75, b: 0.75 })];
+  chip.strokeWeight = selected ? 2.5 : 1;
+  chip.clipsContent = true;
+  parent.appendChild(chip);
+  chip.x = x; chip.y = y;
+  ring(chip, size / 2, 36, size * 0.5, t.accent, t.fg, 0.65, 0.25, 6);
+  text(chip, t.name.split(" ")[0], 9, "Medium", t.fg, 0, size - 8, { centerIn: size / 2, opacity: 0.85 });
+  if (selected) {
+    const mark = figma.createEllipse();
+    mark.resize(18, 18);
+    mark.fills = [solid({ r: 0.3, g: 0.55, b: 0.75 })];
+    parent.appendChild(mark);
+    mark.x = x + size - 14; mark.y = y - 6;
+    text(parent, "✓", 10, "SemiBold", { r: 1, g: 1, b: 1 }, mark.x + 4, mark.y - 1);
+  }
+}
+
+function drawAppearancePage(x0, y0) {
+  // 以 Midnight 主题渲染整页（chips 各自带色）
+  const p = palettes.glacier;
+  const f = figma.createFrame();
+  f.name = "DL-Settings-Appearance";
+  f.resize(W, H);
+  f.cornerRadius = 40;
+  f.fills = [solid(p.bg)];
+  f.clipsContent = true;
+  figma.currentPage.appendChild(f);
+  f.x = x0; f.y = y0;
+
+  const sec = p.fg;
+  text(f, "‹", 22, "Regular", sec, 28, 60, { opacity: 0.6 });
+  text(f, "Appearance", 17, "SemiBold", sec, 0, 64, { centerIn: W / 2 });
+
+  // 跟随系统开关
+  pill(f, 24, 108, W - 48, 56, solid(sec, 0.06), 14, "row-follow-system");
+  text(f, "Follow System Appearance", 14, "Medium", sec, 40, 118);
+  text(f, "Light & dark switch with your iPhone", 11, "Regular", sec, 40, 140, { opacity: 0.5 });
+  // toggle（开）
+  const tg = pill(f, W - 84, 122, 44, 28, solid(p.accent), 14, "toggle-on");
+  const knob = figma.createEllipse();
+  knob.resize(22, 22);
+  knob.fills = [solid(p.buttonText)];
+  f.appendChild(knob);
+  knob.x = W - 84 + 19; knob.y = 125;
+
+  // 浅色组
+  text(f, "LIGHT", 11, "Medium", sec, 24, 196, { letterSpacing: 1.5, opacity: 0.5 });
+  iphoneThemes.slice(4).forEach((t, i) => miniChip(f, t, 24 + i * 88, 216, 72, i === 0));
+
+  // 深色组（当前 Green 被选 → 示意选中态在浅色组）
+  text(f, "DARK", 11, "Medium", sec, 24, 336, { letterSpacing: 1.5, opacity: 0.5 });
+  iphoneThemes.slice(0, 4).forEach((t, i) => miniChip(f, t, 24 + i * 88, 356, 72, i === 0));
+
+  // 说明
+  text(f, "Changes apply instantly across the app", 12, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.5 });
+
+  // Home indicator
+  const hi = figma.createRectangle();
+  hi.resize(134, 5); hi.cornerRadius = 2.5;
+  hi.fills = [solid(sec, 0.3)];
+  f.appendChild(hi);
+  hi.x = (W - 134) / 2; hi.y = H - 9;
+}
+
+function drawOnboardingThemeStep(x0, y0) {
+  const cw = 340, ch = 470;
+  const f = figma.createFrame();
+  f.name = "DL-Onboarding-Theme";
+  f.resize(cw, ch);
+  f.cornerRadius = 24;
+  f.fills = [solid(palettes.glacier.bg)];
+  f.strokes = [solid(palettes.glacier.fg, 0.15)];
+  f.strokeWeight = 1;
+  f.clipsContent = true;
+  figma.currentPage.appendChild(f);
+  f.x = x0; f.y = y0;
+
+  const sec = palettes.glacier.fg;
+  text(f, "Make it yours", 20, "SemiBold", sec, 24, 36);
+  text(f, "Pick a theme that matches your iPhone.", 13, "Regular", sec, 24, 66, { opacity: 0.6 });
+
+  // 8 chips 2 行（小号 64）
+  iphoneThemes.slice(0, 4).forEach((t, i) => miniChip(f, t, 24 + i * 76, 100, 64, i === 0));
+  iphoneThemes.slice(4).forEach((t, i) => miniChip(f, t, 24 + i * 76, 200, 64, false));
+
+  // 按钮
+  pill(f, 24, ch - 128, cw - 48, 48, solid(palettes.glacier.accent), 24, "btn-continue");
+  text(f, "Continue", 15, "SemiBold", palettes.glacier.buttonText, 0, ch - 116, { centerIn: cw / 2 });
+  text(f, "Skip for now", 13, "Regular", palettes.glacier.accent, 0, ch - 64, { centerIn: cw / 2 });
+}
+
+text(figma.currentPage, "主题选择入口 —— Appearance 设置页（主入口）", 14, "SemiBold",
+  { r: 0.3, g: 0.3, b: 0.3 }, 0, 2000);
+drawAppearancePage(0, 2040);
+text(figma.currentPage, "Onboarding「Make it yours」选色步（可跳过）", 14, "SemiBold",
+  { r: 0.3, g: 0.3, b: 0.3 }, 473, 2000);
+drawOnboardingThemeStep(473, 2040);
+
 // 画布标题
 text(figma.currentPage, "Deeplog — draft v0.5", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
