@@ -444,8 +444,12 @@ final class AppModel {
             accentKey: "clay",
             sortOrder: 1
         )
-        await projectRepository.save(project: piano)
-        await projectRepository.save(project: language)
+        do {
+            try await projectRepository.save(project: piano)
+            try await projectRepository.save(project: language)
+        } catch {
+            setLastError(error, context: "种子数据")
+        }
         projects.append(contentsOf: [piano, language])
 
         let cal = Calendar.current
