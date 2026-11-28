@@ -166,11 +166,12 @@ function drawHome(p, x0) {
   text(f, "72.0", 46, "SemiBold", sec, 0, 302, { centerIn: W / 2, name: "ring-value" });
   text(f, "of 100 h", 14, "Regular", sec, 0, 352, { centerIn: W / 2, opacity: 0.6 });
 
-  // 今日 / 本周
-  text(f, "1.2 h", 22, "SemiBold", sec, 48, 480);
-  text(f, "Today", 13, "Regular", sec, 48, 512, { opacity: 0.6 });
-  text(f, "6.4 h", 22, "SemiBold", sec, 200, 480);
-  text(f, "This week", 13, "Regular", sec, 200, 512, { opacity: 0.6 });
+  // 今日 / 本周：两等分栏，栏内居中（Apple 统计行惯例）
+  const colL = W * 0.25, colR = W * 0.75;
+  text(f, "1.2 h", 22, "SemiBold", sec, 0, 480, { centerIn: colL, name: "stat-today" });
+  text(f, "Today", 13, "Regular", sec, 0, 512, { centerIn: colL, opacity: 0.6 });
+  text(f, "6.4 h", 22, "SemiBold", sec, 0, 480, { centerIn: colR, name: "stat-week" });
+  text(f, "This week", 13, "Regular", sec, 0, 512, { centerIn: colR, opacity: 0.6 });
 
   // 开始按钮（全屏唯一强调色底控件 —— HIG: 强调留给主操作）
   pill(f, (W - 200) / 2, 576, 200, 56, solid(p.accent), 28, "btn-start");
