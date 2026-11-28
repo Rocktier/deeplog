@@ -45,10 +45,19 @@ Archive → Export(`destination=upload`) → 直传 ASC，全程自动化。
 | 隐私政策 URL | https://www.rocktier.com/privacy（**占位！提审前必须确认页面真实存在**） |
 | 隐私标签 | 未收集数据（CloudKit 私有库按 Apple 定义不算收集）✅ |
 
-### CI 截图链（8 连修，详见 progress.md）：workflow_dispatch / pipefail / iPhone 17 destination /
-only-testing 路径 / simctl 显式建模拟器 / 设备类型 identifier 提取 / jq 只筛 iOS runtime /
+### CI 截图链（9 连修 + 1 清尾，全记录见 progress.md）：workflow_dispatch / pipefail / iPhone 17
+destination / only-testing 路径 / simctl 显式建模拟器 / 设备类型 identifier 提取 / jq 只筛 iOS runtime /
 DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须放命令前**（放参数尾会被当
-构建设置）+ /tmp/deeplog-shots 兜底拷贝。run `46165504075` 收尾时仍在跑，结果看 run 页。
+构建设置）+ /tmp/deeplog-shots 兜底拷贝 + 去重 Upload 步骤（同名 artifact 409）。
+**管线已通**：run `46165504075` 产出 artifact `appstore-screenshots`（6 图，2027-02-26 到期，
+`gh run download 46165504075 -n appstore-screenshots`）。
+
+### 截图质量现状（下一步的真活）
+- `02-home.png` 完美可用（主图：Blue Hour + Language + 进度环 5.2/200h + Start）
+- `01-onboarding-value.png` 可用
+- **03/07/09/10 = 同一张黑屏**：tap 后转场未完成就 snap；04-06/08 因元素未找到被跳过
+- 修法：DeeplogScreenshotUITests.swift 把 `sleep()` 换成 `waitForExistence` 断言目标元素出现再 snap；
+  确认 accessibility identifier（home-ring-button / deepmode-entry / settings-gear）在真实构建里可达
 
 ## 四、环境约束（本机 ≠ 新机器）
 
@@ -69,8 +78,8 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
 
 1. **TestFlight 装机**：build 2 处理完成后，iPhone 装 TestFlight App 用 danglei328@163.com 接受邀请
    → 真机验证（清单见 README「真机验证清单」）
-2. **截图 artifact**：run `46165504075` 若成功 → `gh run download 46165504075 -n appstore-screenshots`；
-   失败则 `gh run view <id> --log-failed`（修复链已闭环，理论上应产出）
+2. **截图产物**：artifact 已到手（run `46165504075`，见「截图质量现状」）；**真活 = 修走查后半段
+   黑屏**（waitForExistence 替换 sleep）→ 重跑产出全套 10 图 → App Store 截图 + IAP 审核截图
 3. **版本 1.0 挂 build**：版本页「添加构建版本」选 build 2 → 挂上后 **What's New 字段才会出现**（填
    `Initial release.`）；还需补：审核联系信息（联系人/电话/邮箱）、支持网址、年龄分级问卷
 4. **文案定稿**：用户桌面 `deeplog-appstore-copy.md` 交 Grok 优化（意志力主线），定稿后替换 ASC 字段
