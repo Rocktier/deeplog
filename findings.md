@@ -68,7 +68,27 @@
 - 设计稿：`docs/design/deeplog-ui-draft.fig` + 可复现脚本 `docs/design/draft-01-home-timer.js`（Home/Timer v0.2 已过 HIG 自查）。
 - OpenPencil 实操备忘：`eval --stdin` 无 stdout（用 `eval -c 'return ...'` 取值）；PNG 导出有渲染延迟（脚本跑完 sleep ≥3s 再导）；zsh 不分词，多 ID 用 `cut -d' ' -fN`；arcData innerRadius 渲染不可靠，进度弧用「描边 + dashPattern + relativeTransform 旋转 90°」实现；文本节点树里 name 不自动同步 characters。
 
-## iPhone 配色主题系统（用户 2026-11-28 提出，已实现）
+## ASC 全自动化 + Release 排障记录（2026-11-28）
+
+**ego-browser 自动化成果**：ASC 登录（用户 handOff 一次）→ API Key 复用本机现成 .p8（`72YZB3ALG2`，Admin，实测 JWT 验证通过）→ gh secret set ×4（KEY_ID/ISSUER_ID/PRIVATE_KEY/TEAM_ID `7384875SK5`）→ bundle ID 注册（API）→ iCloud 容器创建（portal DOM 自动化）。
+
+**环境硬限制（多次踩坑后确认）**：ASC 新版页面（profile / apps/new / App 详情部分路由）在 Ego 浏览器里 canvas 渲染失败——DOM 有时活着（列表页 39KB 可读写）、有时整页空壳；开发者后台 Identifiers 页面 DOM 正常。**App 记录创建与 App Groups 注册被迫 handOff 用户**（团队密钥 403 禁 CREATE 是 Apple 政策，个人密钥页画不出来）。
+
+**Release 五连排障**（每轮 pipefail 前后）：
+1. #2 Archive 失败：App ID 缺 iCloud/App Groups 能力（供应描述档与 entitlements 不匹配）→ 用户 portal 配置
+2. `| tail -30` **吞掉 xcodebuild 退出码**（管道默认取末命令码）→ 工作流加 `set -o pipefail`，真错现形
+3. Export 前缺 `build/` 目录 → `mkdir -p build`
+4. #4 暴露真错：SwiftPM 包无 platforms 声明 → 设备归档默认 **iOS 12.0**，async 代码编译失败 → DeeplogCore/Data 补 `platforms: [.iOS(.v17), .macOS(.v14)]`
+5. #5 取消（种子数据漏 try）→ #6 带 try 修复运行中
+- 教训：CI 里 xcodebuild 管道必须 pipefail；本地 typecheck 子集每次都能抓到 1-2 个真错（frame 重载混用、seed 类型），值得持续跑
+
+**App Store 命名**：「Deeplog」全局被占（占名测试失败，Brief 预警过）→ 商店名 **「Deeplog - Practice Timer」**（App 记录已建，App ID 6840284722）；设备名/品牌仍为 Deeplog（Display Name 不查重）。备选名单见 findings 上文。
+
+**IAP**（网页 DOM 自动化 + 用户一次 handOff 表单）：Non-Consumable `com.rocktier.deeplog.pro`，$6.99 基准美国（172 地区自动换算），en-US 本地化（显示名 Deeplog Pro，描述 52 字符），销售范围 174/175（剔除中国大陆）。审核截图待 CI 截图 job 产出后补传。
+
+**App 供应情况**：174/175（App Availability API 语义），剔除中国大陆 ✓，未来新增地区自动可用 ✓。
+
+**可用性注意**：ASC 网页保存会把当时的勾选状态整个持久化——务必全勾完再点 Save（本次 capability 勾选被 Save 清空过一次，用户重配）。
 
 - 需求：用户用不同颜色 iPhone 时能找到贴合自己设备配色的主题。
 - **Theme 目录（DeeplogUI/DesignTokens.swift）8 款**，显示名用诗意命名（2026-11-28 用户要求），id 保持稳定兼容存储：
