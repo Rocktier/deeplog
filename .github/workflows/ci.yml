@@ -54,7 +54,7 @@ jobs:
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
-            -only-testing:DeeplogScreenshotUITests \
+            -only-testing:DeeplogUITests/DeeplogScreenshotUITests \
             TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
             | tail -40
 
