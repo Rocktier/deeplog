@@ -97,6 +97,15 @@
 11. Widget v1 只做 systemSmall（项目名+环+running 呼吸）
 12. Onboarding 4 步：价值 → 选色 → 建项 → 引导计时，可跳过
 
+**Grilling Round 2 已定决策（2026-11-28 用户确认，7/7 推荐方案）**
+1. focus 录入：计时页自动聚焦一次（键盘弹起一次可跳过）；Deep Mode 在配置 sheet 填；Home Start 零摩擦
+2. Discard = 会话完全丢弃不写库 + 系统级二次确认（"This time won't be saved"）
+3. 补录入口只在项目详情页右上角「+」
+4. Settings 7 项：Appearance / iCloud 状态 / Export CSV / Restore / Deep Mode & Guided Access 说明 / Privacy Policy / Version
+5. Paywall 克制版：价值主张 + 三条对比清单 + $6.99 按钮 + Restore + 试用细则；无倒计时无促销横幅
+6. Deep Mode 配置 sheet：四档分段 + focus 输入 + Start 按钮 + 中断说明行
+7. 详情页四段：头部（名+goal+小环）/ 统计行（总/本月/连续天数）/ 会话时间线（按天分组）/ 导航栏编辑+补录
+
 **Best Minds 裁决（Ericsson/Newport/Rams/Ive 复核，用户 2026-11-28 批准执行）**
 1. ⭐ 会话加可跳过「focus」一行（今天练什么）；结束反思进 sheet → PracticeSession 增 focus/deepMode/plannedMinutes 字段（25/26 测试绿）
 2. ⭐ Home 最近记录卡 → 一行 caption "Last: Yesterday · 45 min"（本质减法）
