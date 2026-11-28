@@ -49,10 +49,11 @@ jobs:
 
       - name: Run UI screenshot walkthrough
         run: |
+          set -o pipefail
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -only-testing:DeeplogScreenshotUITests \
             TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
             | tail -40
