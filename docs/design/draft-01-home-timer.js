@@ -95,14 +95,14 @@ function stackCentered(parent, specs, cx, cy, gap = 4, dy = 0) {
   return made;
 }
 
-function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity) {
+function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity, weight = 12) {
   // 轨道：细描边圆
   const track = figma.createEllipse();
   track.name = "ring-track";
   track.resize(size, size);
   track.fills = [];
   track.strokes = [solid(accent, trackOpacity)];
-  track.strokeWeight = 12;
+  track.strokeWeight = weight;
   parent.appendChild(track);
   track.x = cx - size / 2; track.y = cy - size / 2;
   // 进度弧：dashPattern 模拟，旋转到 12 点钟起点（iOS 惯例）
@@ -112,10 +112,10 @@ function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity) {
     arc.resize(size, size);
     arc.fills = [];
     arc.strokes = [solid(accent)];
-    arc.strokeWeight = 12;
+    arc.strokeWeight = weight;
     arc.strokeCap = "ROUND";
     const C = Math.PI * size;
-    arc.dashPattern = [Math.max(1, C * ratio - 12), C * (1 - ratio) + 13];
+    arc.dashPattern = [Math.max(1, C * ratio - weight), C * (1 - ratio) + weight + 1];
     parent.appendChild(arc);
     // 椭圆 dash 从 3 点钟开始；整体旋转 90° CCW 后 3 点钟 → 12 点钟
     // relativeTransform: 旋转 θ=90°（cos=0, sin=1），并平移使圆心落在 (cx, cy)
@@ -367,10 +367,59 @@ text(figma.currentPage, "New Project sheet（goal 字段在此录入）", 14, "S
 drawNewProjectSheet(palettes.glacier, (W + 80) * 2, 1040);
 drawNewProjectSheet(palettes.sage, (W + 80) * 3 - 80, 1040);
 
+// 主题画廊：8 款 iPhone 配色主题（与 DeeplogUI Theme 目录一一对应）
+const iphoneThemes = [
+  { name: "Midnight",        bg: { r: 0.055, g: 0.067, b: 0.086 }, accent: { r: 0.62,  g: 0.83,  b: 0.95  }, fg: { r: 0.96,  g: 0.96,  b: 0.96  } },
+  { name: "Deep Purple",     bg: { r: 0.078, g: 0.063, b: 0.102 }, accent: { r: 0.651, g: 0.576, b: 0.784 }, fg: { r: 0.96,  g: 0.95,  b: 0.97  } },
+  { name: "Space Black",     bg: { r: 0.071, g: 0.071, b: 0.071 }, accent: { r: 0.659, g: 0.698, b: 0.737 }, fg: { r: 0.95,  g: 0.95,  b: 0.95  } },
+  { name: "Desert Titanium", bg: { r: 0.090, g: 0.071, b: 0.047 }, accent: { r: 0.753, g: 0.647, b: 0.471 }, fg: { r: 0.96,  g: 0.94,  b: 0.91  } },
+  { name: "Green",           bg: { r: 0.96,  g: 0.95,  b: 0.92  }, accent: { r: 0.55,  g: 0.68,  b: 0.55  }, fg: { r: 0.15,  g: 0.15,  b: 0.15  } },
+  { name: "Sierra Blue",     bg: { r: 0.941, g: 0.957, b: 0.969 }, accent: { r: 0.498, g: 0.651, b: 0.788 }, fg: { r: 0.10,  g: 0.12,  b: 0.13  } },
+  { name: "Starlight",       bg: { r: 0.965, g: 0.957, b: 0.937 }, accent: { r: 0.659, g: 0.561, b: 0.361 }, fg: { r: 0.11,  g: 0.10,  b: 0.09  } },
+  { name: "Pink",            bg: { r: 0.973, g: 0.945, b: 0.937 }, accent: { r: 0.847, g: 0.604, b: 0.557 }, fg: { r: 0.12,  g: 0.10,  b: 0.10  } },
+];
+
+function drawThemeGallery(x0, y0) {
+  const gw = 4 * 150 + 3 * 16 + 32;
+  const gh = 44 + 2 * 150 + 16;
+  const card = figma.createFrame();
+  card.name = "DL-ThemeGallery";
+  card.resize(gw, gh);
+  card.cornerRadius = 24;
+  card.fills = [solid({ r: 0.93, g: 0.93, b: 0.9 })];
+  card.strokes = [solid({ r: 0.8, g: 0.8, b: 0.78 })];
+  card.strokeWeight = 1;
+  card.clipsContent = true;
+  figma.currentPage.appendChild(card);
+  card.x = x0; card.y = y0;
+
+  text(card, "Theme — match your iPhone (2020–2024)", 15, "SemiBold",
+    { r: 0.2, g: 0.2, b: 0.2 }, 16, 14);
+  iphoneThemes.forEach((t, i) => {
+    const col = i % 4, row = Math.floor(i / 4);
+    const chip = figma.createFrame();
+    chip.name = `chip-${t.name}`;
+    chip.resize(150, 150);
+    chip.cornerRadius = 20;
+    chip.fills = [solid(t.bg)];
+    chip.strokes = [solid({ r: 0.75, g: 0.75, b: 0.75 })];
+    chip.strokeWeight = 1;
+    chip.clipsContent = true;
+    card.appendChild(chip);
+    chip.x = 16 + col * 166; chip.y = 44 + row * 166;
+    ring(chip, 75, 62, 60, t.accent, t.fg, 0.65, 0.25, 8);
+    text(chip, t.name, 10, t.name.length > 10 ? "Regular" : "Medium",
+      t.fg, 0, 120, { centerIn: 75, opacity: 0.85 });
+  });
+}
+text(figma.currentPage, "Theme Gallery（设置页主题选择器预览，与 Theme 代码目录一致）", 14, "SemiBold",
+  { r: 0.3, g: 0.3, b: 0.3 }, 1740, 1000);
+drawThemeGallery(1740, 1040);
+
 // 画布标题
-text(figma.currentPage, "Deeplog — Home & Timer & Deep Mode draft v0.4", 24, "SemiBold",
+text(figma.currentPage, "Deeplog — draft v0.5", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
-text(figma.currentPage, "v0.4：项目 goal 用户自定义（Home 副标题）· 新建项目表单卡 · 呼吸灯 · Deep Mode",
+text(figma.currentPage, "v0.5：8 款 iPhone 配色主题 · goal 用户自定义 · 呼吸灯 · Deep Mode",
   13, "Regular", { r: 0.45, g: 0.45, b: 0.45 }, 0, 78);
 
 drawHome(palettes.glacier, 0);
@@ -417,6 +466,12 @@ const notes = [
   ["Project.goal: String? 可选字段", "Regular", 12, 0.75],
   ["Home 副标题 = goal · 为空则隐藏", "Regular", 12, 0.75],
   ["建项/详情可编辑 · 建议 ≤60 字符", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["主题系统（v0.5）", "SemiBold", 13, 0.9],
+  ["8 款 iPhone 配色（2020–2024）× 浅/深", "Regular", 12, 0.75],
+  ["每款 = 底色外观 + 低饱和 accent", "Regular", 12, 0.75],
+  ["旧值迁移 glacier→Midnight sage→Green", "Regular", 12, 0.75],
+  ["设置页网格选择（Settings 批次出稿）", "Regular", 12, 0.75],
 ];
 let ny = 130;
 for (const [s, st, sz, op] of notes) {
