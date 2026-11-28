@@ -75,4 +75,70 @@ do {
     )
 }
 
+// MARK: - Aggregation
+
+do {
+    print("[Aggregation]")
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(secondsFromGMT: 0)!
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+
+    // totalHours：只汇总指定项目的会话
+    let pid = UUID()
+    let other = UUID()
+    let sessions = [
+        PracticeSession(projectId: pid, startedAt: t0, endedAt: t0, accumulatedSeconds: 3600),
+        PracticeSession(projectId: pid, startedAt: t0, endedAt: t0, accumulatedSeconds: 1800),
+        PracticeSession(projectId: other, startedAt: t0, endedAt: t0, accumulatedSeconds: 9999),
+    ]
+    TestRunner.check(
+        TestRunner.almostEqual(Aggregation.totalHours(of: pid, in: sessions, at: t0), 1.5),
+        "totalHours 只汇总该项目会话 = 1.5 小时"
+    )
+
+    // hours(from:to:)：按会话结束时刻落入区间判定
+    let dayStart = cal.startOfDay(for: t0)
+    TestRunner.check(
+        TestRunner.almostEqual(
+            Aggregation.hours(from: dayStart, to: dayStart.addingTimeInterval(86400), in: sessions, at: t0),
+            1.5 + 9999 / 3600
+        ),
+        "区间小时数包含当天结束的全部会话"
+    )
+
+    // heatmap：按天分组，天数窗口固定
+    let d1 = cal.date(byAdding: .day, value: -1, to: t0)!
+    let heatSessions = [
+        PracticeSession(projectId: UUID(), startedAt: t0, endedAt: t0, accumulatedSeconds: 3600),
+        PracticeSession(projectId: UUID(), startedAt: d1, endedAt: d1, accumulatedSeconds: 7200),
+    ]
+    let heat = Aggregation.heatmap(sessions: heatSessions, days: 7, calendar: cal, now: t0)
+    TestRunner.check(heat.count == 7, "热力图窗口固定 7 天")
+    TestRunner.check(
+        TestRunner.almostEqual(heat.values.reduce(0, +), 10800),
+        "热力图总秒数 = 3600 + 7200 = 10800"
+    )
+    let todayKey = cal.startOfDay(for: t0)
+    TestRunner.check(
+        TestRunner.almostEqual(heat[todayKey] ?? -1, 3600),
+        "热力图当天格 = 3600 秒"
+    )
+
+    // distribution：各项目时间占比归一化
+    let a = UUID(), b = UUID()
+    let distSessions = [
+        PracticeSession(projectId: a, startedAt: t0, endedAt: t0, accumulatedSeconds: 3600),
+        PracticeSession(projectId: b, startedAt: t0, endedAt: t0, accumulatedSeconds: 3600),
+    ]
+    let dist = Aggregation.distribution(sessions: distSessions, at: t0)
+    TestRunner.check(
+        TestRunner.almostEqual(dist[a] ?? -1, 0.5) && TestRunner.almostEqual(dist[b] ?? -1, 0.5),
+        "分布各占 0.5"
+    )
+    TestRunner.check(
+        Aggregation.distribution(sessions: [], at: t0).isEmpty,
+        "空会话分布为空字典"
+    )
+}
+
 TestRunner.finish()
