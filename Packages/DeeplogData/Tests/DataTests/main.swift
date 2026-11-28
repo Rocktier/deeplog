@@ -90,16 +90,17 @@ do {
     let t0 = Date(timeIntervalSince1970: 1_000_000)
     let s = PracticeSession(
         projectId: p.id, startedAt: t0, endedAt: t0.addingTimeInterval(3600),
-        accumulatedSeconds: 3600, note: "测试,逗号"
+        accumulatedSeconds: 3600, note: "测试,逗号", focus: "第一节, 慢板"
     )
     let csv = CSVExporter.export(sessions: [s], projects: [p], at: t0.addingTimeInterval(3600))
     let lines = csv.split(separator: "\n").map(String.init)
     TestRunner.check(
-        lines[0] == "project,startedAt,endedAt,hours,note",
-        "CSV 首行为表头"
+        lines[0] == "project,startedAt,endedAt,hours,focus,note",
+        "CSV 首行为表头（含 focus 列）"
     )
     TestRunner.check(lines[1].contains("写作"), "CSV 行包含项目名")
     TestRunner.check(lines[1].contains("\"测试,逗号\""), "含逗号备注被引号包裹")
+    TestRunner.check(lines[1].contains("\"第一节, 慢板\""), "含逗号焦点被引号包裹")
     TestRunner.check(lines[1].contains(",1.00,"), "时长列格式化为两位小数")
 
     // RFC-4180：引号转义 + 含换行（整串断言，不按 \n 切行）

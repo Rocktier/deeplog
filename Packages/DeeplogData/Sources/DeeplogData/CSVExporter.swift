@@ -9,15 +9,16 @@ public enum CSVExporter {
         at now: Date
     ) -> String {
         let names = Dictionary(uniqueKeysWithValues: projects.map { ($0.id, $0.title) })
-        var lines = ["project,startedAt,endedAt,hours,note"]
+        var lines = ["project,startedAt,endedAt,hours,focus,note"]
         let iso = ISO8601DateFormatter()
         for s in sessions {
             let hours = TimerEngine.totalSeconds(of: s, at: now) / 3600
             let name = escape(names[s.projectId] ?? "")
+            let focus = escape(s.focus ?? "")
             let note = escape(s.note ?? "")
             let ended = s.endedAt.map { iso.string(from: $0) } ?? ""
             lines.append(
-                "\(name),\(iso.string(from: s.startedAt)),\(ended),\(String(format: "%.2f", hours)),\(note)"
+                "\(name),\(iso.string(from: s.startedAt)),\(ended),\(String(format: "%.2f", hours)),\(focus),\(note)"
             )
         }
         return lines.joined(separator: "\n")

@@ -193,7 +193,8 @@ final class AppModel {
     }
 
     /// 一键开始：创建新会话并运行。若已有其他运行会话，先暂停它（全局同时最多一个）。
-    func startTimer(for project: Project) async {
+    /// focus 为可选的会话焦点（今天练什么），空串视为 nil。
+    func startTimer(for project: Project, focus: String? = nil) async {
         if runningSession != nil {
             await pauseTimer()
         }
@@ -202,7 +203,8 @@ final class AppModel {
             projectId: project.id,
             startedAt: t,
             accumulatedSeconds: 0,
-            lastResumedAt: t
+            lastResumedAt: t,
+            focus: (focus?.isEmpty == true) ? nil : focus
         )
         do {
             try await sessionRepository.save(session: session)  // 状态变化立即落盘

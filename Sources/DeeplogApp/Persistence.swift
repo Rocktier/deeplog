@@ -84,6 +84,9 @@ final class SessionEntity {
     var accumulatedSeconds: TimeInterval = 0
     var lastResumedAt: Date?
     var note: String?
+    var focus: String?
+    var deepMode: Bool = false
+    var plannedMinutes: Int?
     var createdAt: Date = Date()
 
     init(
@@ -94,6 +97,9 @@ final class SessionEntity {
         accumulatedSeconds: TimeInterval = 0,
         lastResumedAt: Date? = nil,
         note: String? = nil,
+        focus: String? = nil,
+        deepMode: Bool = false,
+        plannedMinutes: Int? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -103,6 +109,9 @@ final class SessionEntity {
         self.accumulatedSeconds = accumulatedSeconds
         self.lastResumedAt = lastResumedAt
         self.note = note
+        self.focus = focus
+        self.deepMode = deepMode
+        self.plannedMinutes = plannedMinutes
         self.createdAt = createdAt
     }
 
@@ -115,6 +124,9 @@ final class SessionEntity {
             accumulatedSeconds: model.accumulatedSeconds,
             lastResumedAt: model.lastResumedAt,
             note: model.note,
+            focus: model.focus,
+            deepMode: model.deepMode,
+            plannedMinutes: model.plannedMinutes,
             createdAt: model.createdAt
         )
     }
@@ -128,6 +140,9 @@ final class SessionEntity {
             accumulatedSeconds: accumulatedSeconds,
             lastResumedAt: lastResumedAt,
             note: note,
+            focus: focus,
+            deepMode: deepMode,
+            plannedMinutes: plannedMinutes,
             createdAt: createdAt
         )
     }
@@ -139,6 +154,9 @@ final class SessionEntity {
         accumulatedSeconds = s.accumulatedSeconds
         lastResumedAt = s.lastResumedAt
         note = s.note
+        focus = s.focus
+        deepMode = s.deepMode
+        plannedMinutes = s.plannedMinutes
     }
 }
 

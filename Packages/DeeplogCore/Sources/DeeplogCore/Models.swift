@@ -35,6 +35,8 @@ public struct Project: Identifiable, Codable, Sendable, Equatable {
 
 /// 单次投入记录。绝对时间戳算法不依赖前台累加：
 /// accumulatedSeconds 是已完成段的总和，lastResumedAt 是当前运行段起点。
+/// focus 是「今天练什么」的会话焦点（Ericsson：有目的的练习），note 是结束后的反思；
+/// deepMode / plannedMinutes 记录 Deep Mode 承诺（中断判定据此进行）。
 public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
     public let id: UUID
     public let projectId: UUID
@@ -43,6 +45,9 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
     public var accumulatedSeconds: TimeInterval
     public var lastResumedAt: Date?
     public var note: String?
+    public var focus: String?
+    public var deepMode: Bool
+    public var plannedMinutes: Int?
     public let createdAt: Date
 
     public init(
@@ -53,6 +58,9 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
         accumulatedSeconds: TimeInterval = 0,
         lastResumedAt: Date? = nil,
         note: String? = nil,
+        focus: String? = nil,
+        deepMode: Bool = false,
+        plannedMinutes: Int? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -62,6 +70,9 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
         self.accumulatedSeconds = accumulatedSeconds
         self.lastResumedAt = lastResumedAt
         self.note = note
+        self.focus = focus
+        self.deepMode = deepMode
+        self.plannedMinutes = plannedMinutes
         self.createdAt = createdAt
     }
 }

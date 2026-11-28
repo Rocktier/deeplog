@@ -81,6 +81,29 @@
 - 设计稿：Theme Gallery 卡 + Appearance 页 + Onboarding 选色步（画布第二/三行，与代码目录一致）。
 - 环境键更名：`\.palette` → `\.theme`（无存量消费者，安全）。
 
+## Grilling Round 1 已定决策（2026-11-28 用户确认）+ Best Minds 裁决
+
+**Round 1（12 项，全部按推荐答案定案）**
+1. 结束计时 → 弹确认 sheet（时长回顾 + 反思备注 + Save/Discard）
+2. 离开计时页 = 会话继续跑，Home 呼吸圆点提示
+3. Deep Mode 完成：环收拢 → ✓ + "45 min invested" + 轻触觉，静音庆祝
+4. interrupted 会话：详情列表灰色小字，无惩罚视觉
+5. Deep Mode 时长 25/45/60/自定义 四档
+6. Deep Mode 入口只在计时页
+7. Home 当前项目：计时中优先 → 最近有动态 → 排序第一；Home 内横向切换器
+8. Projects 手动长按拖拽排序
+9. 归档项目：列表底部可折叠分组，不计活跃数
+10. Insights：总时长+活跃天数 → 热力图 → 本周趋势 → 分布
+11. Widget v1 只做 systemSmall（项目名+环+running 呼吸）
+12. Onboarding 4 步：价值 → 选色 → 建项 → 引导计时，可跳过
+
+**Best Minds 裁决（Ericsson/Newport/Rams/Ive 复核，用户 2026-11-28 批准执行）**
+1. ⭐ 会话加可跳过「focus」一行（今天练什么）；结束反思进 sheet → PracticeSession 增 focus/deepMode/plannedMinutes 字段（25/26 测试绿）
+2. ⭐ Home 最近记录卡 → 一行 caption "Last: Yesterday · 45 min"（本质减法）
+3. 分享海报 Phase 2，定调 record for yourself；永远不做 streak
+4. 默认主题 Blue Hour（代码默认值本就是 midnight ✓）
+5. Deep Mode 留白维持
+
 ## 「一万小时」品类拆解（2026-11-28 调研，对照 Deeplog 范围）
 
 代表应用：iHour·时间投资（少数派 3.0 评测）、App Store「一万小时」系（专注打卡计时器 / 技能追踪）。来源见会话记录。三档结论：

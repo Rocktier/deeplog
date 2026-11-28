@@ -28,6 +28,27 @@ do {
         TestRunner.check(false, "Project goal 编解码抛错: \(error)")
     }
 
+    // 会话焦点 + Deep Mode 字段：Codable 往返与默认值
+    TestRunner.check(
+        PracticeSession(projectId: UUID()).deepMode == false,
+        "普通会话 deepMode 默认 false"
+    )
+    let withFocus = PracticeSession(
+        id: UUID(), projectId: UUID(), startedAt: Date(), endedAt: nil,
+        accumulatedSeconds: 0, lastResumedAt: nil,
+        note: nil, focus: "Nocturne bars 1–24",
+        deepMode: true, plannedMinutes: 45, createdAt: Date()
+    )
+    do {
+        let data = try JSONEncoder().encode(withFocus)
+        let decoded = try JSONDecoder().decode(PracticeSession.self, from: data)
+        TestRunner.check(decoded.focus == "Nocturne bars 1–24", "Session focus Codable 往返")
+        TestRunner.check(decoded.deepMode == true, "Session deepMode Codable 往返")
+        TestRunner.check(decoded.plannedMinutes == 45, "Session plannedMinutes Codable 往返")
+    } catch {
+        TestRunner.check(false, "Session focus/deepMode 编解码抛错: \(error)")
+    }
+
     let s = PracticeSession(
         id: UUID(), projectId: UUID(), startedAt: Date(), endedAt: nil,
         accumulatedSeconds: 3600, lastResumedAt: Date(), note: "测试", createdAt: Date()

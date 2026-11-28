@@ -203,10 +203,9 @@ function drawHome(p, x0) {
   pill(f, (W - 200) / 2, 576, 200, 56, solid(p.accent), 28, "btn-start");
   text(f, "Start", 18, "SemiBold", p.buttonText, 0, 594, { centerIn: W / 2 });
 
-  // 最近一次记录
-  pill(f, 24, 668, W - 48, 72, solid(p.fg, 0.06), 16, "recent-card");
-  text(f, "Yesterday · 45 min", 15, "Medium", sec, 40, 684, { opacity: 0.9 });
-  text(f, "Chopin — Nocturne Op.9", 13, "Regular", sec, 40, 708, { opacity: 0.6 });
+  // 最近一次记录（Ive 本质减法：卡片降级为一行 caption）
+  text(f, "Last: Yesterday · 45 min", 12, "Regular", sec, 0, 656,
+    { centerIn: W / 2, opacity: 0.6, name: "last-session" });
 
   tabBar(f, p, 0);
   return f;
@@ -244,9 +243,9 @@ function drawTimer(p, x0) {
   pill(f, 209, 560, 148, 52, solid(p.accent), 26, "btn-end");
   text(f, "End session", 16, "SemiBold", p.buttonText, 0, 576, { centerIn: 283 });
 
-  // 备注输入
-  pill(f, 36, 644, W - 72, 56, solid(p.fg, 0.05), 14, "note-field");
-  text(f, "Add a note (optional)", 14, "Regular", sec, 52, 662, { opacity: 0.4 });
+  // 会话焦点（Ericsson：有目的的时段；开始后一行可填，可跳过；反思移至结束 sheet）
+  pill(f, 36, 644, W - 72, 56, solid(p.fg, 0.05), 14, "field-focus");
+  text(f, "Focus · Nocturne No.2, bars 1–24", 13, "Regular", sec, 52, 662, { opacity: 0.85 });
 
   // Deep Mode 入口：时长选择 sheet（25 / 45 / 60 / 自定义）→ 承诺式全屏
   text(f, "Deep Mode ›", 15, "Medium", p.accent, 0, 736, { centerIn: W / 2, name: "deepmode-entry" });
@@ -281,8 +280,9 @@ function drawDeepMode(p, x0, y0) {
     { str: "Piano", size: 15, style: "Medium", color: sec, opacity: 0.9 },
   ], W / 2, 330, 8);
 
-  // 会话说明
-  text(f, "45 min session · started 09:12", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.6 });
+  // 会话焦点 + 说明（focus 于进入 Deep Mode 时输入；Ive：留白即内容，不加别的）
+  text(f, "Focus · Nocturne bars 1–24", 13, "Medium", sec, 0, 500, { centerIn: W / 2, opacity: 0.85 });
+  text(f, "45 min session · started 09:12", 13, "Regular", sec, 0, 524, { centerIn: W / 2, opacity: 0.6 });
 
   // 唯一出口：提前结束（需确认；不惩罚、如实记录）
   text(f, "End early", 16, "Medium", p.accent, 0, 736, { centerIn: W / 2, name: "end-early" });
@@ -521,10 +521,43 @@ text(figma.currentPage, "Onboarding「Make it yours」选色步（可跳过）",
   { r: 0.3, g: 0.3, b: 0.3 }, 473, 2000);
 drawOnboardingThemeStep(473, 2040);
 
+// 计时结束确认 sheet（防误触 + 反思备注自然融入结束动作）
+function drawEndSheet(p, x0, y0) {
+  const cw = 340, ch = 430;
+  const f = figma.createFrame();
+  f.name = `DL-EndSheet-${p.name}`;
+  f.resize(cw, ch);
+  f.cornerRadius = 24;
+  f.fills = [solid(p.bg)];
+  f.strokes = [solid(p.fg, 0.15)];
+  f.strokeWeight = 1;
+  f.clipsContent = true;
+  figma.currentPage.appendChild(f);
+  f.x = x0; f.y = y0;
+  const sec = p.fg;
+
+  pill(f, (cw - 36) / 2, 10, 36, 5, solid(sec, 0.25), 2.5, "grabber");
+  text(f, "Great session", 17, "SemiBold", sec, 24, 32);
+  text(f, "45:12 · Piano", 34, "SemiBold", sec, 0, 74, { centerIn: cw / 2, name: "session-summary" });
+  text(f, "Started 09:12 · ended 09:58", 12, "Regular", sec, 0, 122, { centerIn: cw / 2, opacity: 0.5 });
+
+  text(f, "REFLECTION (OPTIONAL)", 10, "Medium", sec, 24, 156, { letterSpacing: 1.5, opacity: 0.5 });
+  pill(f, 24, 176, cw - 48, 64, solid(sec, 0.06), 12, "field-reflection");
+  text(f, "Where did you improve today?", 13, "Regular", sec, 40, 190, { opacity: 0.4 });
+
+  pill(f, 24, ch - 148, cw - 48, 50, solid(p.accent), 25, "btn-save");
+  text(f, "Save session", 15, "SemiBold", p.buttonText, 0, ch - 135, { centerIn: cw / 2 });
+  text(f, "Discard", 14, "Medium", p.accent, 0, ch - 76, { centerIn: cw / 2 });
+  text(f, "Discard removes this session entirely", 10, "Regular", sec, 0, ch - 50, { centerIn: cw / 2, opacity: 0.35 });
+}
+text(figma.currentPage, "结束确认 sheet（时长回顾 + 反思备注 + Discard）", 14, "SemiBold",
+  { r: 0.3, g: 0.3, b: 0.3 }, 946, 2000);
+drawEndSheet(palettes.glacier, 946, 2040);
+
 // 画布标题
-text(figma.currentPage, "Deeplog — draft v0.5", 24, "SemiBold",
+text(figma.currentPage, "Deeplog — draft v0.8", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
-text(figma.currentPage, "v0.5：8 款 iPhone 配色主题 · goal 用户自定义 · 呼吸灯 · Deep Mode",
+text(figma.currentPage, "v0.8：session focus（Ericsson）· Home 本质减法（Ive）· End sheet · 默认 Blue Hour（Rams）",
   13, "Regular", { r: 0.45, g: 0.45, b: 0.45 }, 0, 78);
 
 drawHome(palettes.glacier, 0);
@@ -577,6 +610,13 @@ const notes = [
   ["每款 = 底色外观 + 低饱和 accent", "Regular", 12, 0.75],
   ["旧值迁移 glacier→Midnight sage→Green", "Regular", 12, 0.75],
   ["设置页网格选择（Settings 批次出稿）", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["Best minds 裁决（v0.8）", "SemiBold", 13, 0.9],
+  ["会话 focus 一行可填可跳过（Ericsson）", "Regular", 12, 0.75],
+  ["结束 = sheet：时长回顾+反思+Discard", "Regular", 12, 0.75],
+  ["Home 最近卡 → 一行 caption（Ive）", "Regular", 12, 0.75],
+  ["默认主题 Blue Hour（Rams）· 分享海报", "Regular", 12, 0.75],
+  ["Phase 2 且定调 record for yourself", "Regular", 12, 0.75],
 ];
 let ny = 130;
 for (const [s, st, sz, op] of notes) {
