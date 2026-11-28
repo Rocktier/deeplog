@@ -4,6 +4,8 @@ on:
   push:
     branches: [master, main]
   pull_request:
+  # 手动触发用于 screenshots job（App Store 截图走查，见下方 job 注释）
+  workflow_dispatch:
 
 jobs:
   test-and-build:
