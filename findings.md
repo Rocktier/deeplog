@@ -65,6 +65,24 @@
 - 页面代码动工前，用本机 **OpenPencil**（`/Applications/OpenPencil.app` + CLI `~/.npm-global/bin/openpencil` v0.17.0，支持脚本驱动画布/导出/lint）出设计稿，多轮打磨后再写 SwiftUI。
 - 待设计页面：Home、全屏计时、Projects、项目详情、Insights、Settings、Paywall、Onboarding（3 步）、Widget 小组件。
 - 配色两套（Palette glacier / sage）在稿子里都要体现。
+- 设计稿：`docs/design/deeplog-ui-draft.fig` + 可复现脚本 `docs/design/draft-01-home-timer.js`（Home/Timer v0.2 已过 HIG 自查）。
+- OpenPencil 实操备忘：`eval --stdin` 无 stdout（用 `eval -c 'return ...'` 取值）；PNG 导出有渲染延迟（脚本跑完 sleep ≥3s 再导）；zsh 不分词，多 ID 用 `cut -d' ' -fN`；arcData innerRadius 渲染不可靠，进度弧用「描边 + dashPattern + relativeTransform 旋转 90°」实现；文本节点树里 name 不自动同步 characters。
+
+## Apple HIG 约束（2026-11-28 阅读 developer.apple.com/design，实现必须遵守）
+
+**Color**
+- 自定义色必须提供 light/dark + 增强对比（Increase Contrast）变体 → DesignTokens 待补 increased-contrast 档
+- 次级文字对比度：对齐系统 secondaryLabel（深色下约 60% 白），不用 <0.55 的灰色小字；placeholder 可低至 ~0.4
+- 强调色克制：一屏只给一个控件上强调色底（主操作）；次级操作用强调色文字；不把强调色同时用于多个控件底色
+- 不用颜色单独传达信息（配合文字/图形）；避免硬编码系统色值（实现用语义色/自定义 Token）
+- 文案与 UI 全英文（海外市场）
+
+**Motion**
+- 动效有目的、可取消、勿装饰；频繁交互（每秒跳字）不加动画
+- Home→Timer：进度环 hero morph（matchedGeometryEffect，spring ≈350ms）；Reduce Motion → 交叉淡入
+- 计时跳字：monospacedDigit 无动画；环只在开始/暂停/结束状态变化时动画
+- 按钮按压 scale 0.96 + 轻触觉；SF Symbol 可用 symbolBounce 微动效
+- 触控目标 ≥44×44pt；Tab 图标用 SF Symbols（house / folder / chart.bar / gearshape）
 
 ## Issues Encountered
 
