@@ -465,7 +465,8 @@ final class AppModel {
                 note: offset % 3 == 0 ? "Chopin Nocturne practice" : nil
             ))
         }
-        for (offset, minutes) in [40, 0, 65, 30, 0, 55, 0, 48, 72].enumerated() where minutes > 0 {
+        let langPattern: [TimeInterval] = [40, 0, 65, 30, 0, 55, 0, 48, 72]
+        for (offset, minutes) in langPattern.enumerated() where minutes > 0 {
             let day = cal.date(byAdding: .day, value: -offset, to: today)!
             let start = cal.date(bySettingHour: 20, minute: 0, second: 0, of: day)!
             let end = start.addingTimeInterval(minutes * 60)

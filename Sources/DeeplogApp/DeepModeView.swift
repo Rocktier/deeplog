@@ -258,7 +258,7 @@ struct DeepModeSheet: View {
             } label: {
                 Text("Start Deep Mode")
                     .font(.headline)
-                    .frame(maxWidth: .infinity, height: 14)
+                    .frame(maxWidth: .infinity, minHeight: 14)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
@@ -279,7 +279,7 @@ struct DeepModeSheet: View {
         } label: {
             Text(label)
                 .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity, height: 22)
+                .frame(maxWidth: .infinity, minHeight: 22)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
                         .fill((minutes == m) ? theme.accent : theme.foreground.opacity(0.06))

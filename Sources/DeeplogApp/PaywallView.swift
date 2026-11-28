@@ -85,7 +85,7 @@ struct PaywallView: View {
                         Text("Unlock for \(product.displayPrice)")
                             .font(.headline)
                     }
-                    .frame(maxWidth: .infinity, height: 16)
+                    .frame(maxWidth: .infinity, minHeight: 16)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
@@ -104,7 +104,7 @@ struct PaywallView: View {
                 } label: {
                     Text("Unlock Deeplog Pro")
                         .font(.headline)
-                        .frame(maxWidth: .infinity, height: 16)
+                        .frame(maxWidth: .infinity, minHeight: 16)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)

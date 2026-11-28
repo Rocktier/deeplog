@@ -107,7 +107,7 @@ struct TimerView: View {
                 } label: {
                     Text(isPaused ? "Resume" : "Pause")
                         .font(.subheadline.weight(.medium))
-                        .frame(maxWidth: .infinity, height: 24)
+                        .frame(maxWidth: .infinity, minHeight: 24)
                 }
                 .buttonStyle(.bordered)
                 .tint(theme.accent)
@@ -117,7 +117,7 @@ struct TimerView: View {
                 } label: {
                     Text("End session")
                         .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, height: 24)
+                        .frame(maxWidth: .infinity, minHeight: 24)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
@@ -247,7 +247,7 @@ struct EndSheetView: View {
                 } label: {
                     Text("Save session")
                         .font(.headline)
-                        .frame(maxWidth: .infinity, height: 14)
+                        .frame(maxWidth: .infinity, minHeight: 14)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
