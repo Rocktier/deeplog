@@ -80,12 +80,18 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             | tail -30
 
+      - name: Locate ipa
+        run: |
+          ls -la build/
+          echo "IPA_PATH=$(ls build/*.ipa | head -1)" >> "$GITHUB_ENV"
+
       - name: Upload to App Store Connect (TestFlight)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IPA_PATH: ${{ env.IPA_PATH }}
         run: |
-          xcrun altool --upload-package build/Deeplog.ipa \
+          xcrun altool --upload-package "$IPA_PATH" \
             --type ios \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
@@ -94,4 +100,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Deeplog-ipa
-          path: build/Deeplog.ipa
+          path: build/*.ipa
