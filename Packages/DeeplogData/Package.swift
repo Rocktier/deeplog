@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "DeeplogData",
+    platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "DeeplogData", targets: ["DeeplogData"]),
     ],

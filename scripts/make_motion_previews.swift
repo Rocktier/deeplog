@@ -103,34 +103,44 @@ do {
         drawText(ctx, "Great session", font: fontLabel, color: white, cx: W / 2, y: H - 120)
         drawText(ctx, "Piano", font: fontSmall, color: dim, cx: W / 2, y: H - 155)
 
-        // 数字滚动区
-        let digits = Array(target)
-        let centerX = W / 2
+        // 数字滚动区（每列独立裁剪；冒号静态）
+        let chars = Array(target)
         let baseY: CGFloat = H / 2 + 30
+        let digitH: CGFloat = 88
+        let colSpacing: CGFloat = 58
         let rollDuration = CGFloat(rollFrames)
-        // 每位错峰：第 i 位在 p > i*0.12 后开始
-        for (i, ch) in digits.enumerated() {
+        let centerX = W / 2 - colSpacing * CGFloat(chars.count - 1) / 2
+        for (i, ch) in chars.enumerated() {
+            let colX = centerX + colSpacing * CGFloat(i)
+            if ch == ":" {
+                drawText(ctx, ":", font: fontBig, color: ice, cx: colX, y: baseY)
+                continue
+            }
             let delay = CGFloat(i) * 0.10
             let localP = min(1, max(0, (CGFloat(min(f, holdFrames + rollFrames)) - CGFloat(holdFrames)) / rollDuration))
-            let p = min(1, max(0, (localP - delay) / (1 - delay * 0.8)))
+            let p = min(1, max(0, (localP - delay) / max(0.001, 1 - delay * 0.8)))
             let eased = easeOutBack(p)
             let targetDigit = Int(String(ch)) ?? 0
             // 数字带：从 (target+5) 滚到 target（模拟滚轮）
             let stripTop = CGFloat(targetDigit + 5)
-            let offset = (1 - eased) * 5 // 剩余滚动量（以“位”计）
+            let offset = (1 - eased) * 5 // 剩余滚动量（以"位"计）
             let currentFloat = stripTop - offset
             let currentIdx = Int(currentFloat.rounded(.down))
             let frac = currentFloat - CGFloat(currentIdx)
             let digitA = (currentIdx + 10) % 10
             let digitB = (digitA + 1) % 10
-            let digitH: CGFloat = 96
-            // 双位拼接（滚动缝隙）
-            let yTop = baseY - CGFloat(frac) * digitH
-            drawText(ctx, "\(digitA)", font: fontBig, color: ice, cx: centerX, y: yTop)
-            drawText(ctx, "\(digitB)", font: fontBig, color: ice, cx: centerX, y: yTop - digitH)
-            _ = yTop
+            let yTop = baseY - frac * digitH
+            // 列裁剪：滚动数字只在格子内可见
+            let clipRect = CGRect(
+                x: colX - colSpacing / 2 + 2, y: baseY - digitH * 0.45,
+                width: colSpacing - 4, height: digitH * 1.25
+            )
+            ctx.saveGState()
+            ctx.clip(to: clipRect)
+            drawText(ctx, "\(digitA)", font: fontBig, color: ice, cx: colX, y: yTop)
+            drawText(ctx, "\(digitB)", font: fontBig, color: ice, cx: colX, y: yTop - digitH)
+            ctx.restoreGState()
         }
-        _ = digits
         // 底部按钮
         roundedRect(ctx, CGRect(x: W / 2 - 150, y: 90, width: 300, height: 56), radius: 28,
                     color: CGColor(red: 0.62, green: 0.83, blue: 0.95, alpha: 0.9))
