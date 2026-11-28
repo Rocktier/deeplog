@@ -93,6 +93,10 @@ jobs:
         run: |
           xcrun altool --upload-package "$IPA_PATH" \
             --type ios \
+            --apple-id 6840284722 \
+            --bundle-id com.rocktier.deeplog \
+            --bundle-version 1 \
+            --bundle-short-version-string "1.0" \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
 
