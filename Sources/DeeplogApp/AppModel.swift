@@ -529,6 +529,11 @@ final class AppModel {
         lastError = nil
     }
 
+    /// 视图主动报告错误（私有 setter 的对外写入入口）。
+    func reportError(_ message: String) {
+        lastError = message
+    }
+
     private func normalized(_ text: String?) -> String? {
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return text

@@ -46,7 +46,7 @@ struct ProjectsView: View {
                     }
                 }
                 .onMove { from, to in
-                    Task { await app.moveProject(activeAt: from.first ?? 0, to: to.first ?? 0) }
+                    Task { await app.moveProject(activeAt: from.first ?? 0, to: to) }
                 }
             } header: {
                 Text("ACTIVE")

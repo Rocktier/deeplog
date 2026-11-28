@@ -186,7 +186,7 @@ struct SettingsView: View {
             try csv.write(to: url, atomically: true, encoding: .utf8)
             csvURL = url
         } catch {
-            app.lastError = "Export failed: \(error.localizedDescription)"
+            app.reportError("Export failed: \(error.localizedDescription)")
         }
     }
 }
