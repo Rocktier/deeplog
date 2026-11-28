@@ -7,23 +7,54 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		048B6AED1A16F2B13958C2E2 /* DeepModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4069E4C17EE18CDB8F250165 /* DeepModeView.swift */; };
+		0E35BBCCC83775DF6D1EF9E0 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530C03B4C85FB83DBC49FF93 /* PaywallView.swift */; };
+		21EF2F81F1DE552D50C87C3C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD93BABC8300034CD0E45A3C /* ContentView.swift */; };
+		2EFBBEDBE10448917A8B6553 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0169150D91C78A040C5E3CC /* Components.swift */; };
+		349B0996637CEEDBDC2F222B /* ProjectsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92ABC891A012B53E46302CB /* ProjectsView.swift */; };
 		3820323BB63231CA6ED14C32 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */; };
+		3C0AACF8B4C7933E12AED247 /* ProjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE35176BCC69A3BD01D9FD0E /* ProjectDetailView.swift */; };
+		414DE70C11A0DCA68D39B40E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388F13E138EBE32B115C4B7C /* SettingsView.swift */; };
+		48517BDBB4A0EA540189B53B /* ThemeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5564FA968EFBD6274514622 /* ThemeController.swift */; };
 		6506CFEF43D81BA8F54231F3 /* DeeplogData in Frameworks */ = {isa = PBXBuildFile; productRef = 40EFAC55D4224E679F6DB4E1 /* DeeplogData */; };
 		85B942EB7D0640DF58091B3F /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81DA134E349F52E8E91B60 /* Persistence.swift */; };
 		8919C5528510391DF11F7B2F /* DeeplogUI in Frameworks */ = {isa = PBXBuildFile; productRef = D1ACB52DFB0980D67C8E8F62 /* DeeplogUI */; };
 		94FCC934293D079F1A8E7623 /* DeeplogCore in Frameworks */ = {isa = PBXBuildFile; productRef = DC7E4D4D131492BD4B6852F9 /* DeeplogCore */; };
 		A7FC4FEEA96EECA2357AC6AB /* DeeplogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1132A93D649A99FF378C9B44 /* DeeplogApp.swift */; };
+		B023D1483ECEB514EAAD7D10 /* NewProjectSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90BCC61BA4C61345AC47339 /* NewProjectSheet.swift */; };
+		B44B7D447B2D674D25B49A49 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675E2E1453F4D91204D5102D /* HomeView.swift */; };
+		CAAB8253D997BFAF1C820DE8 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 788723F5CABFA08607E42B28 /* StoreManager.swift */; };
+		D72243793F959E398A7A5020 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF7FEBF422533FDC5ED2E1B0 /* InsightsView.swift */; };
+		D7C03715696E587058970EE8 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1F73E8E615C24354E662E6 /* TimerView.swift */; };
+		DC209E9F08F0F27664B2A3AF /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F095581744DD55D713426D2D /* Formatters.swift */; };
+		FF3F28DACC1A95DAB9A32222 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		000B2F113B41CDB998EAB45F /* DeeplogCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogCore; path = Packages/DeeplogCore; sourceTree = SOURCE_ROOT; };
 		0D81DA134E349F52E8E91B60 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		1132A93D649A99FF378C9B44 /* DeeplogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeeplogApp.swift; sourceTree = "<group>"; };
+		388F13E138EBE32B115C4B7C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		4069E4C17EE18CDB8F250165 /* DeepModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepModeView.swift; sourceTree = "<group>"; };
+		530C03B4C85FB83DBC49FF93 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		675E2E1453F4D91204D5102D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		779C7A91C29CFD6C5843AF99 /* DeeplogUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogUI; path = Packages/DeeplogUI; sourceTree = SOURCE_ROOT; };
+		788723F5CABFA08607E42B28 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		91BCF31798CF63F3A62BBEF2 /* DeeplogApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DeeplogApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F1F73E8E615C24354E662E6 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		B5564FA968EFBD6274514622 /* ThemeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeController.swift; sourceTree = "<group>"; };
+		B92ABC891A012B53E46302CB /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
+		BE35176BCC69A3BD01D9FD0E /* ProjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetailView.swift; sourceTree = "<group>"; };
+		C0169150D91C78A040C5E3CC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		C3646A1201A8493970D73BCB /* DeeplogApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DeeplogApp.entitlements; sourceTree = "<group>"; };
+		D90BCC61BA4C61345AC47339 /* NewProjectSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewProjectSheet.swift; sourceTree = "<group>"; };
 		DFF4D7B28246FD5BD3ED8F38 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		ED6512BEEE342E42F1234444 /* DeeplogData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogData; path = Packages/DeeplogData; sourceTree = SOURCE_ROOT; };
+		F095581744DD55D713426D2D /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
+		FD93BABC8300034CD0E45A3C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		FF7FEBF422533FDC5ED2E1B0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,9 +75,25 @@
 			isa = PBXGroup;
 			children = (
 				3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */,
+				C0169150D91C78A040C5E3CC /* Components.swift */,
+				FD93BABC8300034CD0E45A3C /* ContentView.swift */,
+				C3646A1201A8493970D73BCB /* DeeplogApp.entitlements */,
 				1132A93D649A99FF378C9B44 /* DeeplogApp.swift */,
+				4069E4C17EE18CDB8F250165 /* DeepModeView.swift */,
+				F095581744DD55D713426D2D /* Formatters.swift */,
+				675E2E1453F4D91204D5102D /* HomeView.swift */,
 				DFF4D7B28246FD5BD3ED8F38 /* Info.plist */,
+				FF7FEBF422533FDC5ED2E1B0 /* InsightsView.swift */,
+				D90BCC61BA4C61345AC47339 /* NewProjectSheet.swift */,
+				E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */,
+				530C03B4C85FB83DBC49FF93 /* PaywallView.swift */,
 				0D81DA134E349F52E8E91B60 /* Persistence.swift */,
+				BE35176BCC69A3BD01D9FD0E /* ProjectDetailView.swift */,
+				B92ABC891A012B53E46302CB /* ProjectsView.swift */,
+				388F13E138EBE32B115C4B7C /* SettingsView.swift */,
+				788723F5CABFA08607E42B28 /* StoreManager.swift */,
+				B5564FA968EFBD6274514622 /* ThemeController.swift */,
+				9F1F73E8E615C24354E662E6 /* TimerView.swift */,
 			);
 			name = DeeplogApp;
 			path = Sources/DeeplogApp;
@@ -148,8 +195,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				3820323BB63231CA6ED14C32 /* AppModel.swift in Sources */,
+				2EFBBEDBE10448917A8B6553 /* Components.swift in Sources */,
+				21EF2F81F1DE552D50C87C3C /* ContentView.swift in Sources */,
+				048B6AED1A16F2B13958C2E2 /* DeepModeView.swift in Sources */,
 				A7FC4FEEA96EECA2357AC6AB /* DeeplogApp.swift in Sources */,
+				DC209E9F08F0F27664B2A3AF /* Formatters.swift in Sources */,
+				B44B7D447B2D674D25B49A49 /* HomeView.swift in Sources */,
+				D72243793F959E398A7A5020 /* InsightsView.swift in Sources */,
+				B023D1483ECEB514EAAD7D10 /* NewProjectSheet.swift in Sources */,
+				FF3F28DACC1A95DAB9A32222 /* OnboardingView.swift in Sources */,
+				0E35BBCCC83775DF6D1EF9E0 /* PaywallView.swift in Sources */,
 				85B942EB7D0640DF58091B3F /* Persistence.swift in Sources */,
+				3C0AACF8B4C7933E12AED247 /* ProjectDetailView.swift in Sources */,
+				349B0996637CEEDBDC2F222B /* ProjectsView.swift in Sources */,
+				414DE70C11A0DCA68D39B40E /* SettingsView.swift in Sources */,
+				CAAB8253D997BFAF1C820DE8 /* StoreManager.swift in Sources */,
+				48517BDBB4A0EA540189B53B /* ThemeController.swift in Sources */,
+				D7C03715696E587058970EE8 /* TimerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -167,6 +229,7 @@
 		75A04B6346453FEF105A0541 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogApp/DeeplogApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Sources/DeeplogApp/Info.plist;
@@ -185,6 +248,7 @@
 		D8932C73CC243042D76FB08B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogApp/DeeplogApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Sources/DeeplogApp/Info.plist;

@@ -40,6 +40,12 @@ targets:
         CFBundleDisplayName: Deeplog
         CFBundleIdentifier: com.rocktier.deeplog
         UILaunchScreen: {}
+    entitlements:
+      path: Sources/DeeplogApp/DeeplogApp.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.deeplog]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
     settings:
       configs:
         Debug:

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 import DeeplogCore
 import DeeplogData
 
@@ -18,19 +19,19 @@ final class AppModel {
     /// 最近一次持久化错误（视图据此弹提示）。nil = 一切正常。
     private(set) var lastError: String?
 
-    /// 付费状态（Task 9 由 StoreManager 写入）。默认 true 方便开发，接商店前改为 false。
-    var isUnlocked = true
-
-    /// 付费墙弹出语境（视图据此呈现 sheet）。
-    enum PaywallContext {
+    /// 付费墙弹出语境（视图据此呈现 sheet）。enum + Identifiable 便于 sheet(item:)。
+    enum PaywallContext: String, Identifiable {
         case createProject
         case fullHistory
         case export
+        var id: String { rawValue }
     }
     var paywallContext: PaywallContext?
 
     // MARK: - Dependencies
 
+    /// 付费状态来源（App 入口注入；nil 时默认解锁，方便纯本地开发）。
+    var store: StoreManager?
     private let projectRepository: any ProjectRepository
     private let sessionRepository: any SessionRepository
     private var ticker: Task<Void, Never>?
@@ -42,6 +43,8 @@ final class AppModel {
         self.projectRepository = projectRepository
         self.sessionRepository = sessionRepository
     }
+
+    var isUnlocked: Bool { store?.isUnlocked ?? true }
 
     /// 当前档位的功能裁剪。
     var limits: PlanLimits { isUnlocked ? .paid : .free }
@@ -60,6 +63,7 @@ final class AppModel {
         }
         now = Date()
         syncTicker()
+        updateWidgetSnapshot()
     }
 
     func handleForeground() {
@@ -91,10 +95,19 @@ final class AppModel {
         sessions.first { $0.lastResumedAt != nil }
     }
 
-    /// Home 页的当前项目：正在计时的项目优先，否则取排序最前的活跃项目。
+    /// 打开但暂停中的会话（可恢复）。
+    var openPausedSession: PracticeSession? {
+        sessions.first { $0.endedAt == nil && $0.lastResumedAt == nil }
+    }
+
+    /// Home 页的当前项目：正在计时的项目优先，其次最近有动态的，否则排序第一（R1Q7）。
     var currentProject: Project? {
         if let running = runningSession,
            let p = projects.first(where: { $0.id == running.projectId }) {
+            return p
+        }
+        if let recent = recentSession,
+           let p = projects.first(where: { $0.id == recent.projectId }) {
             return p
         }
         return activeProjects.first
@@ -141,9 +154,44 @@ final class AppModel {
         return list
     }
 
-    /// Home 页「最近一次记录」。
+    /// 最近一次已结束的会话（Home「Last」行）。
     var recentSession: PracticeSession? {
         sessions.first { $0.endedAt != nil }
+    }
+
+    /// 活跃天数：全部会话覆盖的自然日数（≥1 分钟）。
+    func activeDays() -> Int {
+        let cal = Calendar.current
+        return Set(
+            sessions
+                .filter { TimerEngine.totalSeconds(of: $0, at: now) >= 60 }
+                .map { cal.startOfDay(for: $0.endedAt ?? $0.startedAt) }
+        ).count
+    }
+
+    /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
+    /// 今天没练不打断（从昨天起算），永不「断签羞辱」。
+    func streakDays(for project: Project) -> Int {
+        let cal = Calendar.current
+        let days = Set(
+            sessions
+                .filter { $0.projectId == project.id && TimerEngine.totalSeconds(of: $0, at: now) >= 60 }
+                .map { cal.startOfDay(for: $0.endedAt ?? $0.startedAt) }
+        )
+        guard !days.isEmpty else { return 0 }
+        var day = cal.startOfDay(for: now)
+        if !days.contains(day) {
+            guard let yesterday = cal.date(byAdding: .day, value: -1, to: day),
+                  days.contains(yesterday) else { return 0 }
+            day = yesterday
+        }
+        var streak = 0
+        while days.contains(day) {
+            streak += 1
+            guard let prev = cal.date(byAdding: .day, value: -1, to: day) else { break }
+            day = prev
+        }
+        return streak
     }
 
     // MARK: - Actions
@@ -184,6 +232,7 @@ final class AppModel {
             setLastError(error, context: "保存项目")
         }
         replace(project)
+        updateWidgetSnapshot()
     }
 
     func setArchived(_ project: Project, _ archived: Bool) async {
@@ -192,8 +241,21 @@ final class AppModel {
         await updateProject(updated)
     }
 
+    /// 长按拖拽排序（R1Q8）：按新顺序重写 sortOrder。
+    func moveProject(activeAt from: Int, to: Int) async {
+        var list = activeProjects
+        guard list.indices.contains(from), list.indices.contains(to), from != to else { return }
+        let moved = list.remove(at: from)
+        list.insert(moved, at: to)
+        for (idx, project) in list.enumerated() where project.sortOrder != idx {
+            var updated = project
+            updated.sortOrder = idx
+            await updateProject(updated)
+        }
+    }
+
     /// 一键开始：创建新会话并运行。若已有其他运行会话，先暂停它（全局同时最多一个）。
-    /// focus 为可选的会话焦点（今天练什么），空串视为 nil。
+    /// focus 为可选的会话焦点（今天练什么），空串视为 nil。开始后计时页自动聚焦一次（R2Q1）。
     func startTimer(for project: Project, focus: String? = nil) async {
         if runningSession != nil {
             await pauseTimer()
@@ -204,7 +266,7 @@ final class AppModel {
             startedAt: t,
             accumulatedSeconds: 0,
             lastResumedAt: t,
-            focus: (focus?.isEmpty == true) ? nil : focus
+            focus: normalized(focus)
         )
         do {
             try await sessionRepository.save(session: session)  // 状态变化立即落盘
@@ -214,6 +276,34 @@ final class AppModel {
         sessions.append(session)
         now = t
         syncTicker()
+        updateWidgetSnapshot()
+    }
+
+    /// Deep Mode 开始（R2Q6）：承诺时长、无暂停、离开 App 标记中断。
+    func startDeepMode(project: Project, minutes: Int, focus: String?) async {
+        guard minutes > 0 else { return }
+        if runningSession != nil {
+            await pauseTimer()
+        }
+        let t = Date()
+        let session = PracticeSession(
+            projectId: project.id,
+            startedAt: t,
+            accumulatedSeconds: 0,
+            lastResumedAt: t,
+            focus: normalized(focus),
+            deepMode: true,
+            plannedMinutes: minutes
+        )
+        do {
+            try await sessionRepository.save(session: session)
+        } catch {
+            setLastError(error, context: "开始 Deep Mode")
+        }
+        sessions.append(session)
+        now = t
+        syncTicker()
+        updateWidgetSnapshot()
     }
 
     /// 暂停：运行段并入累计，会话保持打开（可恢复，未结束）。
@@ -229,6 +319,7 @@ final class AppModel {
         replace(running)
         now = t
         syncTicker()
+        updateWidgetSnapshot()
     }
 
     /// 恢复暂停中的会话（同项目的最近一个打开会话）。
@@ -250,9 +341,24 @@ final class AppModel {
         replace(open)
         now = t
         syncTicker()
+        updateWidgetSnapshot()
     }
 
-    /// 结束：暂停 + 标记结束时刻 + 可选备注，归档进历史。
+    /// 编辑运行中会话的焦点（计时页 focus 行，提交即落盘）。
+    func updateFocus(_ text: String) async {
+        guard var running = runningSession else { return }
+        let trimmed = normalized(text)
+        guard trimmed != running.focus else { return }
+        running.focus = trimmed
+        do {
+            try await sessionRepository.save(session: running)
+        } catch {
+            setLastError(error, context: "保存焦点")
+        }
+        replace(running)
+    }
+
+    /// 结束：暂停 + 标记结束时刻 + 反思备注（End sheet 的 Save）。
     func endTimer(note: String?) async {
         guard var running = runningSession else { return }
         let t = Date()
@@ -268,9 +374,23 @@ final class AppModel {
         replace(running)
         now = t
         syncTicker()
+        updateWidgetSnapshot()
     }
 
-    /// 手动补录（忘记点开始）：起止时间 + 可选备注，与计时产生的会话无差别。
+    /// Discard（R2Q2）：运行中会话整条丢弃、不进统计；调用方先做系统级二次确认。
+    func discardRunningSession() async {
+        guard let running = runningSession else { return }
+        do {
+            try await sessionRepository.delete(session: running)
+        } catch {
+            setLastError(error, context: "丢弃会话")
+        }
+        sessions.removeAll { $0.id == running.id }
+        syncTicker()
+        updateWidgetSnapshot()
+    }
+
+    /// 手动补录（忘记点开始；R2Q3 入口在详情页）：起止时间 + 可选备注。
     func addManualSession(project: Project, start: Date, end: Date, note: String?) async {
         guard end > start else { return }
         let session = PracticeSession(
@@ -278,7 +398,7 @@ final class AppModel {
             startedAt: start,
             endedAt: end,
             accumulatedSeconds: end.timeIntervalSince(start),
-            note: note
+            note: normalized(note)
         )
         do {
             try await sessionRepository.save(session: session)
@@ -287,6 +407,7 @@ final class AppModel {
         }
         sessions.append(session)
         sessions.sort { $0.startedAt > $1.startedAt }
+        updateWidgetSnapshot()
     }
 
     /// 编辑已有会话（起止 / 累计 / 备注）。
@@ -297,6 +418,7 @@ final class AppModel {
             setLastError(error, context: "保存记录")
         }
         replace(session)
+        updateWidgetSnapshot()
     }
 
     /// CSV 导出（免费版仅买断开放；调用方先用付费墙语境判断）。
@@ -338,7 +460,35 @@ final class AppModel {
         lastError = "\(context)失败：\(error.localizedDescription)"
     }
 
+    /// 视图展示错误后调用（私有 setter 的对外清理入口）。
+    func clearError() {
+        lastError = nil
+    }
+
+    private func normalized(_ text: String?) -> String? {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return text
+    }
+
     private var nextSortOrder: Int {
         (projects.map(\.sortOrder).max() ?? -1) + 1
+    }
+
+    /// Widget 快照（Task 10）：当前项目 + 时长摘要写入 App Group；
+    /// 无 entitlement 时 suite 为 nil，静默跳过（开发环境不崩）。
+    private func updateWidgetSnapshot() {
+        guard let defaults = UserDefaults(suiteName: "group.com.rocktier.deeplog"),
+              let project = currentProject else { return }
+        let snapshot = WidgetSnapshot(
+            projectTitle: project.title,
+            projectHours: totalHours(of: project),
+            targetHours: project.targetHours,
+            todayHours: todayHours(),
+            isRunning: runningSession != nil
+        )
+        if let data = try? JSONEncoder().encode(snapshot) {
+            defaults.set(data, forKey: "widgetSnapshot")
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 }

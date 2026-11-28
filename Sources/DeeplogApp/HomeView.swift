@@ -1,0 +1,147 @@
+import DeeplogCore
+import SwiftUI
+import DeeplogUI
+
+/// Home：当前项目大环 + 今日/本周 + Start/Pause/Resume + Last 行（本质减法版）。
+struct HomeView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @State private var showNewProject = false
+    @State private var timerPresented = false
+
+    var body: some View {
+        Group {
+            if let project = app.currentProject {
+                mainContent(for: project)
+            } else {
+                EmptyStateView { showNewProject = true }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+            }
+        }
+        .sheet(isPresented: $showNewProject) {
+            NewProjectSheet()
+        }
+        .fullScreenCover(isPresented: $timerPresented) {
+            TimerView()
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func mainContent(for project: Project) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                // 顶栏：项目名 + goal（空则隐藏副标题）
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(project.title)
+                        .font(.headline.weight(.semibold))
+                    if let goal = project.goal {
+                        Text(goal)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+
+                // 大进度环（点按进入计时页）
+                Button {
+                    timerPresented = true
+                } label: {
+                    ProgressRing(
+                        hours: app.totalHours(of: project),
+                        targetHours: project.targetHours,
+                        accent: theme.accent
+                    )
+                    .frame(width: 240, height: 240)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 36)
+
+                // 今日 / 本周（两等分栏居中）
+                StatsRow(
+                    leftValue: "\(Format.hours(app.todayHours())) h",
+                    leftLabel: "Today",
+                    rightValue: "\(Format.hours(app.weekHours())) h",
+                    rightLabel: "This week"
+                )
+                .padding(.top, 28)
+
+                // 主按钮：Start / Pause / Resume 三态（R1Q2：离开页面不结束会话）
+                mainButton(for: project)
+                    .padding(.top, 32)
+
+                // Last 行（Ive 减法：一行 caption）
+                if let last = app.recentSession {
+                    Text("Last: \(Format.dayStamp(last.endedAt ?? last.startedAt, now: app.now)) · \(Format.shortDuration(last.accumulatedSeconds))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 16)
+                }
+            }
+            .padding(.bottom, 24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    @ViewBuilder
+    private func mainButton(for project: Project) -> some View {
+        if app.runningSession != nil {
+            HStack(spacing: 12) {
+                Button {
+                    Task { await app.pauseTimer() }
+                } label: {
+                    Text("Pause")
+                        .font(.headline)
+                        .frame(width: 130, height: 30)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+
+                Button {
+                    timerPresented = true
+                } label: {
+                    Text("Timer")
+                        .font(.headline)
+                        .frame(width: 130, height: 30)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+            }
+        } else if app.openPausedSession != nil {
+            Button {
+                Task { await app.resumeTimer(for: project) }
+            } label: {
+                Text("Resume")
+                    .font(.headline)
+                    .frame(width: 200, height: 16)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+        } else {
+            Button {
+                Task {
+                    await app.startTimer(for: project)
+                    timerPresented = true
+                }
+            } label: {
+                Text("Start")
+                    .font(.headline)
+                    .frame(width: 200, height: 16)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+        }
+    }
+}

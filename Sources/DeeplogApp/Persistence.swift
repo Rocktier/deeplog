@@ -215,6 +215,16 @@ actor SwiftDataRepository {
         try modelContext.save()
     }
 
+    func delete(session: PracticeSession) throws {
+        let id = session.id
+        var descriptor = FetchDescriptor<SessionEntity>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
+            modelContext.delete(existing)
+            try modelContext.save()
+        }
+    }
+
     func sessions(since days: Int?) throws -> [PracticeSession] {
         let all = try allSessions()
         guard let days else { return all }

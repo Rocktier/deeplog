@@ -15,6 +15,8 @@ public protocol SessionRepository: Sendable {
     func allSessions() async throws -> [PracticeSession]
     /// 保存或按 id 覆盖（计时引擎每次 pause/end 都会重写同一条会话）。
     func save(session: PracticeSession) async throws
+    /// 删除会话（End sheet 的 Discard：误触会话整条丢弃）。
+    func delete(session: PracticeSession) async throws
     /// 最近 days 天的会话（按结束时刻过滤）；nil 返回全部。
     func sessions(since days: Int?) async throws -> [PracticeSession]
 }
@@ -50,6 +52,10 @@ public actor InMemorySessionRepository: SessionRepository {
 
     public func save(session: PracticeSession) {
         sessions[session.id] = session
+    }
+
+    public func delete(session: PracticeSession) {
+        sessions.removeValue(forKey: session.id)
     }
 
     public func sessions(since days: Int?) -> [PracticeSession] {

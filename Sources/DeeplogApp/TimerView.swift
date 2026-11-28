@@ -1,0 +1,287 @@
+import DeeplogCore
+import SwiftUI
+import DeeplogUI
+
+/// 全屏沉浸计时页：环 + 时钟 + Pause/End + focus 行 + Deep Mode 入口。
+/// 离开页面（‹）不结束会话（R1Q2）；跳字不加动画（monospacedDigit）。
+struct TimerView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var focusText = ""
+    @State private var showEndSheet = false
+    @State private var showDeepModeSheet = false
+    @State private var didAutofocus = false
+    @FocusState private var focusFieldFocused: Bool
+
+    var body: some View {
+        Group {
+            if let session = app.runningSession {
+                // Deep Mode 会话 → 倒计时环视图（R1Q5：无暂停）
+                if session.deepMode {
+                    DeepModeView(session: session)
+                } else {
+                    content(session)
+                }
+            } else if let open = app.openPausedSession {
+                if open.deepMode {
+                    DeepModeView(session: open, isPaused: true)
+                } else {
+                    content(open, isPaused: true)
+                }
+            } else {
+                // 无运行会话：直接返回 Home
+                Color.clear.onAppear { dismiss }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
+        .sheet(isPresented: $showEndSheet) {
+            EndSheetView()
+        }
+        .sheet(isPresented: $showDeepModeSheet) {
+            DeepModeSheet()
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ session: PracticeSession, isPaused: Bool = false) -> some View {
+        let project = app.projects.first { $0.id == session.projectId }
+        let elapsed = TimerEngine.totalSeconds(of: session, at: app.now)
+
+        VStack(spacing: 0) {
+            // 顶部：返回 + 项目名
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(project?.title ?? "")
+                    .font(.headline.weight(.semibold))
+                Spacer()
+                Color.clear.frame(width: 24, height: 24)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            Spacer(minLength: 24)
+
+            // 沉浸环：运行段无固定比例，只画轨道；Deep Mode 走 DeepModeView 的倒计时环
+            ZStack {
+                Circle()
+                    .stroke(theme.accent.opacity(isPaused ? 0.12 : 0.18), lineWidth: 12)
+                VStack(spacing: 6) {
+                    Text(Format.clock(elapsed))
+                        .font(.system(size: 48, weight: .semibold))
+                        .monospacedDigit()
+                    Text(isPaused ? "paused" : "running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(28)
+            }
+            .frame(width: 280, height: 280)
+
+            Text("Today \(Format.hours(app.todayHours())) h · Total \(Format.hours(project.map { app.totalHours(of: $0) } ?? 0)) h")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 36)
+
+            Spacer()
+
+            // Pause / End（暂停 = 中性底 + 强调色文字；结束 = 强调色底）
+            HStack(spacing: 12) {
+                Button {
+                    if isPaused {
+                        if let project {
+                            Task { await app.resumeTimer(for: project) }
+                        }
+                    } else {
+                        Task { await app.pauseTimer() }
+                    }
+                } label: {
+                    Text(isPaused ? "Resume" : "Pause")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity, height: 24)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+
+                Button {
+                    showEndSheet = true
+                } label: {
+                    Text("End session")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, height: 24)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .disabled(isPaused)
+            }
+            .padding(.horizontal, 36)
+
+            // focus 行（开始后自动聚焦一次；提交即落盘）
+            TextField("What's today's focus?", text: $focusText)
+                .font(.subheadline)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 18)
+                .background(
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(theme.foreground.opacity(0.05))
+                )
+                .padding(.horizontal, 36)
+                .padding(.top, 20)
+                .focused($focusFieldFocused)
+                .submitLabel(.done)
+                .onSubmit {
+                    Task { await app.updateFocus(focusText) }
+                    focusFieldFocused = false
+                }
+                .onChange(of: focusFieldFocused) { _, focused in
+                    if !focused, !focusText.isEmpty {
+                        Task { await app.updateFocus(focusText) }
+                    }
+                }
+                .accessibilityLabel("Session focus")
+
+            // Deep Mode 入口（R1Q6：只从计时页进）
+            Button {
+                showDeepModeSheet = true
+            } label: {
+                Text("Deep Mode ›")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(theme.accent)
+            }
+            .padding(.top, 24)
+
+            Text("(immersive · no tab bar)")
+                .font(.caption2)
+                .foregroundStyle(.secondary.opacity(0.5))
+                .padding(.bottom, 16)
+                .padding(.top, 12)
+        }
+        .onAppear {
+            focusText = session.focus ?? ""
+            // R2Q1：进入计时页自动聚焦一次（可跳过）
+            if !didAutofocus, !isPaused {
+                didAutofocus = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    focusFieldFocused = true
+                }
+            }
+        }
+        .onDisappear {
+            if !focusText.isEmpty {
+                Task { await app.updateFocus(focusText) }
+            }
+        }
+    }
+}
+
+/// End 确认 sheet（R1Q1）：时长回顾 + 反思备注 + Save / Discard（二次确认，R2Q2）。
+struct EndSheetView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var reflection = ""
+    @State private var confirmDiscard = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(.secondary.opacity(0.4))
+                .frame(width: 36, height: 5)
+                .padding(.top, 10)
+
+            HStack {
+                Text("Great session")
+                    .font(.headline.weight(.semibold))
+                Spacer()
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+
+            if let session = app.runningSession {
+                let project = app.projects.first { $0.id == session.projectId }
+                VStack(spacing: 6) {
+                    Text("\(Format.clock(session.accumulatedSeconds)) · \(project?.title ?? "")")
+                        .font(.system(size: 32, weight: .semibold))
+                        .monospacedDigit()
+                    Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.top, 20)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("REFLECTION (OPTIONAL)")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    TextField("Where did you improve today?", text: $reflection, axis: .vertical)
+                        .lineLimit(3...5)
+                        .textFieldStyle(.plain)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(theme.foreground.opacity(0.06))
+                        )
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+
+                Spacer()
+
+                Button {
+                    Task {
+                        await app.endTimer(note: reflection)
+                        dismiss()
+                    }
+                } label: {
+                    Text("Save session")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, height: 14)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .padding(.horizontal, 24)
+
+                Button {
+                    confirmDiscard = true
+                } label: {
+                    Text("Discard")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(theme.accent)
+                }
+                .padding(.top, 16)
+
+                Text("Discard removes this session entirely")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary.opacity(0.6))
+                    .padding(.bottom, 20)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .confirmationDialog(
+            "This time won't be saved",
+            isPresented: $confirmDiscard,
+            titleVisibility: .visible
+        ) {
+            Button("Discard session", role: .destructive) {
+                Task {
+                    await app.discardRunningSession()
+                    dismiss()
+                }
+            }
+            Button("Keep timing", role: .cancel) {}
+        } message: {
+            Text("Discarding removes this session entirely. This cannot be undone.")
+        }
+    }
+}
