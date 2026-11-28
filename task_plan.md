@@ -42,6 +42,15 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 - [x] 用户审查书面规格 → **已批准**（用户 2026-11-27 23:27「可以开始工作」）
 - **Status:** complete
 
+### Phase 6: 上架 & 交付
+- [x] App Store Connect：App 记录（Deeplog - Practice Timer）+ IAP $6.99 + 剔除中国大陆
+- [x] Release 管线：GitHub Actions archive→export→TestFlight（ASC API Key 自动签名）
+- [ ] TestFlight 包验证（Release run 46155220488 结果）
+- [ ] IAP 审核截图（CI 截图 job 产出后补传）
+- [ ] App Store 物料：副标题/关键词/描述/截图
+- [ ] 提交审核
+- **Status:** in_progress
+
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）
 - [ ] 用户选择执行方式（本会话 subagent-driven / 新会话 executing-plans）

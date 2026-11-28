@@ -1,5 +1,36 @@
 # Progress Log
 
+## Session: 2026-11-28（下午 · ASC 自动化 + Release 管线 + Logo/动效）
+
+### ASC 全自动化（ego-browser + gh + ASC API）
+- API Key 复用本机 .p8（72YZB3ALG2，Admin）+ JWT ES256（DER→raw 转换）验证通过
+- gh secrets ×4：ASC_KEY_ID / ISSUER_ID / PRIVATE_KEY / TEAM_ID(7384875SK5)
+- bundle ID 注册（API）；iCloud 容器 iCloud.com.rocktier.deeplog 创建（portal DOM）
+- App 记录：名称「Deeplog」全局被占 → 用户网页改用「Deeplog - Practice Timer」（App ID 6840284722）
+- IAP：Non-Consumable com.rocktier.deeplog.pro $6.99（美国基准，172 地区换算）+ en-US 本地化 + 销售 174/175（剔除中国大陆）——全程 DOM 自动化（冒号列静态/列裁剪等排版修完）
+- App 供应情况 174/175 剔除中国大陆（App Availability 流程 DOM 自动化）
+- 环境限制：ASC 新版页面 Ego 浏览器 canvas 不渲染（列表页 DOM 活）；App 记录/App Groups 注册 handOff 用户
+
+### Release 管线五轮排障（.github/workflows/release.yml）
+- #2 Archive 失败 = App ID 缺 iCloud/App Groups 能力 → 用户 portal 启用 ✓
+- 工作流缺陷修复：`| tail` 吞退出码 → pipefail；Export 前 mkdir -p build
+- #4 真错：SwiftPM 包无 platforms → 设备归档默认 iOS 12，async 编不过 → Core/Data 补 iOS 17/macOS 14
+- #5 种子数据漏 try → 修（主动取消）；#6 onMove to=Int + lastError 写权限 → 修
+- #7 旧代码误触发 → 取消；#8 推送成功后自动触发（46154949839）→ #9 修 ProjectDetailView 漏 import 触发中（46155220488，不盯）
+
+### Logo + 动效
+- Logo：4 概念（Ring Refine / Comet / Strata / Orbit）→ 用户选 ① → 精修定稿（渐变环+微光+外圈刻线）+ iOS 18 tinted 变体；脚本 scripts/make_icon_final.swift 可复现
+- ui-moments 动效库评估：Web 库非 SwiftUI；筛 3 模式（Odometer/Hold to Confirm/Tide）
+- 动效预览 GIF ×2：end-sheet 数字滚动（列裁剪+冒号静态）+ Deep Mode 长按启动（压力环+触觉刻度）；docs/design/motion/
+
+### CI 截图 job
+- DeeplogUITests target（bundle.ui-testing）+ DeeplogScreenshotUITests 走查 10 屏
+- 种子数据 -uiTestSeed（Piano+Language+27 会话）+ -uiTestSkipOnboarding
+- ci.yml screenshots job（workflow_dispatch）→ artifact appstore-screenshots
+
+### 全局配置
+- ~/.zcode/CLAUDE.md 写入 caveman 全局默认（节约 token）
+
 ## Session: 2026-11-28（接手会话 · 设计打磨与全量落码）
 
 ### 设计打磨（OpenPencil v0.1-v0.8 + 决策闭合）
