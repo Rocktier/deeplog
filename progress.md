@@ -1,6 +1,26 @@
 # Progress Log
 
-## Session: 2026-11-28（接手会话）
+## Session: 2026-11-28（接手会话 · 设计打磨与全量落码）
+
+### 设计打磨（OpenPencil v0.1-v0.8 + 决策闭合）
+- HIG 自查 v0.2（对比度/sage 按钮深字/弧起点 12 点/强调色一屏一处）
+- grilling 两轮 19 题全部定案（R1 计时流程/Home 语义/排序/归档/Insights/Widget/Onboarding；R2 focus/Discard/补录/Settings/Paywall/DM sheet/详情页）→ findings.md
+- best-minds 复核（Ericsson/Newport/Rams/Ive）：会话 focus 字段、Home 减法、Blue Hour 默认、海报定调 → v0.8 落稿
+- 主题系统：8 款 iPhone 配色（诗意命名，id 稳定迁移）+ 三入口选色
+- 用户确认设计树闭合，「边做边改」；OpenPencil 已存盘关闭
+
+### Phase 4 全量落码（commit 75915a8）
+- StoreManager（StoreKit 2：买断/3 天试用/恢复/Transaction.updates 监听）
+- 16 个视图文件：ContentView 三 Tab / HomeView（三态主按钮） / TimerView（focus 自动聚焦） / EndSheetView（Discard 二次确认） / DeepModeView + DeepModeSheet（四档+focus） / ProjectsView（拖拽+归档折叠） / ProjectDetailView 四段 + ManualSessionSheet + EditProjectSheet / InsightsView（Charts+热力图+分布） / SettingsView 七项 + GuidedAccessSheet / PaywallView 克制版 / NewProjectSheet / OnboardingView 四步
+- AppModel 增量：isUnlocked 由 store 驱动 / discardRunningSession / updateFocus / startDeepMode / streakDays / activeDays / moveProject / clearError / Widget 快照写入
+- SessionRepository 增 delete（Discard 语义）；WidgetSnapshot 入 DeeplogData
+- DeeplogApp 入口：容器 + AppModel + store + ThemeController + scenePhase + Onboarding sheet
+- project.yml 增 entitlements（iCloud 容器 + App Group）；Widget 源码改字段级快照渲染
+- 本地验证：typecheck 子集过（修复 5 类真错误：漏 import/Environment(Theme.self) 误用/@Bindable/private(set)/ViewBuilder 赋值）；Persistence @Model 宏与 iOS-only API 由 CI 验证
+- README 交付（打开方式/手动 Widget/真机清单/上架待办）
+- 推送遭遇多次网络闪断，后台重试循环兜底
+
+## Session: 2026-11-28（接手会话 · 早期批次）
 
 ### Phase 4 批次 2：Task 4-8a、Task 12
 - **Status:** Task 8b 页面暂停（待 OpenPencil 设计打磨）

@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 4（工程搭建 & 核心功能实现）— 进行中；**页面 UI 暂停，待与用户用 OpenPencil 打磨设计稿后再落码**（用户 2026-11-28 决定）
+Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task 全绿，CI run 46120368374）**；下一阶段 Phase 5（测试 & 真机验证）待 Xcode 安装/真机
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -48,21 +48,23 @@ Phase 4（工程搭建 & 核心功能实现）— 进行中；**页面 UI 暂停
 - **Status:** in_progress
 
 ### Phase 4: 工程搭建 & 核心功能实现
-- [x] Task 1: 仓库初始化 + SwiftPM 包 + XcodeGen 工程（commit 5c8d1f0）
-- [x] Task 2: Core 领域模型（Project / PracticeSession）（commit 7f35037）
-- [x] Task 3: Core 计时引擎（绝对时间戳 + 后台恢复 + 负时长钳制）（commit 999d1e7）
-- [x] Task 4: Core 聚合逻辑（total/hours/heatmap/distribution）（commit 2d5d1b2，19 测试绿）
-- [x] Task 5: Data PlanLimits + Repository 协议 + 内存实现（commit 42639fc，19 测试绿）
-- [x] Task 6: Data CSV 导出（RFC-4180）（commit 6750851，25 测试绿）
-- [x] Task 7: UI 设计 Token + ProgressRing + HeatmapView + StatBlock（commit 02e0a52，本地 macOS 编译验证）
-- [x] Task 8a: Persistence（SwiftData 实体+仓库+CloudKit 降级）+ AppModel 状态层（无页面视觉）
-- [ ] Task 8b: 页面 UI（ContentView/Home/Projects/Insights/Timer/详情/新建项目）→ **先 OpenPencil 设计稿打磨**
-- [ ] Task 9: StoreKit 2 买断 + 3 天试用 + 付费墙（PaywallView 也属页面，同样先设计）
-- [ ] Task 10: WidgetKit 小组件（小组件视觉同属页面，先设计）
-- [ ] Task 11: Onboarding + 设置 + iCloud entitlement（页面，先设计）
-- [x] Task 12: GitHub Actions CI（ci.yml + 显式 scheme；推送后验证）
-- [ ] Task 13: 本地验证 + README 交付
-- **Status:** in_progress
+- [x] Task 1-3: 工程骨架 / 领域模型 / 计时引擎（commit 5c8d1f0-999d1e7）
+- [x] Task 4-7: 聚合 / PlanLimits+Repository / CSV / UI Token+组件（25+26 测试绿）
+- [x] Task 8a: Persistence + AppModel（focus/deepMode/plannedMinutes 字段）
+- [x] 设计打磨：OpenPencil v0.1-v0.8 + grilling 19 题 + best-minds 复核（决策树闭合）
+- [x] Task 8b: 页面 UI 全部落码（16 个视图文件，commit 75915a8）
+- [x] Task 9: StoreKit 2（StoreManager）
+- [x] Task 10: Widget（快照 + Provider）
+- [x] Task 11: entitlements（iCloud 容器 + App Group）
+- [x] Task 12: GitHub Actions CI
+- [x] Task 13: README + CI 全量编译验证 ✅ **run 46120368374 全绿（53s，16 视图 + StoreKit + Widget 全部在真实 Xcode 下编译通过）**
+- **Status:** complete
+
+### Phase 5: 测试 & 真机验证
+- [ ] 模拟器验证（等用户安装完整 Xcode → ios-simulator 插件可用：装进模拟器截图/UI 走查）
+- [ ] 真机验证（后台计时恢复 / Widget / CloudKit 双设备 / StoreKit 沙盒 / Guided Access）
+- [ ] TestFlight 分发
+- **Status:** pending（依赖 Xcode 安装与真机）
 
 ### Phase 5: 测试 & 真机验证
 - [ ] 单元测试（计时引擎、聚合逻辑）

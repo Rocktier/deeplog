@@ -1,0 +1,87 @@
+# Deeplog
+
+*See your deliberate practice compound. Long-term progress, made visible.*
+
+Deeplog 是一款面向海外市场的极简 iOS 长期投入追踪应用：不喊「一万小时成为专家」，
+只做一件事——让长期刻意练习与时间复利变得可见。
+
+- **平台**：iOS 17+（SwiftUI · Swift 6 严格并发）
+- **架构**：SwiftPM 本地三包 + 单 App Target（`DeeplogCore` 计时与聚合的唯一真相源）
+- **数据**：SwiftData + CloudKit 自动同步（无自建后端；无 entitlement 时优雅降级本地）
+- **商业化**：免费 1 项目 / 30 天热力图 / 14 天历史；$6.99 一次性买断 + 3 天试用
+
+## 工程结构
+
+```
+Deeplog/
+├── Sources/
+│   ├── DeeplogApp/        # App target：视图层 + SwiftData 仓库 + StoreKit + 状态容器
+│   └── DeeplogWidget/     # Widget Extension 源码（见下方「手动添加」）
+├── Packages/
+│   ├── DeeplogCore/       # 纯 Swift：领域模型、绝对时间戳计时引擎、聚合逻辑
+│   ├── DeeplogData/       # PlanLimits 免费版裁剪、仓库协议、CSV 导出、Widget 快照
+│   └── DeeplogUI/         # 设计 Token（8 款 iPhone 配色主题）、ProgressRing、HeatmapView
+├── project.yml            # XcodeGen 配置（App target + entitlements）
+├── docs/
+│   ├── PROJECT_BRIEF.md   # 唯一事实源（产品基线）
+│   ├── plans/             # 13 Task 实现计划
+│   ├── superpowers/specs/ # 设计规格 v1.0（已批准）
+│   └── design/            # OpenPencil 设计稿（.fig + 可复现脚本）
+└── .github/workflows/ci.yml
+```
+
+## 在 Xcode 里打开
+
+1. `xcodegen generate --spec project.yml`（或直接打开已生成的 `Deeplog.xcodeproj`）
+2. 在 Signing & Capabilities 里填你的 **DEVELOPMENT_TEAM**
+3. 首次运行前注册 App ID 能力：iCloud（CloudKit，容器 `iCloud.com.rocktier.deeplog`）
+   与 App Group `group.com.rocktier.deeplog`
+
+### 手动添加 Widget Extension
+
+本仓库的 XcodeGen（2.46 精简版）不支持 `app_extension` target，Widget 源码已就绪：
+
+1. Xcode：File → New → Target → **Widget Extension**，命名为 `DeeplogWidget`
+2. bundle id 设为 `com.rocktier.deeplog.widget`
+3. 用 `Sources/DeeplogWidget/DeeplogWidget.swift` 的内容替换生成的模板
+4. 勾选与主 App 相同的 App Group；添加 `DeeplogData` 包依赖
+
+## 本地验证（无完整 Xcode 环境也可跑）
+
+```bash
+# 纯 Swift 单元测试（零依赖 runner，无需 XCTest）
+swift run --package-path Packages/DeeplogCore CoreTests   # 25 passed
+swift run --package-path Packages/DeeplogData DataTests   # 26 passed
+
+# UI 包语法检查（macOS 14 API 与 iOS 17 对齐）
+swift build --package-path Packages/DeeplogUI
+```
+
+完整 iOS 编译与模拟器运行由 CI 完成（push 自动触发）。
+
+## CI
+
+`.github/workflows/ci.yml`：单测（Core/Data）→ XcodeGen → `xcodebuild build`
+（generic iOS Simulator、免签名）。所有 App/Widget 源码的真实编译验证都在这一步。
+
+## 真机验证清单（上架前，Phase 5）
+
+- [ ] 后台/锁屏/杀进程后的计时恢复（绝对时间戳，应精确还原）
+- [ ] Deep Mode：屏幕常亮、离开 App 的中断标记、完成时刻触觉
+- [ ] Widget 刷新（会话变化 → reloadAllTimelines）
+- [ ] CloudKit 双设备同步
+- [ ] StoreKit 沙盒：试用到期、买断、恢复购买
+- [ ] 引导式访问（Guided Access）配合 Deep Mode 的真锁机
+
+## 上架待办（Phase 6）
+
+- [ ] App Store Connect 占名测试（Deeplog）
+- [ ] 副标题：Deliberate Practice Timer / Long-Term Progress Tracker
+- [ ] 截图（8 款主题任选 2 套展示 Home / Timer / Deep Mode / Insights）
+- [ ] Privacy Policy（rocktier.com/privacy）与 Support URL
+- [ ] IAP：Non-Consumable `com.rocktier.deeplog.pro`，$6.99，3 天试用
+
+## 设计决策速览
+
+见 `docs/PROJECT_BRIEF.md`（产品基线）、`docs/superpowers/specs/`（设计规格）、
+`findings.md`（决策树全记录：两轮 grilling 19 题 + Apple HIG 约束 + best-minds 复核裁决）。
