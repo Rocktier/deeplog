@@ -1,5 +1,31 @@
 # Progress Log
 
+## Session: 2026-11-28（接手会话）
+
+### Phase 4 批次 2：Task 4-8a、Task 12
+- **Status:** Task 8b 页面暂停（待 OpenPencil 设计打磨）
+- Actions taken:
+  - 环境复核：CLT-only（无完整 Xcode/模拟器），ios-simulator 插件 preflight 4 项红；现有基线 12 测试绿
+  - Task 4: Aggregation（total/hours/heatmap/distribution）→ 19 passed / 0 failed，commit 2d5d1b2
+  - Task 5: DeeplogData Package.swift 由 XCTest testTarget 改为零依赖 runner（DataTests，与 CoreTests 同模式）；PlanLimits + 仓库协议 + 内存 upsert 实现 → 19 passed，commit 42639fc
+  - Task 6: CSVExporter（RFC-4180）→ 25 passed，commit 6750851
+  - Task 7: DesignTokens（Palette + ProjectAccent + 环境 key）+ ProgressRing + HeatmapView（GitHub 式周列网格，支持年度横向滚动）+ StatBlock；UI 包声明 macOS 14 平台 → 本地 swift build 通过，commit 02e0a52
+  - Task 8a: Persistence.swift（SwiftData 实体 toModel/apply + @ModelActor SwiftDataRepository + CloudKit 降级容器）+ AppModel.swift（@MainActor @Observable 状态层：聚合访问器、start/pause/resume/end、手动补录、免费版钳制、lastError）；swiftc typecheck（Swift 6 严格并发）通过
+  - Task 12: ci.yml（CoreTests/DataTests → xcodegen → xcodebuild 模拟器构建免签名）+ project.yml 显式 scheme + SWIFT_VERSION 6.0
+  - 用户决定：页面 UI 先用 OpenPencil 多轮打磨再写码（findings.md「页面设计工作流」）
+- Files created/modified:
+  - Packages/DeeplogCore/Sources/DeeplogCore/Aggregation.swift、Tests/CoreTests/main.swift（追加聚合测试）
+  - Packages/DeeplogData/{Package.swift, Sources/DeeplogData/{Limits,Repository,CSVExporter}.swift, Tests/DataTests/*}
+  - Packages/DeeplogUI/{Package.swift, Sources/DeeplogUI/{DesignTokens,ProgressRing,HeatmapView,StatBlock}.swift}
+  - Sources/DeeplogApp/{Persistence,AppModel}.swift
+  - project.yml、Deeplog.xcodeproj、.github/workflows/ci.yml
+  - task_plan.md / findings.md / progress.md
+- Test Results:
+  - CoreTests: 19 passed / 0 failed
+  - DataTests: 25 passed / 0 failed
+  - AppModel+入口 swiftc typecheck（Swift 6）: 0 错误
+  - Persistence.swift（@Model 宏）：本地无法验证 → CI
+
 ## Session: 2026-11-27
 
 ### Phase 1: 需求整合 & 规划体系建立

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run pure-Swift unit tests (Core + Data)
+        run: |
+          swift run --package-path Packages/DeeplogCore CoreTests
+          swift run --package-path Packages/DeeplogData DataTests
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build iOS app (simulator, no signing)
+        run: |
+          xcodebuild build \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -40

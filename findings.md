@@ -51,6 +51,21 @@
 | SwiftData + CloudKit（无自建后端） | 隐私优先、自动 iCloud、降低运维成本 |
 | 绝对时间戳计时 | 不依赖前台累加，后台/杀进程/跨时区可靠 |
 
+## 本地验证技术（2026-11-28 会话新增）
+
+- **UI 包本地编译验证**：DeeplogUI Package.swift 声明 `.macOS(.v14)` 平台，SwiftUI 组件 API 在 macOS 14 与 iOS 17 一致，`swift build --package-path Packages/DeeplogUI` 可提前抓类型/语法错误（实测通过）。
+- **App 层部分本地验证**：`swiftc -typecheck -swift-version 6 -target arm64-apple-macosx15.0 -sdk <CLT MacOSX.sdk> -I <已构建子包 Modules 目录> Sources/DeeplogApp/AppModel.swift ...` 可查类型与并发错误；**不含 @Model 宏的文件才能过**（CLT 无 SwiftDataMacros 插件，Persistence.swift 交给 CI 验证）。
+- **App 暂停语义（依规格 4.2）**：暂停 = 并入累计 + 清 lastResumedAt，会话保持打开可恢复；结束才置 endedAt。全局同时最多一个运行会话。
+- **引擎调用用当下 Date()**：显示用 `now`（ticker 每秒写），状态转移不用它，避免前台恢复瞬间最多 1 秒的误差。
+- **SwiftData + CloudKit 实体约束**：所有属性必须有默认值或可选、禁用 @Attribute(.unique)。
+- **持久化错误不静默吞**：AppModel.lastError 状态 + do/catch，视图据此提示。
+
+## 页面设计工作流（用户 2026-11-28 决定）
+
+- 页面代码动工前，用本机 **OpenPencil**（`/Applications/OpenPencil.app` + CLI `~/.npm-global/bin/openpencil` v0.17.0，支持脚本驱动画布/导出/lint）出设计稿，多轮打磨后再写 SwiftUI。
+- 待设计页面：Home、全屏计时、Projects、项目详情、Insights、Settings、Paywall、Onboarding（3 步）、Widget 小组件。
+- 配色两套（Palette glacier / sage）在稿子里都要体现。
+
 ## Issues Encountered
 
 | Issue | Resolution |

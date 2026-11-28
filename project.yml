@@ -13,12 +13,23 @@ packages:
   DeeplogUI:
     path: Packages/DeeplogUI
 
+schemes:
+  DeeplogApp:
+    build:
+      targets:
+        DeeplogApp: all
+    run:
+      config: Debug
+
 targets:
   DeeplogApp:
     type: application
     platform: iOS
     sources:
       - path: Sources/DeeplogApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData

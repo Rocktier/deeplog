@@ -1,0 +1,231 @@
+import Foundation
+import SwiftData
+import DeeplogCore
+import DeeplogData
+
+// SwiftData 实体与 Core 领域 struct 之间的映射层。
+// CloudKit 同步的硬性要求：所有属性必须有默认值或为可选，
+// 且不能使用 @Attribute(.unique)（唯一性由业务层保证）。
+
+@Model
+final class ProjectEntity {
+    var id: UUID = UUID()
+    var title: String = ""
+    var targetHours: Double?
+    var accentKey: String = "sage"
+    var sortOrder: Int = 0
+    var isArchived: Bool = false
+    var createdAt: Date = Date()
+
+    init(
+        id: UUID = UUID(),
+        title: String,
+        targetHours: Double? = nil,
+        accentKey: String = "sage",
+        sortOrder: Int = 0,
+        isArchived: Bool = false,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.title = title
+        self.targetHours = targetHours
+        self.accentKey = accentKey
+        self.sortOrder = sortOrder
+        self.isArchived = isArchived
+        self.createdAt = createdAt
+    }
+
+    convenience init(_ model: Project) {
+        self.init(
+            id: model.id,
+            title: model.title,
+            targetHours: model.targetHours,
+            accentKey: model.accentKey,
+            sortOrder: model.sortOrder,
+            isArchived: model.isArchived,
+            createdAt: model.createdAt
+        )
+    }
+
+    func toModel() -> Project {
+        Project(
+            id: id,
+            title: title,
+            targetHours: targetHours,
+            accentKey: accentKey,
+            sortOrder: sortOrder,
+            isArchived: isArchived,
+            createdAt: createdAt
+        )
+    }
+
+    /// 覆盖可变字段（id / createdAt 不可变）。
+    func apply(_ p: Project) {
+        title = p.title
+        targetHours = p.targetHours
+        accentKey = p.accentKey
+        sortOrder = p.sortOrder
+        isArchived = p.isArchived
+    }
+}
+
+@Model
+final class SessionEntity {
+    var id: UUID = UUID()
+    var projectId: UUID = UUID()
+    var startedAt: Date = Date()
+    var endedAt: Date?
+    var accumulatedSeconds: TimeInterval = 0
+    var lastResumedAt: Date?
+    var note: String?
+    var createdAt: Date = Date()
+
+    init(
+        id: UUID = UUID(),
+        projectId: UUID,
+        startedAt: Date = Date(),
+        endedAt: Date? = nil,
+        accumulatedSeconds: TimeInterval = 0,
+        lastResumedAt: Date? = nil,
+        note: String? = nil,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.projectId = projectId
+        self.startedAt = startedAt
+        self.endedAt = endedAt
+        self.accumulatedSeconds = accumulatedSeconds
+        self.lastResumedAt = lastResumedAt
+        self.note = note
+        self.createdAt = createdAt
+    }
+
+    convenience init(_ model: PracticeSession) {
+        self.init(
+            id: model.id,
+            projectId: model.projectId,
+            startedAt: model.startedAt,
+            endedAt: model.endedAt,
+            accumulatedSeconds: model.accumulatedSeconds,
+            lastResumedAt: model.lastResumedAt,
+            note: model.note,
+            createdAt: model.createdAt
+        )
+    }
+
+    func toModel() -> PracticeSession {
+        PracticeSession(
+            id: id,
+            projectId: projectId,
+            startedAt: startedAt,
+            endedAt: endedAt,
+            accumulatedSeconds: accumulatedSeconds,
+            lastResumedAt: lastResumedAt,
+            note: note,
+            createdAt: createdAt
+        )
+    }
+
+    /// 覆盖可变字段（id / projectId / createdAt 不可变）。
+    func apply(_ s: PracticeSession) {
+        startedAt = s.startedAt
+        endedAt = s.endedAt
+        accumulatedSeconds = s.accumulatedSeconds
+        lastResumedAt = s.lastResumedAt
+        note = s.note
+    }
+}
+
+// MARK: - Repository（SwiftData 实现）
+
+/// App target 侧的 SwiftData 持久化实现，落实 DeeplogData 定义的仓库协议。
+/// 单用户数据量级下直接全量读取（数年记录 ≈ 数千行），窗口裁剪在内存完成。
+@ModelActor
+actor SwiftDataRepository {
+    // MARK: ProjectRepository
+
+    func allProjects() throws -> [Project] {
+        let descriptor = FetchDescriptor<ProjectEntity>(
+            sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)]
+        )
+        return try modelContext.fetch(descriptor).map { $0.toModel() }
+    }
+
+    func save(project: Project) throws {
+        let id = project.id
+        var descriptor = FetchDescriptor<ProjectEntity>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
+            existing.apply(project)
+        } else {
+            modelContext.insert(ProjectEntity(project))
+        }
+        try modelContext.save()
+    }
+
+    func activeProjectCount() throws -> Int {
+        let descriptor = FetchDescriptor<ProjectEntity>(
+            predicate: #Predicate { $0.isArchived == false }
+        )
+        return try modelContext.fetchCount(descriptor)
+    }
+
+    // MARK: SessionRepository
+
+    func allSessions() throws -> [PracticeSession] {
+        let descriptor = FetchDescriptor<SessionEntity>(
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+        )
+        return try modelContext.fetch(descriptor).map { $0.toModel() }
+    }
+
+    func save(session: PracticeSession) throws {
+        let id = session.id
+        var descriptor = FetchDescriptor<SessionEntity>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
+            existing.apply(session)
+        } else {
+            modelContext.insert(SessionEntity(session))
+        }
+        try modelContext.save()
+    }
+
+    func sessions(since days: Int?) throws -> [PracticeSession] {
+        let all = try allSessions()
+        guard let days else { return all }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date())!
+        return all.filter { ($0.endedAt ?? $0.startedAt) >= cutoff }
+    }
+}
+
+extension SwiftDataRepository: ProjectRepository, SessionRepository {}
+
+// MARK: - Container
+
+enum Persistence {
+    /// 创建 ModelContainer。优先 CloudKit 自动同步；
+    /// 开发环境无 iCloud entitlement / 未登录时优雅降级为本地存储。
+    static func makeContainer(inMemory: Bool = false) -> ModelContainer {
+        let schema = Schema([ProjectEntity.self, SessionEntity.self])
+
+        func container(cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
+            let config = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: inMemory,
+                cloudKitDatabase: cloudKit
+            )
+            return try ModelContainer(for: schema, configurations: [config])
+        }
+
+        do {
+            return try container(cloudKit: .automatic)
+        } catch {
+            do {
+                return try container(cloudKit: .none)
+            } catch {
+                fatalError("Failed to create ModelContainer: \(error)")
+            }
+        }
+    }
+}

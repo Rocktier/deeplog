@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3820323BB63231CA6ED14C32 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */; };
 		6506CFEF43D81BA8F54231F3 /* DeeplogData in Frameworks */ = {isa = PBXBuildFile; productRef = 40EFAC55D4224E679F6DB4E1 /* DeeplogData */; };
+		85B942EB7D0640DF58091B3F /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81DA134E349F52E8E91B60 /* Persistence.swift */; };
 		8919C5528510391DF11F7B2F /* DeeplogUI in Frameworks */ = {isa = PBXBuildFile; productRef = D1ACB52DFB0980D67C8E8F62 /* DeeplogUI */; };
 		94FCC934293D079F1A8E7623 /* DeeplogCore in Frameworks */ = {isa = PBXBuildFile; productRef = DC7E4D4D131492BD4B6852F9 /* DeeplogCore */; };
 		A7FC4FEEA96EECA2357AC6AB /* DeeplogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1132A93D649A99FF378C9B44 /* DeeplogApp.swift */; };
@@ -15,7 +17,9 @@
 
 /* Begin PBXFileReference section */
 		000B2F113B41CDB998EAB45F /* DeeplogCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogCore; path = Packages/DeeplogCore; sourceTree = SOURCE_ROOT; };
+		0D81DA134E349F52E8E91B60 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		1132A93D649A99FF378C9B44 /* DeeplogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeeplogApp.swift; sourceTree = "<group>"; };
+		3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		779C7A91C29CFD6C5843AF99 /* DeeplogUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogUI; path = Packages/DeeplogUI; sourceTree = SOURCE_ROOT; };
 		91BCF31798CF63F3A62BBEF2 /* DeeplogApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DeeplogApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DFF4D7B28246FD5BD3ED8F38 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -39,8 +43,10 @@
 		73EB272B0070EFBF140F0023 /* DeeplogApp */ = {
 			isa = PBXGroup;
 			children = (
+				3FB23E0BEADD5BD6F8A930BB /* AppModel.swift */,
 				1132A93D649A99FF378C9B44 /* DeeplogApp.swift */,
 				DFF4D7B28246FD5BD3ED8F38 /* Info.plist */,
+				0D81DA134E349F52E8E91B60 /* Persistence.swift */,
 			);
 			name = DeeplogApp;
 			path = Sources/DeeplogApp;
@@ -141,7 +147,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3820323BB63231CA6ED14C32 /* AppModel.swift in Sources */,
 				A7FC4FEEA96EECA2357AC6AB /* DeeplogApp.swift in Sources */,
+				85B942EB7D0640DF58091B3F /* Persistence.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 1（需求整合 & 规划体系建立）— 进行中
+Phase 4（工程搭建 & 核心功能实现）— 进行中；**页面 UI 暂停，待与用户用 OpenPencil 打磨设计稿后再落码**（用户 2026-11-28 决定）
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -48,22 +48,21 @@ Phase 1（需求整合 & 规划体系建立）— 进行中
 - **Status:** in_progress
 
 ### Phase 4: 工程搭建 & 核心功能实现
-- [ ] Task 1: 仓库初始化 + SwiftPM 包 + XcodeGen 工程
-- [ ] Task 2: Core 领域模型（Project / PracticeSession）
-- [ ] Task 3: Core 计时引擎（绝对时间戳 + 后台恢复 + 负时长钳制）
-- [ ] Task 4: Core 聚合逻辑（总时长/区间/热力图/分布）
-- [ ] Task 5: Data 持久化 + Repository + 免费版裁剪
-- [ ] Task 6: Data CSV 导出（RFC-4180 转义）
-- [ ] Task 7: UI 设计 Token + ProgressRing + HeatmapView
-- [ ] Task 8: App 三 Tab 导航 + 核心视图
-- [ ] Task 9: StoreKit 2 买断 + 3 天试用 + 付费墙
-- [ ] Task 10: WidgetKit 小组件
-- [ ] Task 11: Onboarding + 设置 + iCloud entitlement
-- [ ] Task 12: GitHub Actions CI
+- [x] Task 1: 仓库初始化 + SwiftPM 包 + XcodeGen 工程（commit 5c8d1f0）
+- [x] Task 2: Core 领域模型（Project / PracticeSession）（commit 7f35037）
+- [x] Task 3: Core 计时引擎（绝对时间戳 + 后台恢复 + 负时长钳制）（commit 999d1e7）
+- [x] Task 4: Core 聚合逻辑（total/hours/heatmap/distribution）（commit 2d5d1b2，19 测试绿）
+- [x] Task 5: Data PlanLimits + Repository 协议 + 内存实现（commit 42639fc，19 测试绿）
+- [x] Task 6: Data CSV 导出（RFC-4180）（commit 6750851，25 测试绿）
+- [x] Task 7: UI 设计 Token + ProgressRing + HeatmapView + StatBlock（commit 02e0a52，本地 macOS 编译验证）
+- [x] Task 8a: Persistence（SwiftData 实体+仓库+CloudKit 降级）+ AppModel 状态层（无页面视觉）
+- [ ] Task 8b: 页面 UI（ContentView/Home/Projects/Insights/Timer/详情/新建项目）→ **先 OpenPencil 设计稿打磨**
+- [ ] Task 9: StoreKit 2 买断 + 3 天试用 + 付费墙（PaywallView 也属页面，同样先设计）
+- [ ] Task 10: WidgetKit 小组件（小组件视觉同属页面，先设计）
+- [ ] Task 11: Onboarding + 设置 + iCloud entitlement（页面，先设计）
+- [x] Task 12: GitHub Actions CI（ci.yml + 显式 scheme；推送后验证）
 - [ ] Task 13: 本地验证 + README 交付
-- 可本机完整验证：Task 1-6、12-13（纯 Swift + 文件生成）
-- 需用户 Xcode 编译：Task 7-11（UI/App/Widget 源码）
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 5: 测试 & 真机验证
 - [ ] 单元测试（计时引擎、聚合逻辑）
@@ -97,6 +96,9 @@ Phase 1（需求整合 & 规划体系建立）— 进行中
 | 规划文件放项目根目录 | planning-with-files 规范：模板在技能目录，规划文件在项目目录 |
 | 工程架构选方案 A（SwiftPM 本地包） | 计时/聚合逻辑必须在 App 与 Widget 间共享同一份；可单元测试；单人可维护 |
 | GitHub 仓库 `Rocktier/deeplog` 作为远程 | 用户已建好且为空，git ls-remote 验证可访问 |
+| 页面代码前先 OpenPencil 设计稿多轮打磨 | 用户 2026-11-28 决定：避免全部写完后返工；数据/状态层不受影响先行 |
+| 所有用户可见文案（含无障碍标签）用英文 | 面向海外市场；计划示例里的中文 a11y 标签视为占位 |
+| App target 设 SWIFT_VERSION 6.0 | 与子包（tools 6.0）一致；让 CI 提前暴露并发问题 |
 
 ## Errors Encountered
 
@@ -107,6 +109,11 @@ Phase 1（需求整合 & 规划体系建立）— 进行中
 | `xcodegen` 报 `Unknown Target type: app_extension` | 1-3 | 该 xcodegen 2.46 精简版只支持 application/framework/bundle；Widget 源码保留，README 写明在 Xcode 手动添加 Widget Extension |
 | `swift test` 报 `no such module 'XCTest'` | 1 | 本机 Command Line Tools 无 XCTest；改用零依赖纯 Swift 测试 runner（`swift run CoreTests`） |
 | Swift 6 报静态变量非并发安全 | 1 | 给 TestRunner 加 `@MainActor` |
+| DataTests 找不到 PlanLimits 等符号 | 1 | 测试文件漏了 `import DeeplogData` |
+| `TestRunner.check(await ...)` 报 autoclosure 不支持并发 | 1 | 先 `await` 取出结果再断言，不放 autoclosure |
+| `swiftc -typecheck` 报 `@Model` 宏插件缺失（SwiftDataMacros） | 1 | CLT 无宏插件，Persistence.swift 无法本地展开宏；改由 CI 编译验证，AppModel 等无宏文件本地 typecheck |
+| AppModel 调 `any ProjectRepository` 报 call can throw | 1 | 协议存在类型的调用需 try；加 do/catch + lastError 状态，不静默吞错 |
+| project.yml 未设 SWIFT_VERSION（Xcode 默认 5.0） | 1 | 显式设 SWIFT_VERSION 6.0 与子包一致 |
 
 ## Notes
 
