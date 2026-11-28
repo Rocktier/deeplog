@@ -369,14 +369,14 @@ drawNewProjectSheet(palettes.sage, (W + 80) * 3 - 80, 1040);
 
 // 主题画廊：8 款 iPhone 配色主题（与 DeeplogUI Theme 目录一一对应）
 const iphoneThemes = [
-  { name: "Midnight",        bg: { r: 0.055, g: 0.067, b: 0.086 }, accent: { r: 0.62,  g: 0.83,  b: 0.95  }, fg: { r: 0.96,  g: 0.96,  b: 0.96  } },
-  { name: "Deep Purple",     bg: { r: 0.078, g: 0.063, b: 0.102 }, accent: { r: 0.651, g: 0.576, b: 0.784 }, fg: { r: 0.96,  g: 0.95,  b: 0.97  } },
-  { name: "Space Black",     bg: { r: 0.071, g: 0.071, b: 0.071 }, accent: { r: 0.659, g: 0.698, b: 0.737 }, fg: { r: 0.95,  g: 0.95,  b: 0.95  } },
-  { name: "Desert Titanium", bg: { r: 0.090, g: 0.071, b: 0.047 }, accent: { r: 0.753, g: 0.647, b: 0.471 }, fg: { r: 0.96,  g: 0.94,  b: 0.91  } },
-  { name: "Green",           bg: { r: 0.96,  g: 0.95,  b: 0.92  }, accent: { r: 0.55,  g: 0.68,  b: 0.55  }, fg: { r: 0.15,  g: 0.15,  b: 0.15  } },
-  { name: "Sierra Blue",     bg: { r: 0.941, g: 0.957, b: 0.969 }, accent: { r: 0.498, g: 0.651, b: 0.788 }, fg: { r: 0.10,  g: 0.12,  b: 0.13  } },
-  { name: "Starlight",       bg: { r: 0.965, g: 0.957, b: 0.937 }, accent: { r: 0.659, g: 0.561, b: 0.361 }, fg: { r: 0.11,  g: 0.10,  b: 0.09  } },
-  { name: "Pink",            bg: { r: 0.973, g: 0.945, b: 0.937 }, accent: { r: 0.847, g: 0.604, b: 0.557 }, fg: { r: 0.12,  g: 0.10,  b: 0.10  } },
+  { name: "Blue Hour",        bg: { r: 0.055, g: 0.067, b: 0.086 }, accent: { r: 0.62,  g: 0.83,  b: 0.95  }, fg: { r: 0.96,  g: 0.96,  b: 0.96  } },
+  { name: "Nocturne",     bg: { r: 0.078, g: 0.063, b: 0.102 }, accent: { r: 0.651, g: 0.576, b: 0.784 }, fg: { r: 0.96,  g: 0.95,  b: 0.97  } },
+  { name: "Eclipse",     bg: { r: 0.071, g: 0.071, b: 0.071 }, accent: { r: 0.659, g: 0.698, b: 0.737 }, fg: { r: 0.95,  g: 0.95,  b: 0.95  } },
+  { name: "Golden Hour", bg: { r: 0.090, g: 0.071, b: 0.047 }, accent: { r: 0.753, g: 0.647, b: 0.471 }, fg: { r: 0.96,  g: 0.94,  b: 0.91  } },
+  { name: "Sage",           bg: { r: 0.96,  g: 0.95,  b: 0.92  }, accent: { r: 0.55,  g: 0.68,  b: 0.55  }, fg: { r: 0.15,  g: 0.15,  b: 0.15  } },
+  { name: "Dawn",     bg: { r: 0.941, g: 0.957, b: 0.969 }, accent: { r: 0.498, g: 0.651, b: 0.788 }, fg: { r: 0.10,  g: 0.12,  b: 0.13  } },
+  { name: "Lamplight",       bg: { r: 0.965, g: 0.957, b: 0.937 }, accent: { r: 0.659, g: 0.561, b: 0.361 }, fg: { r: 0.11,  g: 0.10,  b: 0.09  } },
+  { name: "First Blush",            bg: { r: 0.973, g: 0.945, b: 0.937 }, accent: { r: 0.847, g: 0.604, b: 0.557 }, fg: { r: 0.12,  g: 0.10,  b: 0.10  } },
 ];
 
 function drawThemeGallery(x0, y0) {
@@ -393,7 +393,7 @@ function drawThemeGallery(x0, y0) {
   figma.currentPage.appendChild(card);
   card.x = x0; card.y = y0;
 
-  text(card, "Theme — match your iPhone (2020–2024)", 15, "SemiBold",
+  text(card, "Theme — poetic names · id kept stable", 15, "SemiBold",
     { r: 0.2, g: 0.2, b: 0.2 }, 16, 14);
   iphoneThemes.forEach((t, i) => {
     const col = i % 4, row = Math.floor(i / 4);
@@ -429,7 +429,7 @@ function miniChip(parent, t, x, y, size, selected) {
   parent.appendChild(chip);
   chip.x = x; chip.y = y;
   ring(chip, size / 2, 36, size * 0.5, t.accent, t.fg, 0.65, 0.25, 6);
-  text(chip, t.name.split(" ")[0], 9, "Medium", t.fg, 0, size - 8, { centerIn: size / 2, opacity: 0.85 });
+  text(chip, t.name, t.name.length > 9 ? 8 : 9, "Medium", t.fg, 0, size - 8, { centerIn: size / 2, opacity: 0.85 });
   if (selected) {
     const mark = figma.createEllipse();
     mark.resize(18, 18);

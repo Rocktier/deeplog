@@ -14,7 +14,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
     }
 
     public let id: String
-    /// 用户可见名，与 Apple 配色营销名一致。
+    /// 用户可见名（诗意命名）；与 Apple 配色营销名的对照见各行注释。
     public let name: String
     public let appearance: Appearance
     public let background: Color
@@ -43,7 +43,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 13/14 Starlight：暖米白底 + 低饱和暖金
     public static let starlight = Theme(
-        id: "starlight", name: "Starlight", appearance: .light,
+        id: "starlight", name: "Lamplight", appearance: .light,
         background: Color(red: 0.965, green: 0.957, blue: 0.937),
         accent: Color(red: 0.659, green: 0.561, blue: 0.361),
         foreground: Color(red: 0.11, green: 0.10, blue: 0.09)
@@ -51,7 +51,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 15 Pink：暖粉白底 + 低饱和玫瑰
     public static let pink = Theme(
-        id: "pink", name: "Pink", appearance: .light,
+        id: "pink", name: "First Blush", appearance: .light,
         background: Color(red: 0.973, green: 0.945, blue: 0.937),
         accent: Color(red: 0.847, green: 0.604, blue: 0.557),
         foreground: Color(red: 0.12, green: 0.10, blue: 0.10)
@@ -59,7 +59,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 13 Green：米白底 + 鼠尾草绿（原 sage 档，视觉连续）
     public static let green = Theme(
-        id: "green", name: "Green", appearance: .light,
+        id: "green", name: "Sage", appearance: .light,
         background: Color(red: 0.96, green: 0.95, blue: 0.92),
         accent: Color(red: 0.55, green: 0.68, blue: 0.55),
         foreground: Color(red: 0.15, green: 0.15, blue: 0.15)
@@ -67,7 +67,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 13 Pro Sierra Blue：冷白底 + 低饱和蓝
     public static let sierraBlue = Theme(
-        id: "sierraBlue", name: "Sierra Blue", appearance: .light,
+        id: "sierraBlue", name: "Dawn", appearance: .light,
         background: Color(red: 0.941, green: 0.957, blue: 0.969),
         accent: Color(red: 0.498, green: 0.651, blue: 0.788),
         foreground: Color(red: 0.10, green: 0.12, blue: 0.13)
@@ -75,7 +75,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 13/14 Midnight：蓝调炭黑底 + 冰蓝（原 glacier 档，视觉连续）
     public static let midnight = Theme(
-        id: "midnight", name: "Midnight", appearance: .dark,
+        id: "midnight", name: "Blue Hour", appearance: .dark,
         background: Color(red: 0.055, green: 0.067, blue: 0.086),
         accent: Color(red: 0.62, green: 0.83, blue: 0.95),
         foreground: Color(red: 0.96, green: 0.96, blue: 0.96)
@@ -83,7 +83,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 14 Pro Deep Purple：紫调深黑底 + 低饱和紫
     public static let deepPurple = Theme(
-        id: "deepPurple", name: "Deep Purple", appearance: .dark,
+        id: "deepPurple", name: "Nocturne", appearance: .dark,
         background: Color(red: 0.078, green: 0.063, blue: 0.102),
         accent: Color(red: 0.651, green: 0.576, blue: 0.784),
         foreground: Color(red: 0.96, green: 0.95, blue: 0.97)
@@ -91,7 +91,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 15 Pro Black Titanium：中性深黑底 + 钛银
     public static let spaceBlack = Theme(
-        id: "spaceBlack", name: "Space Black", appearance: .dark,
+        id: "spaceBlack", name: "Eclipse", appearance: .dark,
         background: Color(red: 0.071, green: 0.071, blue: 0.071),
         accent: Color(red: 0.659, green: 0.698, blue: 0.737),
         foreground: Color(red: 0.95, green: 0.95, blue: 0.95)
@@ -99,7 +99,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
 
     /// iPhone 16 Pro Desert Titanium：暖沙深黑底 + 低饱和暖金
     public static let desertTitanium = Theme(
-        id: "desertTitanium", name: "Desert Titanium", appearance: .dark,
+        id: "desertTitanium", name: "Golden Hour", appearance: .dark,
         background: Color(red: 0.090, green: 0.071, blue: 0.047),
         accent: Color(red: 0.753, green: 0.647, blue: 0.471),
         foreground: Color(red: 0.96, green: 0.94, blue: 0.91)

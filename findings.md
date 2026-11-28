@@ -71,10 +71,14 @@
 ## iPhone 配色主题系统（用户 2026-11-28 提出，已实现）
 
 - 需求：用户用不同颜色 iPhone 时能找到贴合自己设备配色的主题。
-- **Theme 目录（DeeplogUI/DesignTokens.swift）8 款**：浅色 Green / Sierra Blue / Starlight / Pink；深色 Midnight / Deep Purple / Space Black / Desert Titanium。
-- 每款 = 底色外观（light/dark，带 2–4% 色相倾向）+ 低饱和 accent（与 Apple 配色营销名一致）；buttonText 统一近黑（所有 accent 亮度均通过对比）。
-- **迁移兼容**：旧存储值 glacier→Midnight、sage→Green（`Theme.resolved`）。
-- 设计稿：Theme Gallery 卡（画布第二行右端，与代码目录一致）；设置页网格选择器在 Settings 批次出稿。
+- **Theme 目录（DeeplogUI/DesignTokens.swift）8 款**，显示名用诗意命名（2026-11-28 用户要求），id 保持稳定兼容存储：
+  - 深色：Blue Hour（Midnight）、Nocturne（Deep Purple）、Eclipse（Space Black）、Golden Hour（Desert Titanium）
+  - 浅色：Sage（Green）、Dawn（Sierra Blue）、Lamplight（Starlight）、First Blush（Pink）
+  - 命名家族 = 「光的时刻」，扣「让时间可见」定位；Blue Hour / Golden Hour 摄影成对；Nocturne 呼应音乐示例；Sage 双关智者；Eclipse 呼应进度环视觉。
+- 每款 = 底色外观（light/dark，带 2–4% 色相倾向）+ 低饱和 accent；buttonText 统一近黑（所有 accent 亮度均通过对比）。
+- **迁移兼容**：旧存储值 glacier→Blue Hour(旧glacier值)、sage→Sage（`Theme.resolved`，id 不变）。
+- **选择入口（已出稿）**：① 设置 → Appearance 网格（浅/深两组、点击即时生效）② Onboarding「Make it yours」步（可跳过）③ Follow System Appearance 开关（浅/深各记最近选择）。
+- 设计稿：Theme Gallery 卡 + Appearance 页 + Onboarding 选色步（画布第二/三行，与代码目录一致）。
 - 环境键更名：`\.palette` → `\.theme`（无存量消费者，安全）。
 
 ## 「一万小时」品类拆解（2026-11-28 调研，对照 Deeplog 范围）
