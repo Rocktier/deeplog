@@ -71,6 +71,30 @@ function pill(parent, x, y, w, h, fill, radius, name) {
   return r;
 }
 
+// 环内文字组：按各行实际高度自动垂直居中于 (cx, cy)，水平居中于 cx
+function stackCentered(parent, specs, cx, cy, gap = 4, dy = 0) {
+  const made = specs.map(s => {
+    const t = figma.createText();
+    t.fontName = F(s.style);
+    t.characters = s.str;
+    t.fontSize = s.size;
+    t.fills = [solid(s.color, s.opacity ?? 1)];
+    if (s.letterSpacing) t.letterSpacing = { value: s.letterSpacing, unit: "PIXELS" };
+    t.textAutoResize = "WIDTH_AND_HEIGHT";
+    if (s.name) t.name = s.name;
+    parent.appendChild(t);
+    return t;
+  });
+  const total = made.reduce((acc, t) => acc + t.height, 0) + gap * (made.length - 1);
+  let y = cy - total / 2 + dy;
+  for (const t of made) {
+    t.x = cx - t.width / 2;
+    t.y = y;
+    y += t.height + gap;
+  }
+  return made;
+}
+
 function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity) {
   // 轨道：细描边圆
   const track = figma.createEllipse();
@@ -161,10 +185,12 @@ function drawHome(p, x0) {
   text(f, "Long-term focus", 12, "Regular", sec, 24, 88, { opacity: 0.6 });
   gear(f, W - 40, 76, sec, 0.8);
 
-  // 进度环：目标 100h，累计 72h（展示中间态 72%）
+  // 进度环：目标 100h，累计 72h（展示中间态 72%）；文字组精确居中于环心
   ring(f, W / 2, 320, 240, p.accent, sec, 0.72, 0.22);
-  text(f, "72.0", 46, "SemiBold", sec, 0, 302, { centerIn: W / 2, name: "ring-value" });
-  text(f, "of 100 h", 14, "Regular", sec, 0, 352, { centerIn: W / 2, opacity: 0.6 });
+  stackCentered(f, [
+    { str: "72.0", size: 46, style: "SemiBold", color: sec, name: "ring-value" },
+    { str: "of 100 h", size: 14, style: "Regular", color: sec, opacity: 0.6 },
+  ], W / 2, 320, 4);
 
   // 今日 / 本周：两等分栏，栏内居中（Apple 统计行惯例）
   const colL = W * 0.25, colR = W * 0.75;
@@ -202,10 +228,12 @@ function drawTimer(p, x0) {
   text(f, "‹", 22, "Regular", sec, 28, 60, { opacity: 0.6 });
   text(f, "Piano", 17, "SemiBold", sec, 0, 64, { centerIn: W / 2 });
 
-  // 沉浸计时环（当前段示意 30%）
+  // 沉浸计时环（当前段示意 30%）；文字组居中于环心
   ring(f, W / 2, 330, 280, p.accent, sec, 0.3, 0.16);
-  text(f, "01:23:45", 48, "SemiBold", sec, 0, 310, { centerIn: W / 2, letterSpacing: 2, name: "elapsed" });
-  text(f, "running · since 09:12", 13, "Regular", sec, 0, 366, { centerIn: W / 2, opacity: 0.6 });
+  stackCentered(f, [
+    { str: "01:23:45", size: 48, style: "SemiBold", color: sec, letterSpacing: 2, name: "elapsed" },
+    { str: "running · since 09:12", size: 13, style: "Regular", color: sec, opacity: 0.6 },
+  ], W / 2, 330, 6);
 
   // 今日小计（避开环底边）
   text(f, "Today 1.2 h · Total 72.0 h", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.6 });
@@ -246,10 +274,12 @@ function drawDeepMode(p, x0, y0) {
   // 顶部小标签
   text(f, "DEEP MODE", 11, "Medium", p.accent, 0, 72, { centerIn: W / 2, letterSpacing: 3, name: "deepmode-label" });
 
-  // 承诺时长环：45 分钟会话，已过 65% → 剩余 15:45
+  // 承诺时长环：45 分钟会话，已过 65% → 剩余 15:45；文字组居中于环心
   ring(f, W / 2, 330, 280, p.accent, sec, 0.65, 0.16);
-  text(f, "15:45", 56, "SemiBold", sec, 0, 302, { centerIn: W / 2, letterSpacing: 2, name: "remaining" });
-  text(f, "Piano", 15, "Medium", sec, 0, 372, { centerIn: W / 2, opacity: 0.9 });
+  stackCentered(f, [
+    { str: "15:45", size: 56, style: "SemiBold", color: sec, letterSpacing: 2, name: "remaining" },
+    { str: "Piano", size: 15, style: "Medium", color: sec, opacity: 0.9 },
+  ], W / 2, 330, 8);
 
   // 会话说明
   text(f, "45 min session · started 09:12", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.6 });
