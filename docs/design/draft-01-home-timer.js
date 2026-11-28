@@ -1,6 +1,10 @@
-// Deeplog 设计稿 v0.1 — Home + 全屏计时页（glacier / sage 双配色）
+// Deeplog 设计稿 v0.2 — Home + 全屏计时页（glacier / sage 双配色）
+// v0.2 变更（依据 Apple HIG Color / Motion 自查）：
+//   1. 次级文字对比度提升至 ≥0.6（HIG：避免文字与背景融合）
+//   2. Sage 主按钮文字改深色（白字对比度 2.5:1 不达标 → 深字 5.4:1）
+//   3. 进度弧起点转到 12 点钟方向（iOS 惯例）
+//   4. 补 Home indicator；画布右侧加 Motion Spec 注解块
 // 运行：openpencil eval --stdin < docs/design/draft-01-home-timer.js
-// 依赖：OpenPencil 正在运行，且当前活动文档为空画布
 
 const W = 393, H = 852; // iPhone 15 Pro 逻辑分辨率
 
@@ -9,14 +13,14 @@ const palettes = {
     bg:   { r: 0.078, g: 0.078, b: 0.078 }, // 深炭黑
     accent: { r: 0.62, g: 0.83, b: 0.95 },  // 冰蓝
     fg:   { r: 1, g: 1, b: 1 },
-    buttonText: { r: 0.078, g: 0.078, b: 0.078 },
+    buttonText: { r: 0.078, g: 0.078, b: 0.078 }, // 深字在浅冰蓝上（对比 ≈10:1）
     name: "Glacier",
   },
   sage: {
     bg:   { r: 0.96, g: 0.95, b: 0.92 },   // 暖米白
     accent: { r: 0.55, g: 0.68, b: 0.55 }, // 鼠尾草绿
     fg:   { r: 0.15, g: 0.15, b: 0.15 },
-    buttonText: { r: 1, g: 1, b: 1 },
+    buttonText: { r: 0.15, g: 0.15, b: 0.15 }, // 深字（白字仅 2.5:1，HIG 不达标）
     name: "Sage",
   },
 };
@@ -45,6 +49,7 @@ function text(parent, str, size, style, color, x, y, opts = {}) {
   if (opts.letterSpacing) t.letterSpacing = { value: opts.letterSpacing, unit: "PIXELS" };
   if (opts.align) t.textAlignHorizontal = opts.align;
   t.textAutoResize = "WIDTH_AND_HEIGHT";
+  if (opts.name) t.name = opts.name;
   parent.appendChild(t);
   if (opts.centerIn !== undefined) {
     t.x = opts.centerIn - t.width / 2;
@@ -55,11 +60,12 @@ function text(parent, str, size, style, color, x, y, opts = {}) {
   return t;
 }
 
-function pill(parent, x, y, w, h, fill, radius) {
+function pill(parent, x, y, w, h, fill, radius, name) {
   const r = figma.createRectangle();
   r.resize(w, h);
   r.cornerRadius = radius;
   r.fills = fill ? [fill] : [];
+  if (name) r.name = name;
   parent.appendChild(r);
   r.x = x; r.y = y;
   return r;
@@ -68,15 +74,17 @@ function pill(parent, x, y, w, h, fill, radius) {
 function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity) {
   // 轨道：细描边圆
   const track = figma.createEllipse();
+  track.name = "ring-track";
   track.resize(size, size);
   track.fills = [];
   track.strokes = [solid(accent, trackOpacity)];
   track.strokeWeight = 12;
   parent.appendChild(track);
   track.x = cx - size / 2; track.y = cy - size / 2;
-  // 进度弧：dashPattern 模拟（从 3 点钟方向顺时针；线框稿够用）
+  // 进度弧：dashPattern 模拟，旋转到 12 点钟起点（iOS 惯例）
   if (ratio > 0) {
     const arc = figma.createEllipse();
+    arc.name = "ring-progress";
     arc.resize(size, size);
     arc.fills = [];
     arc.strokes = [solid(accent)];
@@ -85,7 +93,12 @@ function ring(parent, cx, cy, size, accent, fg, ratio, trackOpacity) {
     const C = Math.PI * size;
     arc.dashPattern = [Math.max(1, C * ratio - 12), C * (1 - ratio) + 13];
     parent.appendChild(arc);
-    arc.x = cx - size / 2; arc.y = cy - size / 2;
+    // 椭圆 dash 从 3 点钟开始；整体旋转 90° CCW 后 3 点钟 → 12 点钟
+    // relativeTransform: 旋转 θ=90°（cos=0, sin=1），并平移使圆心落在 (cx, cy)
+    arc.relativeTransform = [
+      [0, -1, cx + size / 2],
+      [1, 0, cy - size / 2],
+    ];
   }
   return { track };
 }
@@ -108,19 +121,27 @@ function gear(parent, cx, cy, color, opacity = 1) {
 
 function tabBar(parent, palette, activeIndex) {
   const items = ["Home", "Projects", "Insights"];
-  const y = H - 74;
+  const y = H - 84;
   items.forEach((label, i) => {
     const cx = W / 6 + i * (W / 3);
     const active = i === activeIndex;
-    // 图标占位
+    // 图标占位（实现用 SF Symbols：house / folder / chart.bar）
     const dot = figma.createEllipse();
     dot.resize(10, 10);
-    dot.fills = [solid(palette.accent, active ? 1 : 0.3)];
+    dot.fills = [solid(palette.accent, active ? 1 : 0.35)];
     parent.appendChild(dot);
     dot.x = cx - 5; dot.y = y;
     text(parent, label, 10, active ? "Medium" : "Regular", palette.fg,
-      0, y + 16, { centerIn: cx, opacity: active ? 0.95 : 0.45 });
+      0, y + 16, { centerIn: cx, opacity: active ? 0.95 : 0.55 });
   });
+  // Home indicator
+  const hi = figma.createRectangle();
+  hi.name = "home-indicator";
+  hi.resize(134, 5);
+  hi.cornerRadius = 2.5;
+  hi.fills = [solid(palette.fg, 0.3)];
+  parent.appendChild(hi);
+  hi.x = (W - 134) / 2; hi.y = H - 9;
 }
 
 function drawHome(p, x0) {
@@ -133,32 +154,32 @@ function drawHome(p, x0) {
   figma.currentPage.appendChild(f);
   f.x = x0; f.y = 120;
 
-  const sec = p.fg; // 前景色引用
+  const sec = p.fg;
 
   // 顶栏：项目名 + 齿轮
-  text(f, "Piano", 17, "SemiBold", sec, 24, 64, { opacity: 0.95 });
-  text(f, "Long-term focus", 12, "Regular", sec, 24, 88, { opacity: 0.45 });
+  text(f, "Piano", 17, "SemiBold", sec, 24, 64, { opacity: 0.95, name: "project-title" });
+  text(f, "Long-term focus", 12, "Regular", sec, 24, 88, { opacity: 0.6 });
   gear(f, W - 40, 76, sec, 0.8);
 
   // 进度环：目标 100h，累计 72h（展示中间态 72%）
-  ring(f, W / 2, 320, 240, p.accent, sec, 0.72, 0.18);
-  text(f, "72.0", 46, "SemiBold", sec, 0, 302, { centerIn: W / 2 });
-  text(f, "of 100 h", 14, "Regular", sec, 0, 352, { centerIn: W / 2, opacity: 0.5 });
+  ring(f, W / 2, 320, 240, p.accent, sec, 0.72, 0.22);
+  text(f, "72.0", 46, "SemiBold", sec, 0, 302, { centerIn: W / 2, name: "ring-value" });
+  text(f, "of 100 h", 14, "Regular", sec, 0, 352, { centerIn: W / 2, opacity: 0.6 });
 
   // 今日 / 本周
   text(f, "1.2 h", 22, "SemiBold", sec, 48, 480);
-  text(f, "Today", 13, "Regular", sec, 48, 512, { opacity: 0.5 });
+  text(f, "Today", 13, "Regular", sec, 48, 512, { opacity: 0.6 });
   text(f, "6.4 h", 22, "SemiBold", sec, 200, 480);
-  text(f, "This week", 13, "Regular", sec, 200, 512, { opacity: 0.5 });
+  text(f, "This week", 13, "Regular", sec, 200, 512, { opacity: 0.6 });
 
-  // 开始按钮
-  pill(f, (W - 200) / 2, 576, 200, 56, solid(p.accent), 28);
+  // 开始按钮（全屏唯一强调色底控件 —— HIG: 强调留给主操作）
+  pill(f, (W - 200) / 2, 576, 200, 56, solid(p.accent), 28, "btn-start");
   text(f, "Start", 18, "SemiBold", p.buttonText, 0, 594, { centerIn: W / 2 });
 
   // 最近一次记录
-  pill(f, 24, 668, W - 48, 72, solid(p.fg, 0.06), 16);
+  pill(f, 24, 668, W - 48, 72, solid(p.fg, 0.06), 16, "recent-card");
   text(f, "Yesterday · 45 min", 15, "Medium", sec, 40, 684, { opacity: 0.9 });
-  text(f, "Chopin — Nocturne Op.9", 13, "Regular", sec, 40, 708, { opacity: 0.45 });
+  text(f, "Chopin — Nocturne Op.9", 13, "Regular", sec, 40, 708, { opacity: 0.6 });
 
   tabBar(f, p, 0);
   return f;
@@ -180,23 +201,23 @@ function drawTimer(p, x0) {
   text(f, "‹", 22, "Regular", sec, 28, 60, { opacity: 0.6 });
   text(f, "Piano", 17, "SemiBold", sec, 0, 64, { centerIn: W / 2 });
 
-  // 沉浸计时环（当前段呼吸环，示意 30%）
-  ring(f, W / 2, 330, 280, p.accent, sec, 0.3, 0.14);
-  text(f, "01:23:45", 48, "SemiBold", sec, 0, 310, { centerIn: W / 2, letterSpacing: 2 });
-  text(f, "running · since 09:12", 13, "Regular", sec, 0, 366, { centerIn: W / 2, opacity: 0.5 });
+  // 沉浸计时环（当前段示意 30%）
+  ring(f, W / 2, 330, 280, p.accent, sec, 0.3, 0.16);
+  text(f, "01:23:45", 48, "SemiBold", sec, 0, 310, { centerIn: W / 2, letterSpacing: 2, name: "elapsed" });
+  text(f, "running · since 09:12", 13, "Regular", sec, 0, 366, { centerIn: W / 2, opacity: 0.6 });
 
   // 今日小计（避开环底边）
-  text(f, "Today 1.2 h · Total 72.0 h", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.5 });
+  text(f, "Today 1.2 h · Total 72.0 h", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.6 });
 
-  // 暂停 / 结束
-  pill(f, 36, 560, 148, 52, solid(p.fg, 0.08), 26);
+  // 暂停（次级：中性底 + 强调色文字）/ 结束（主操作：强调色底）
+  pill(f, 36, 560, 148, 52, solid(p.fg, 0.08), 26, "btn-pause");
   text(f, "Pause", 16, "Medium", p.accent, 0, 576, { centerIn: 110 });
-  pill(f, 209, 560, 148, 52, solid(p.accent), 26);
+  pill(f, 209, 560, 148, 52, solid(p.accent), 26, "btn-end");
   text(f, "End session", 16, "SemiBold", p.buttonText, 0, 576, { centerIn: 283 });
 
   // 备注输入
-  pill(f, 36, 644, W - 72, 56, solid(p.fg, 0.05), 14);
-  text(f, "Add a note (optional)", 14, "Regular", sec, 52, 662, { opacity: 0.35 });
+  pill(f, 36, 644, W - 72, 56, solid(p.fg, 0.05), 14, "note-field");
+  text(f, "Add a note (optional)", 14, "Regular", sec, 52, 662, { opacity: 0.4 });
 
   // 沉浸页无 Tab Bar —— 底部留白即设计意图
   text(f, "(immersive · no tab bar)", 10, "Regular", sec, 0, H - 40, { centerIn: W / 2, opacity: 0.25 });
@@ -204,9 +225,9 @@ function drawTimer(p, x0) {
 }
 
 // 画布标题
-text(figma.currentPage, "Deeplog — Home & Timer draft v0.1", 24, "SemiBold",
+text(figma.currentPage, "Deeplog — Home & Timer draft v0.2", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
-text(figma.currentPage, "两套配色对照：左起 Home-Glacier / Home-Sage / Timer-Glacier / Timer-Sage",
+text(figma.currentPage, "HIG 自查：次级文字对比 ≥0.6 · sage 按钮深字 · 弧起点 12 点钟 · 强调色一屏一处",
   13, "Regular", { r: 0.45, g: 0.45, b: 0.45 }, 0, 78);
 
 drawHome(palettes.glacier, 0);
@@ -214,4 +235,39 @@ drawHome(palettes.sage, W + 80);
 drawTimer(palettes.glacier, (W + 80) * 2);
 drawTimer(palettes.sage, (W + 80) * 3);
 
-console.log("DRAFT_DONE");
+// Motion Spec 注解（HIG Motion：有目的、可取消、频繁交互不加动效）
+const mx = (W + 80) * 4 + 40;
+const noteX = (W + 80) * 4 + 40;
+const notes = [
+  ["Motion Spec（实现规格）", "SemiBold", 16, 1],
+  ["", "Regular", 13, 1],
+  ["过渡 Home → Timer", "SemiBold", 13, 0.9],
+  ["进度环 hero morph（matchedGeometry）", "Regular", 12, 0.75],
+  ["spring ≈350ms · Reduce Motion → 交叉淡入", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["计时跳字（每秒）", "SemiBold", 13, 0.9],
+  ["不加动画 · monospacedDigit 防抖动", "Regular", 12, 0.75],
+  ["环只在开始/暂停/结束状态变化时动画", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["按钮反馈", "SemiBold", 13, 0.9],
+  ["按压 scale 0.96 + 轻触觉；可中途取消", "Regular", 12, 0.75],
+  ["SF Symbol 播放/暂停 symbolBounce 微动效", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["色彩备注（HIG Color）", "SemiBold", 13, 0.9],
+  ["自定义色需提供 light/dark + 增强对比变体", "Regular", 12, 0.75],
+  ["禁用颜色单独传达信息（配文字/图形）", "Regular", 12, 0.75],
+  ["实现：DesignTokens 补 increased-contrast 变体", "Regular", 12, 0.75],
+];
+let ny = 130;
+for (const [s, st, sz, op] of notes) {
+  if (s) {
+    const t = text(figma.currentPage, s, sz, st, { r: 0.25, g: 0.25, b: 0.25 }, noteX, ny, { opacity: op });
+  }
+  ny += sz + 10;
+}
+// 注解区淡底（插到最底层，避免盖住文字）
+const panel = pill(figma.currentPage, 0, 0, 460, ny - 130 + 20, { type: "SOLID", color: { r: 0.93, g: 0.93, b: 0.9 } }, 16, "motion-spec-panel");
+figma.currentPage.insertChild(0, panel);
+panel.x = noteX - 24; panel.y = 110;
+
+console.log("DRAFT_V02_DONE");
