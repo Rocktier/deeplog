@@ -84,6 +84,7 @@ targets:
         SWIFT_VERSION: 6.0
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.uitests
         TEST_TARGET_NAME: DeeplogApp
+        GENERATE_INFOPLIST_FILE: YES
 
 # NOTE: WidgetKit target is intentionally NOT generated here.
 # This environment's xcodegen (2.46, stripped build) only supports
