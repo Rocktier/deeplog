@@ -50,11 +50,11 @@ targets:
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
-          DEVELOPMENT_TEAM: ""
+          DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
         Release:
           CODE_SIGN_STYLE: Automatic
-          DEVELOPMENT_TEAM: ""
+          DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
 
 # NOTE: WidgetKit target is intentionally NOT generated here.
