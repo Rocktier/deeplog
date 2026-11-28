@@ -90,6 +90,8 @@
 
 **可用性注意**：ASC 网页保存会把当时的勾选状态整个持久化——务必全勾完再点 Save（本次 capability 勾选被 Save 清空过一次，用户重配）。
 
+## iPhone 配色主题系统（用户 2026-11-28 提出，已实现）
+
 - 需求：用户用不同颜色 iPhone 时能找到贴合自己设备配色的主题。
 - **Theme 目录（DeeplogUI/DesignTokens.swift）8 款**，显示名用诗意命名（2026-11-28 用户要求），id 保持稳定兼容存储：
   - 深色：Blue Hour（Midnight）、Nocturne（Deep Purple）、Eclipse（Space Black）、Golden Hour（Desert Titanium）
