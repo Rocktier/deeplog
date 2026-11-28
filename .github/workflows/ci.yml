@@ -51,7 +51,7 @@ jobs:
         run: |
           xcrun simctl list runtimes
           RUNTIME_ID=$(xcrun simctl list runtimes -j | jq -r '.runtimes | sort_by(.version) | last | .identifier')
-          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 (")
+          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 (" | sed 's/.*(//; s/)//')
           UDID=$(xcrun simctl create "ci-iphone" "$DEVICE_TYPE" "$RUNTIME_ID")
           xcrun simctl bootstatus "$UDID" -b
           echo "SIM_NAME=ci-iphone" >> "$GITHUB_ENV"
