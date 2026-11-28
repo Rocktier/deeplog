@@ -47,13 +47,22 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
+      - name: Create iOS simulator
+        run: |
+          xcrun simctl list runtimes
+          RUNTIME_ID=$(xcrun simctl list runtimes -j | jq -r '.runtimes | sort_by(.version) | last | .identifier')
+          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 (")
+          UDID=$(xcrun simctl create "ci-iphone" "$DEVICE_TYPE" "$RUNTIME_ID")
+          xcrun simctl bootstatus "$UDID" -b
+          echo "SIM_NAME=ci-iphone" >> "$GITHUB_ENV"
+
       - name: Run UI screenshot walkthrough
         run: |
           set -o pipefail
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -destination "platform=iOS Simulator,name=$SIM_NAME" \
             -only-testing:DeeplogUITests/DeeplogScreenshotUITests \
             TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
             | tail -40
