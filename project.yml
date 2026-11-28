@@ -18,8 +18,13 @@ schemes:
     build:
       targets:
         DeeplogApp: all
+        DeeplogUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - DeeplogUITests
 
 targets:
   DeeplogApp:
@@ -56,6 +61,19 @@ targets:
           CODE_SIGN_STYLE: Automatic
           DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
+
+  DeeplogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogUITests
+    dependencies:
+      - target: DeeplogApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.uitests
+        TEST_TARGET_NAME: DeeplogApp
 
 # NOTE: WidgetKit target is intentionally NOT generated here.
 # This environment's xcodegen (2.46, stripped build) only supports

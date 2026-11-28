@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		048B6AED1A16F2B13958C2E2 /* DeepModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4069E4C17EE18CDB8F250165 /* DeepModeView.swift */; };
+		0D09D67F93E1D1798C97BCF8 /* DeeplogScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03F2A1FCD80828CF58DF79B /* DeeplogScreenshotUITests.swift */; };
 		0E35BBCCC83775DF6D1EF9E0 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530C03B4C85FB83DBC49FF93 /* PaywallView.swift */; };
 		21EF2F81F1DE552D50C87C3C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD93BABC8300034CD0E45A3C /* ContentView.swift */; };
 		2EFBBEDBE10448917A8B6553 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0169150D91C78A040C5E3CC /* Components.swift */; };
@@ -31,6 +32,16 @@
 		FF3F28DACC1A95DAB9A32222 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		C5A797222298D4A853B37C79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5DB669CB4F24268C8E2CD25A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4FE58569F3A318D889731481;
+			remoteInfo = DeeplogApp;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		000B2F113B41CDB998EAB45F /* DeeplogCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogCore; path = Packages/DeeplogCore; sourceTree = SOURCE_ROOT; };
 		0D81DA134E349F52E8E91B60 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
@@ -45,6 +56,7 @@
 		788723F5CABFA08607E42B28 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		91BCF31798CF63F3A62BBEF2 /* DeeplogApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DeeplogApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F1F73E8E615C24354E662E6 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		AAE38458CCD9C026A25B4BC3 /* DeeplogUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DeeplogUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5564FA968EFBD6274514622 /* ThemeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeController.swift; sourceTree = "<group>"; };
 		B92ABC891A012B53E46302CB /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
 		BE35176BCC69A3BD01D9FD0E /* ProjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetailView.swift; sourceTree = "<group>"; };
@@ -54,6 +66,7 @@
 		DFF4D7B28246FD5BD3ED8F38 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		ED6512BEEE342E42F1234444 /* DeeplogData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeeplogData; path = Packages/DeeplogData; sourceTree = SOURCE_ROOT; };
+		F03F2A1FCD80828CF58DF79B /* DeeplogScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeeplogScreenshotUITests.swift; sourceTree = "<group>"; };
 		F095581744DD55D713426D2D /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		FD93BABC8300034CD0E45A3C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FF7FEBF422533FDC5ED2E1B0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
@@ -73,6 +86,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		704529733F843ADAEBF8F6B5 /* DeeplogUITests */ = {
+			isa = PBXGroup;
+			children = (
+				F03F2A1FCD80828CF58DF79B /* DeeplogScreenshotUITests.swift */,
+			);
+			name = DeeplogUITests;
+			path = Sources/DeeplogUITests;
+			sourceTree = "<group>";
+		};
 		73EB272B0070EFBF140F0023 /* DeeplogApp */ = {
 			isa = PBXGroup;
 			children = (
@@ -106,6 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				91BCF31798CF63F3A62BBEF2 /* DeeplogApp.app */,
+				AAE38458CCD9C026A25B4BC3 /* DeeplogUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -124,6 +147,7 @@
 			isa = PBXGroup;
 			children = (
 				73EB272B0070EFBF140F0023 /* DeeplogApp */,
+				704529733F843ADAEBF8F6B5 /* DeeplogUITests */,
 				AD3C29458AB5686A14D091AC /* Packages */,
 				9D1361F125046C4454B5AA73 /* Products */,
 			);
@@ -154,6 +178,24 @@
 			productReference = 91BCF31798CF63F3A62BBEF2 /* DeeplogApp.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A31EF334B9EC212FF62A1E8C /* DeeplogUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 515EC37EFFAC15B7EC42EC9D /* Build configuration list for PBXNativeTarget "DeeplogUITests" */;
+			buildPhases = (
+				839CA555855D1A948B33016E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6B30ED45D5D2AF2A54D9C639 /* PBXTargetDependency */,
+			);
+			name = DeeplogUITests;
+			packageProductDependencies = (
+			);
+			productName = DeeplogUITests;
+			productReference = AAE38458CCD9C026A25B4BC3 /* DeeplogUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -166,6 +208,9 @@
 					4FE58569F3A318D889731481 = {
 						DevelopmentTeam = 7384875SK5;
 						ProvisioningStyle = Automatic;
+					};
+					A31EF334B9EC212FF62A1E8C = {
+						TestTargetID = 4FE58569F3A318D889731481;
 					};
 				};
 			};
@@ -189,6 +234,7 @@
 			projectRoot = "";
 			targets = (
 				4FE58569F3A318D889731481 /* DeeplogApp */,
+				A31EF334B9EC212FF62A1E8C /* DeeplogUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -230,9 +276,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		839CA555855D1A948B33016E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0D09D67F93E1D1798C97BCF8 /* DeeplogScreenshotUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		6B30ED45D5D2AF2A54D9C639 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4FE58569F3A318D889731481 /* DeeplogApp */;
+			targetProxy = C5A797222298D4A853B37C79 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		0C5111D8815F918583DE7D5D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog.uitests;
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = DeeplogApp;
+			};
+			name = Release;
+		};
 		68653D6D1D252307FBDA7426 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -262,6 +333,15 @@
 			};
 			name = Release;
 		};
+		B05DA6E6112DC74C6DD0F66F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog.uitests;
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = DeeplogApp;
+			};
+			name = Debug;
+		};
 		D8932C73CC243042D76FB08B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -278,6 +358,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		515EC37EFFAC15B7EC42EC9D /* Build configuration list for PBXNativeTarget "DeeplogUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B05DA6E6112DC74C6DD0F66F /* Debug */,
+				0C5111D8815F918583DE7D5D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		772F728CB177D20046834404 /* Build configuration list for PBXProject "Deeplog" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

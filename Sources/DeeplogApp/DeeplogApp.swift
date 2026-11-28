@@ -10,6 +10,10 @@ struct DeeplogApp: App {
     @AppStorage("onboardingDone") private var onboardingDone = false
     @Environment(\.scenePhase) private var scenePhase
 
+    /// CI 截图走查用启动参数
+    private let uiTestSeed = ProcessInfo.processInfo.arguments.contains("-uiTestSeed")
+    private let uiTestSkipOnboarding = ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding")
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -40,6 +44,12 @@ struct DeeplogApp: App {
                     model.store = store
                     appModel = model
                     await model.load()
+                    if uiTestSeed {
+                        await model.seedDemoDataIfNeeded()
+                    }
+                    if uiTestSeed || uiTestSkipOnboarding {
+                        onboardingDone = true
+                    }
                     await store.configure()
                 }
             }

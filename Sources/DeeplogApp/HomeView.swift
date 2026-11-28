@@ -26,6 +26,7 @@ struct HomeView: View {
                 } label: {
                     Image(systemName: "gearshape")
                 }
+                .accessibilityIdentifier("settings-gear")
             }
         }
         .sheet(isPresented: $showNewProject) {
@@ -67,6 +68,7 @@ struct HomeView: View {
                     .frame(width: 240, height: 240)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("home-ring-button")
                 .padding(.top, 36)
 
                 // 今日 / 本周（两等分栏居中）

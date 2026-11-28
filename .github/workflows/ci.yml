@@ -30,3 +30,33 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             | tail -40
+
+  screenshots:
+    # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
+    # （依赖 App Store 上架流程需要截图时手动触发）
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Run UI screenshot walkthrough
+        run: |
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -only-testing:DeeplogScreenshotUITests \
+            TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
+            | tail -40
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-screenshots
+          path: screenshots

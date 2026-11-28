@@ -158,6 +158,7 @@ struct TimerView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(theme.accent)
             }
+            .accessibilityIdentifier("deepmode-entry")
             .padding(.top, 24)
 
             Text("(immersive · no tab bar)")
