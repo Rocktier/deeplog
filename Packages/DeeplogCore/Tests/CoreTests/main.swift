@@ -12,6 +12,21 @@ do {
         accentKey: "sage", sortOrder: 0, isArchived: false, createdAt: Date()
     )
     TestRunner.check(p.targetHours == nil, "纯累计模式 targetHours 为 nil")
+    TestRunner.check(p.goal == nil, "未设置 goal 时为 nil（Home 隐藏副标题）")
+
+    // goal 往返：用户自定义目标随项目编码解码
+    let withGoal = Project(
+        id: UUID(), title: "钢琴", goal: "Play Chopin's Nocturnes",
+        targetHours: 100, accentKey: "sage", sortOrder: 0,
+        isArchived: false, createdAt: Date()
+    )
+    do {
+        let data = try JSONEncoder().encode(withGoal)
+        let decoded = try JSONDecoder().decode(Project.self, from: data)
+        TestRunner.check(decoded.goal == "Play Chopin's Nocturnes", "Project goal Codable 往返")
+    } catch {
+        TestRunner.check(false, "Project goal 编解码抛错: \(error)")
+    }
 
     let s = PracticeSession(
         id: UUID(), projectId: UUID(), startedAt: Date(), endedAt: nil,

@@ -150,7 +150,12 @@ final class AppModel {
 
     /// 新建项目。免费版超出活跃项目上限时返回 false 并设置付费墙语境。
     @discardableResult
-    func createProject(title: String, targetHours: Double?, accentKey: String) async -> Bool {
+    func createProject(
+        title: String,
+        goal: String? = nil,
+        targetHours: Double? = nil,
+        accentKey: String = "sage"
+    ) async -> Bool {
         let allowed = isUnlocked || PlanLimits.free.canCreateProject(existingActive: activeProjects.count)
         guard allowed else {
             paywallContext = .createProject
@@ -158,6 +163,7 @@ final class AppModel {
         }
         let project = Project(
             title: title,
+            goal: (goal?.isEmpty == true) ? nil : goal,
             targetHours: targetHours,
             accentKey: accentKey,
             sortOrder: nextSortOrder

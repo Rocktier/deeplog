@@ -11,6 +11,7 @@ import DeeplogData
 final class ProjectEntity {
     var id: UUID = UUID()
     var title: String = ""
+    var goal: String?
     var targetHours: Double?
     var accentKey: String = "sage"
     var sortOrder: Int = 0
@@ -20,6 +21,7 @@ final class ProjectEntity {
     init(
         id: UUID = UUID(),
         title: String,
+        goal: String? = nil,
         targetHours: Double? = nil,
         accentKey: String = "sage",
         sortOrder: Int = 0,
@@ -28,6 +30,7 @@ final class ProjectEntity {
     ) {
         self.id = id
         self.title = title
+        self.goal = goal
         self.targetHours = targetHours
         self.accentKey = accentKey
         self.sortOrder = sortOrder
@@ -39,6 +42,7 @@ final class ProjectEntity {
         self.init(
             id: model.id,
             title: model.title,
+            goal: model.goal,
             targetHours: model.targetHours,
             accentKey: model.accentKey,
             sortOrder: model.sortOrder,
@@ -51,6 +55,7 @@ final class ProjectEntity {
         Project(
             id: id,
             title: title,
+            goal: goal,
             targetHours: targetHours,
             accentKey: accentKey,
             sortOrder: sortOrder,
@@ -62,6 +67,7 @@ final class ProjectEntity {
     /// 覆盖可变字段（id / createdAt 不可变）。
     func apply(_ p: Project) {
         title = p.title
+        goal = p.goal
         targetHours = p.targetHours
         accentKey = p.accentKey
         sortOrder = p.sortOrder

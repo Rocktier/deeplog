@@ -180,9 +180,9 @@ function drawHome(p, x0) {
 
   const sec = p.fg;
 
-  // 顶栏：项目名 + 齿轮
+  // 顶栏：项目名 + 用户自定义目标（goal 为空时隐藏副标题）
   text(f, "Piano", 17, "SemiBold", sec, 24, 64, { opacity: 0.95, name: "project-title" });
-  text(f, "Long-term focus", 12, "Regular", sec, 24, 88, { opacity: 0.6 });
+  text(f, "Play Chopin's Nocturnes", 12, "Regular", sec, 24, 88, { opacity: 0.6, name: "project-goal" });
   gear(f, W - 40, 76, sec, 0.8);
 
   // 进度环：目标 100h，累计 72h（展示中间态 72%）；文字组精确居中于环心
@@ -305,10 +305,72 @@ text(figma.currentPage, "Deep Mode — 承诺式沉浸（无暂停 · 中断如�
 drawDeepMode(palettes.glacier, 0, 1040);
 drawDeepMode(palettes.sage, W + 80, 1040);
 
+// 新建项目表单卡（sheet 预览；Projects 批次出完整版）。goal 在此录入。
+function drawNewProjectSheet(p, x0, y0) {
+  const cw = 340, ch = 500;
+  const f = figma.createFrame();
+  f.name = `DL-NewProject-${p.name}`;
+  f.resize(cw, ch);
+  f.cornerRadius = 24;
+  f.fills = [solid(p.bg)];
+  f.strokes = [solid(p.fg, 0.15)];
+  f.strokeWeight = 1;
+  f.clipsContent = true;
+  figma.currentPage.appendChild(f);
+  f.x = x0; f.y = y0;
+
+  const sec = p.fg;
+
+  // grabber
+  pill(f, (cw - 36) / 2, 10, 36, 5, solid(sec, 0.25), 2.5, "grabber");
+  text(f, "New Project", 17, "SemiBold", sec, 24, 30);
+
+  // NAME
+  text(f, "NAME", 10, "Medium", sec, 24, 74, { letterSpacing: 1.5, opacity: 0.5 });
+  pill(f, 24, 94, cw - 48, 44, solid(sec, 0.06), 12, "field-name");
+  text(f, "Piano", 15, "Regular", sec, 40, 107);
+
+  // GOAL（用户自定义目标 —— Home 副标题来源）
+  text(f, "GOAL (OPTIONAL)", 10, "Medium", sec, 24, 154, { letterSpacing: 1.5, opacity: 0.5 });
+  pill(f, 24, 174, cw - 48, 44, solid(sec, 0.06), 12, "field-goal");
+  text(f, "I want to play Chopin's Nocturnes", 13, "Regular", sec, 40, 187);
+  text(f, "Your why — shown under the title on Home", 11, "Regular", sec, 24, 224, { opacity: 0.4 });
+
+  // TARGET HOURS
+  text(f, "TARGET HOURS (OPTIONAL)", 10, "Medium", sec, 24, 252, { letterSpacing: 1.5, opacity: 0.5 });
+  pill(f, 24, 272, cw - 48, 44, solid(sec, 0.06), 12, "field-target");
+  text(f, "100 h", 15, "Regular", sec, 40, 285);
+
+  // ACCENT
+  text(f, "ACCENT", 10, "Medium", sec, 24, 332, { letterSpacing: 1.5, opacity: 0.5 });
+  const accents = [
+    { r: 0.55, g: 0.68, b: 0.55 }, { r: 0.62, g: 0.83, b: 0.95 },
+    { r: 0.80, g: 0.62, b: 0.55 }, { r: 0.65, g: 0.62, b: 0.82 },
+    { r: 0.58, g: 0.65, b: 0.72 },
+  ];
+  accents.forEach((c, i) => {
+    const d = figma.createEllipse();
+    d.resize(28, 28);
+    d.fills = [solid(c)];
+    d.strokes = i === 0 ? [solid(sec, 0.8)] : [];
+    d.strokeWeight = 2;
+    f.appendChild(d);
+    d.x = 24 + i * 40; d.y = 352;
+  });
+
+  // Create 按钮
+  pill(f, 24, ch - 74, cw - 48, 50, solid(p.accent), 25, "btn-create");
+  text(f, "Create Project", 16, "SemiBold", p.buttonText, 0, ch - 59, { centerIn: cw / 2 });
+}
+text(figma.currentPage, "New Project sheet（goal 字段在此录入）", 14, "SemiBold",
+  { r: 0.3, g: 0.3, b: 0.3 }, (W + 80) * 2, 1000);
+drawNewProjectSheet(palettes.glacier, (W + 80) * 2, 1040);
+drawNewProjectSheet(palettes.sage, (W + 80) * 3 - 80, 1040);
+
 // 画布标题
-text(figma.currentPage, "Deeplog — Home & Timer & Deep Mode draft v0.3", 24, "SemiBold",
+text(figma.currentPage, "Deeplog — Home & Timer & Deep Mode draft v0.4", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
-text(figma.currentPage, "v0.3：Tab 圆点呼吸灯（仅计时中）· 新增 Deep Mode（源自一加禅定模式）",
+text(figma.currentPage, "v0.4：项目 goal 用户自定义（Home 副标题）· 新建项目表单卡 · 呼吸灯 · Deep Mode",
   13, "Regular", { r: 0.45, g: 0.45, b: 0.45 }, 0, 78);
 
 drawHome(palettes.glacier, 0);
@@ -350,6 +412,11 @@ const notes = [
   ["真锁机：设置页引导 Guided Access", "Regular", 12, 0.75],
   ["完成时轻触觉 + 静音庆祝（无 confetti）", "Regular", 12, 0.75],
   ["入口：计时页「Deep Mode ›」→ 时长 sheet", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["项目 goal（v0.4）", "SemiBold", 13, 0.9],
+  ["Project.goal: String? 可选字段", "Regular", 12, 0.75],
+  ["Home 副标题 = goal · 为空则隐藏", "Regular", 12, 0.75],
+  ["建项/详情可编辑 · 建议 ≤60 字符", "Regular", 12, 0.75],
 ];
 let ny = 130;
 for (const [s, st, sz, op] of notes) {
