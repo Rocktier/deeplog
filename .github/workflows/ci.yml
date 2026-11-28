@@ -59,13 +59,28 @@ jobs:
       - name: Run UI screenshot walkthrough
         run: |
           set -o pipefail
+          # TEST_RUNNER_ 前缀变量必须作为环境变量放在命令前，
+          # 写在 xcodebuild 参数尾部会被当作构建设置（已踩坑）
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,name=$SIM_NAME" \
             -only-testing:DeeplogUITests/DeeplogScreenshotUITests \
-            TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
             | tail -40
+
+      - name: Collect screenshots
+        run: |
+          mkdir -p screenshots
+          # 兜底：若前缀转发失效，测试会回写到默认目录 /tmp/deeplog-shots
+          [ -d /tmp/deeplog-shots ] && cp -R /tmp/deeplog-shots/. screenshots/ || true
+          ls -la screenshots/
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-screenshots
+          path: screenshots
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
