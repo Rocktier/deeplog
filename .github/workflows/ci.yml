@@ -7,7 +7,7 @@ on:
 
 jobs:
   test-and-build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -35,7 +35,7 @@ jobs:
     # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
     # （依赖 App Store 上架流程需要截图时手动触发）
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 

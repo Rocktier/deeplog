@@ -42,6 +42,11 @@ targets:
         CFBundleDisplayName: Deeplog
         CFBundleIdentifier: com.rocktier.deeplog
         UILaunchScreen: {}
+        # 竖屏专属（产品即 iPhone 竖屏计时器）；UIRequiresFullScreen 使 iPad
+        # 多任务校验不要求全四方向（ASC 上传校验 ITMS-90474）
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements
       properties:
@@ -51,6 +56,8 @@ targets:
     settings:
       base:
         SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Debug:
