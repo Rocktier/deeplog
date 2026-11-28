@@ -220,15 +220,65 @@ function drawTimer(p, x0) {
   pill(f, 36, 644, W - 72, 56, solid(p.fg, 0.05), 14, "note-field");
   text(f, "Add a note (optional)", 14, "Regular", sec, 52, 662, { opacity: 0.4 });
 
+  // Deep Mode 入口：时长选择 sheet（25 / 45 / 60 / 自定义）→ 承诺式全屏
+  text(f, "Deep Mode ›", 15, "Medium", p.accent, 0, 736, { centerIn: W / 2, name: "deepmode-entry" });
+
   // 沉浸页无 Tab Bar —— 底部留白即设计意图
   text(f, "(immersive · no tab bar)", 10, "Regular", sec, 0, H - 40, { centerIn: W / 2, opacity: 0.25 });
   return f;
 }
 
+// Deep Mode（源自一加禅定模式 · iOS 诚实实现）：
+// 选定时长一次承诺到底，无暂停；离开 App 即标记会话中断（不惩罚）；
+// 真锁机引导用户开系统 Guided Access（设置页）。环呼吸 = 会话存活的可视化。
+function drawDeepMode(p, x0, y0) {
+  const f = figma.createFrame();
+  f.name = `DL-DeepMode-${p.name}`;
+  f.resize(W, H);
+  f.cornerRadius = 40;
+  f.fills = [solid(p.bg)];
+  f.clipsContent = true;
+  figma.currentPage.appendChild(f);
+  f.x = x0; f.y = y0;
+
+  const sec = p.fg;
+
+  // 顶部小标签
+  text(f, "DEEP MODE", 11, "Medium", p.accent, 0, 72, { centerIn: W / 2, letterSpacing: 3, name: "deepmode-label" });
+
+  // 承诺时长环：45 分钟会话，已过 65% → 剩余 15:45
+  ring(f, W / 2, 330, 280, p.accent, sec, 0.65, 0.16);
+  text(f, "15:45", 56, "SemiBold", sec, 0, 302, { centerIn: W / 2, letterSpacing: 2, name: "remaining" });
+  text(f, "Piano", 15, "Medium", sec, 0, 372, { centerIn: W / 2, opacity: 0.9 });
+
+  // 会话说明
+  text(f, "45 min session · started 09:12", 13, "Regular", sec, 0, 500, { centerIn: W / 2, opacity: 0.6 });
+
+  // 唯一出口：提前结束（需确认；不惩罚、如实记录）
+  text(f, "End early", 16, "Medium", p.accent, 0, 736, { centerIn: W / 2, name: "end-early" });
+  text(f, "Leaving the app marks this session interrupted", 11, "Regular", sec, 0, 780, { centerIn: W / 2, opacity: 0.4 });
+
+  // Home indicator
+  const hi = figma.createRectangle();
+  hi.name = "home-indicator";
+  hi.resize(134, 5);
+  hi.cornerRadius = 2.5;
+  hi.fills = [solid(sec, 0.3)];
+  f.appendChild(hi);
+  hi.x = (W - 134) / 2; hi.y = H - 9;
+  return f;
+}
+
+// 第二行：Deep Mode
+text(figma.currentPage, "Deep Mode — 承诺式沉浸（无暂停 · 中断如实记录 · 真锁机走 Guided Access）",
+  14, "SemiBold", { r: 0.3, g: 0.3, b: 0.3 }, 0, 1000);
+drawDeepMode(palettes.glacier, 0, 1040);
+drawDeepMode(palettes.sage, W + 80, 1040);
+
 // 画布标题
-text(figma.currentPage, "Deeplog — Home & Timer draft v0.2", 24, "SemiBold",
+text(figma.currentPage, "Deeplog — Home & Timer & Deep Mode draft v0.3", 24, "SemiBold",
   { r: 0.3, g: 0.3, b: 0.3 }, 0, 40);
-text(figma.currentPage, "HIG 自查：次级文字对比 ≥0.6 · sage 按钮深字 · 弧起点 12 点钟 · 强调色一屏一处",
+text(figma.currentPage, "v0.3：Tab 圆点呼吸灯（仅计时中）· 新增 Deep Mode（源自一加禅定模式）",
   13, "Regular", { r: 0.45, g: 0.45, b: 0.45 }, 0, 78);
 
 drawHome(palettes.glacier, 0);
@@ -258,6 +308,18 @@ const notes = [
   ["自定义色需提供 light/dark + 增强对比变体", "Regular", 12, 0.75],
   ["禁用颜色单独传达信息（配文字/图形）", "Regular", 12, 0.75],
   ["实现：DesignTokens 补 increased-contrast 变体", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["Tab 圆点呼吸灯（v0.3）", "SemiBold", 13, 0.9],
+  ["仅计时运行中 · 跨 Tab 可见会话状态", "Regular", 12, 0.75],
+  ["周期 2.4s ease-in-out · opacity 1→0.45→1", "Regular", 12, 0.75],
+  ["scale 1→0.92→1 · Reduce Motion → 静态", "Regular", 12, 0.75],
+  ["", "Regular", 13, 1],
+  ["Deep Mode（v0.3）", "SemiBold", 13, 0.9],
+  ["环同参数呼吸 = 会话存活可视化 · 屏幕常亮", "Regular", 12, 0.75],
+  ["无暂停 · 离开 App 标记中断（无焦虑）", "Regular", 12, 0.75],
+  ["真锁机：设置页引导 Guided Access", "Regular", 12, 0.75],
+  ["完成时轻触觉 + 静音庆祝（无 confetti）", "Regular", 12, 0.75],
+  ["入口：计时页「Deep Mode ›」→ 时长 sheet", "Regular", 12, 0.75],
 ];
 let ny = 130;
 for (const [s, st, sz, op] of notes) {
@@ -266,6 +328,19 @@ for (const [s, st, sz, op] of notes) {
   }
   ny += sz + 10;
 }
+
+// 呼吸相位示意（Home 圆点 / Deep Mode 环共用参数）
+const demoY = ny + 6;
+[1, 0.45, 0.8].forEach((op, i) => {
+  const d = figma.createEllipse();
+  d.resize(24, 24);
+  d.fills = [solid(palettes.glacier.accent, op)];
+  figma.currentPage.appendChild(d);
+  d.x = noteX + i * 36; d.y = demoY;
+});
+text(figma.currentPage, "呼吸相位 1 → 0.45 → 1（2.4s 循环）", 11, "Regular",
+  { r: 0.35, g: 0.35, b: 0.35 }, noteX + 120, demoY + 6, { opacity: 0.8 });
+ny = demoY + 44;
 // 注解区淡底（插到最底层，避免盖住文字）
 const panel = pill(figma.currentPage, 0, 0, 460, ny - 130 + 20, { type: "SOLID", color: { r: 0.93, g: 0.93, b: 0.9 } }, 16, "motion-spec-panel");
 figma.currentPage.insertChild(0, panel);
