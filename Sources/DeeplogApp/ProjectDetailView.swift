@@ -1,4 +1,5 @@
 import DeeplogCore
+import DeeplogData
 import SwiftUI
 import DeeplogUI
 
