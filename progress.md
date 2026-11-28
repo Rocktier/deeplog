@@ -1,5 +1,38 @@
 # Progress Log
 
+## Session: 2026-11-28（深夜 · Windows 接手会话 · TestFlight 组装 + ASC 元数据 + 截图链 8 连修）
+
+### ASC 接管（Ego Lite，用户登录后）
+- 出口合规：build 1 卡「缺少出口合规证明」→ 手动问卷走到「法国分发=是」出现**文书上传要求**（太重）
+  → 取消；改 Info.plist `ITSAppUsesNonExemptEncryption=false`（7c6ba66），build 2 上传即自动合规
+- TestFlight：Internal Testers 群组建好（自动分发开启），测试员 danglei328@163.com（账户持有人）已加；
+  build 2 处理中，处理完自动进组
+- 元数据全部先传（提交前可改）：副标题 `Willpower. Practice. Progress.` / 推广文本 / 描述 /
+  关键词（含 willpower,discipline）= 版本 B 意志力主线；版权 © 2026 Rocktier（占位）；
+  隐私政策 URL https://www.rocktier.com/privacy（**占位待确认**）；隐私标签 = 未收集数据 ✅
+- What's New 字段：新 ASC 里要**挂 build 后才出现**；审核联系信息/支持网址/年龄分级未填
+- ASC 页面经验：canvas 空壳 reload 即愈；Ego ref 易失效（每次点击前重新 snapshot）；
+  无 aria-label 按钮用多行正则；SPA 别等 load
+- 用户要求文案强调意志力（mentality/will）→ 版本 B 改稿 + `C:\Users\Dang\Desktop\deeplog-appstore-copy.md`
+  （A/B 双版 + Grok 任务卡 + 红线），待 Grok 优化后替换
+
+### CI 截图链 8 连修（全部真实踩坑，run 序：46160400849 → 46161050431 → 46161526528 → 46162526484 → 46163311556 → 46163786444 → 46165504075）
+1. ci.yml 没声明 `workflow_dispatch`，截图 job 根本无法手动触发 → 补上
+2. `| tail` 吞退出码假绿 → pipefail（与 release.yml 同款坑）
+3. destination `iPhone 16` 在 iOS 26 runtime 不存在 → iPhone 17
+4. `-only-testing:DeeplogScreenshotUITests` 是类名不是 target → `DeeplogUITests/DeeplogScreenshotUITests`
+5. macos-26 runner 有 runtime 无设备 → 步骤里 `simctl create`
+6. grep 抓整行传 simctl → `sed 's/.*(//; s/)//'` 提取 identifier
+7. jq `sort_by(.version)` 混排全平台，选中 visionOS → 加 `select(.identifier | test("SimRuntime[.]iOS-"))`
+8. DeeplogUITests 无 Info.plist 签名失败 → `GENERATE_INFOPLIST_FILE: YES`
+9. `TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots` 写在 xcodebuild **参数尾**被当构建设置（日志实锤
+   "Build settings from command line"）→ 挪到命令前作 env + `/tmp/deeplog-shots` 兜底拷贝
+- run 46163786444：测试本体 113s 全过（10 屏走查逻辑 OK），仅截图目录错位；46165504075 收尾时在跑
+
+### 交付状态
+- build 2 上传成功（4m16s 类似节奏），ASC 处理中；build 1 遗留「缺合规」标记（已取代，无视）
+- 会话结束动作：文档更新 + push，明日另一台机器接手（见 HANDOFF.md 五）
+
 ## Session: 2026-11-28（晚 · Windows 接手会话 · Release 管线打通 ✅）
 
 ### 环境

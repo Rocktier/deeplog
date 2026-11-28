@@ -44,12 +44,15 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 
 ### Phase 6: 上架 & 交付
 - [x] App Store Connect：App 记录（Deeplog - Practice Timer）+ IAP $6.99 + 剔除中国大陆
-- [x] Release 管线：GitHub Actions archive→export→TestFlight（ASC API Key 自动签名）
-- [x] **首个 build 上传成功**：run 46159485953，1.0 (1)，ASC 送达确认邮件已收（ITMS-90725 仅前瞻 warning）
-- [ ] TestFlight 处理完成 → 内部测试组装机 → 真机验证
-- [ ] IAP 审核截图（CI 截图 job 产出后补传）
-- [ ] App Store 物料：副标题/关键词/描述/截图
-- [ ] 提交审核
+- [x] Release 管线：GitHub Actions archive→export→TestFlight（destination=upload 直传）
+- [x] build 1.0 (1) 交付成功（ASC 送达确认邮件）；build 1.0 (2) 带 `ITSAppUsesNonExemptEncryption=false` 已上传（自动合规）
+- [x] TestFlight：Internal Testers 群组 + 测试员（danglei328@163.com）+ 自动分发开启
+- [x] ASC 元数据：副标题/推广文本/描述/关键词（意志力主线版本 B）+ 隐私标签「未收集数据」+ 版权/隐私政策占位
+- [ ] TestFlight build 2 处理完成 → iPhone 装包 → 真机验证（清单见 README）
+- [ ] 截图 artifact（run 46165504075）→ App Store 截图 + IAP 审核截图
+- [ ] 版本 1.0 挂 build → What's New + 审核联系信息 + 年龄分级
+- [ ] 文案 Grok 定稿（桌面 deeplog-appstore-copy.md）→ 替换 ASC 字段
+- [ ] 提交审核（App + IAP 一起；提审前用户点头）
 - **Status:** in_progress
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
