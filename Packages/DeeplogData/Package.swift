@@ -14,9 +14,12 @@ let package = Package(
             name: "DeeplogData",
             dependencies: [.product(name: "DeeplogCore", package: "DeeplogCore")]
         ),
-        .testTarget(
-            name: "DeeplogDataTests",
-            dependencies: ["DeeplogData"]
+        // Pure-Swift test runner (no XCTest dependency) so tests run under
+        // Command Line Tools without full Xcode. Uses swift run DataTests.
+        .executableTarget(
+            name: "DataTests",
+            dependencies: ["DeeplogData"],
+            path: "Tests/DataTests"
         ),
     ]
 )
