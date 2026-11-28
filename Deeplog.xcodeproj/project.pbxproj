@@ -244,11 +244,13 @@
 		75A04B6346453FEF105A0541 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogApp/DeeplogApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Sources/DeeplogApp/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -263,11 +265,13 @@
 		D8932C73CC243042D76FB08B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogApp/DeeplogApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Sources/DeeplogApp/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
