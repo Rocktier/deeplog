@@ -3,7 +3,9 @@ import PackageDescription
 
 let package = Package(
     name: "DeeplogUI",
-    platforms: [.iOS(.v17)],
+    // macOS 14 is declared so the UI sources can be syntax/type-checked locally
+    // with `swift build` under Command Line Tools. The shipping target is iOS 17+.
+    platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "DeeplogUI", targets: ["DeeplogUI"]),
     ],
