@@ -426,6 +426,65 @@ final class AppModel {
         CSVExporter.export(sessions: sessions, projects: projects, at: now)
     }
 
+    /// CI 截图种子（-uiTestSeed 启动参数注入）：空库时生成演示项目与会话，
+    /// 让 Home / 详情 / Insights 截图呈现真实内容。CI 模拟器的本地库是一次性的。
+    func seedDemoDataIfNeeded() async {
+        guard projects.isEmpty else { return }
+        let piano = Project(
+            title: "Piano",
+            goal: "Play Chopin's Nocturnes",
+            targetHours: 100,
+            accentKey: "glacier",
+            sortOrder: 0
+        )
+        let language = Project(
+            title: "Language",
+            goal: "Daily immersion",
+            targetHours: 200,
+            accentKey: "clay",
+            sortOrder: 1
+        )
+        await projectRepository.save(project: piano)
+        await projectRepository.save(project: language)
+        projects.append(contentsOf: [piano, language])
+
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        var generated: [PracticeSession] = []
+        // 近 25 天：钢琴 18 次（20-95 分钟），语言 9 次
+        let pianoPattern: [TimeInterval] = [95, 62, 0, 48, 80, 0, 35, 90, 55, 0, 72, 41, 63, 0, 88, 30, 58, 76, 0, 44, 66, 0, 52, 81, 47]
+        for (offset, minutes) in pianoPattern.enumerated() where minutes > 0 {
+            let day = cal.date(byAdding: .day, value: -offset, to: today)!
+            let start = cal.date(bySettingHour: 9, minute: 30, second: 0, of: day)!
+            let end = start.addingTimeInterval(minutes * 60)
+            generated.append(PracticeSession(
+                projectId: piano.id,
+                startedAt: start,
+                endedAt: end,
+                accumulatedSeconds: minutes * 60,
+                note: offset % 3 == 0 ? "Chopin Nocturne practice" : nil
+            ))
+        }
+        for (offset, minutes) in [40, 0, 65, 30, 0, 55, 0, 48, 72].enumerated() where minutes > 0 {
+            let day = cal.date(byAdding: .day, value: -offset, to: today)!
+            let start = cal.date(bySettingHour: 20, minute: 0, second: 0, of: day)!
+            let end = start.addingTimeInterval(minutes * 60)
+            generated.append(PracticeSession(
+                projectId: language.id,
+                startedAt: start,
+                endedAt: end,
+                accumulatedSeconds: minutes * 60,
+                focus: "Listening drill"
+            ))
+        }
+        for session in generated {
+            try? await sessionRepository.save(session: session)
+        }
+        sessions.append(contentsOf: generated)
+        sessions.sort { $0.startedAt > $1.startedAt }
+        updateWidgetSnapshot()
+    }
+
     // MARK: - Private
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。
