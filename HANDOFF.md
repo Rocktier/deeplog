@@ -96,8 +96,8 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
    `Initial release.` → 审核联系信息（appstore-copy.md 速查区照抄）→ 支持网址
    `https://www.rocktier.com` → 年龄分级 4+
 4. **文案五字段**：appstore-copy.md 照抄（Name/Subtitle/Promo/Description/Keywords/版权）
-5. **截图上传**：`gh run download <run> -n appstore-screenshots`（run 46224445801 起，11 屏
-   iPhone 17 Pro Max 1320×2868——ASC 只收 6.9"/6.5"，**勿用更早的 6.3" 旧图**）；
+5. **截图上传**：`gh run download 46229244130 -n appstore-screenshots`（**定稿版**，11 屏
+   iPhone 17 Pro Max 1320×2868——ASC 只收 6.9"/6.5"，**勿用更早 run 的图**）；
    App Store 截图位传 01/02/03/05/07/09，IAP 审核截图传 `11-paywall.png`
 6. **提审**：App + IAP 一起提交（首个非消耗 IAP 必须随版本）——**提审前必须用户点头**
 
@@ -106,8 +106,10 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
 - 动效：End sheet odometer 已落码；长按 Start 方案已按第一性否决（勿再议）
 
 ### 原五节事项状态（全部已解决或并入上表）
-TestFlight 装机（用户侧）、截图链封版（11 屏）、挂 build/审核信息/文案（上表步骤 3-4）、
-IAP 审核截图（11-paywall）、动效（odometer 已落码，长按方案否决）、Widget（1.1）。
+截图链**定稿 run 46229244130**（11 屏含 paywall，零残留，合规尺寸）。连修八轮的坑全在
+memory：走查锚点规则、trialing bypass（新装=试用中=免费限制全 bypass，付费墙需
+`-uiTestTrialExpired` 注入过期试用）、typeText 焦点丢失禁 `\n` 兜底、List 行 hittable 语义。
+TestFlight 装机（用户侧）、动效（odometer 已落码，长按方案否决）、Widget（1.1）。
 旧「桌面文件」已废弃：素材一律以 `docs/asc/` 仓库版为准。
 
 ## 六、关键命令速查
