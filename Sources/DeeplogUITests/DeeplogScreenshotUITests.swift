@@ -91,9 +91,9 @@ final class DeeplogScreenshotUITests: XCTestCase {
             let done = app.keyboards.buttons["done"]
             if done.exists, done.isHittable {
                 done.tap()
-            } else {
-                focusField.typeText("\n")
             }
+            // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
+            // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
             if app.keyboards.element.exists {
                 app.keyboards.element.swipeDown()
             }
