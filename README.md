@@ -64,6 +64,11 @@ swift build --package-path Packages/DeeplogUI
 `.github/workflows/ci.yml`：单测（Core/Data）→ XcodeGen → `xcodebuild build`
 （generic iOS Simulator、免签名）。所有 App/Widget 源码的真实编译验证都在这一步。
 
+另有 **screenshots job**（`workflow_dispatch` 手动触发）：iPhone 17 Pro Max 模拟器
+（6.9"，1320×2868——ASC 只收 6.9"/6.5"）跑 11 屏截图走查（Onboarding→Home→Timer→
+Deep Mode 链→Projects→详情→Insights→Settings→Paywall），产出 `appstore-screenshots`
+artifact。走查踩坑清单见 git log 与 HANDOFF.md（破坏性操作后必须等状态锚点再 terminate）。
+
 ## 真机验证清单（上架前，Phase 5）
 
 - [ ] 后台/锁屏/杀进程后的计时恢复（绝对时间戳，应精确还原）
@@ -75,11 +80,15 @@ swift build --package-path Packages/DeeplogUI
 
 ## 上架待办（Phase 6）
 
-- [ ] App Store Connect 占名测试（Deeplog）
-- [ ] 副标题：Deliberate Practice Timer / Long-Term Progress Tracker
-- [ ] 截图（8 款主题任选 2 套展示 Home / Timer / Deep Mode / Insights）
-- [ ] Privacy Policy（rocktier.com/privacy）与 Support URL
-- [ ] IAP：Non-Consumable `com.rocktier.deeplog.pro`，$6.99，3 天试用
+- [x] App Store Connect：App 记录（Deeplog - Practice Timer，App ID 6840284722）+ IAP
+      `com.rocktier.deeplog.pro` $6.99（销售剔除中国大陆）+ TestFlight 内测组
+- [x] 商店文案定稿（桌面 deeplog-appstore-copy.md，Grok 打磨版）+ 隐私标签「未收集数据」
+- [x] 截图链封版（CI 走查 11 屏，6.9" 合规尺寸，零测试残留）
+- [x] 隐私清单 PrivacyInfo.xcprivacy（UserDefaults CA92.1）
+- [ ] 隐私政策页上线（rocktier.com/privacy/deeplog，全文在桌面 deeplog-privacy-policy.md）
+       → 上线后切 SettingsView privacyURL + ASC 字段
+- [ ] ASC 版本页：挂 build → What's New → 审核联系信息 → 年龄分级 4+
+- [ ] 真机验证（上方清单）→ 提审（App + IAP 一起）
 
 ## 设计决策速览
 
