@@ -195,6 +195,23 @@ final class DeeplogScreenshotUITests: XCTestCase {
         waitAnchor(app.navigationBars["Settings"], timeout: 8)
         sleep(1)
         snap("10-settings")
+
+        // 11 · 付费墙（免费版触发 Export CSV → paywall）——IAP 审核截图素材。
+        // 软失败：Data 区在首屏折叠下方，上滑后点；一次没滚到再补一次
+        app.swipeUp()
+        let exportBtn = app.buttons["Export CSV"]
+        if !waitAnchor(exportBtn, timeout: 3) {
+            app.swipeUp()
+            _ = waitAnchor(exportBtn, timeout: 5)
+        }
+        if exportBtn.isHittable {
+            exportBtn.tap()
+            if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
+                sleep(1)
+                snap("11-paywall")
+                app.swipeDown() // 关 sheet 回 Settings
+            }
+        }
     }
 
     private var app: XCUIApplication!
