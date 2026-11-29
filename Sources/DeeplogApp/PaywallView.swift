@@ -113,7 +113,7 @@ struct PaywallView: View {
                 .disabled(purchasing)
             }
 
-            Button("Restore Purchase") {
+            Button("Restore Purchases") {
                 Task {
                     do {
                         try await store.restore()

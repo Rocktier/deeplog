@@ -28,6 +28,7 @@ struct ProjectsView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityIdentifier("new-project")
             }
         }
         .sheet(isPresented: $showNewProject) {

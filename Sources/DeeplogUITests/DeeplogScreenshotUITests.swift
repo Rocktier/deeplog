@@ -196,23 +196,34 @@ final class DeeplogScreenshotUITests: XCTestCase {
         sleep(1)
         snap("10-settings")
 
-        // 11 · 付费墙（免费版触发 Export CSV → paywall）——IAP 审核截图素材。
-        // 先探测再滚动：Pro Max 屏高整页可显示，无条件 swipeUp 反而滚过头（run13 实锤）
-        let exportBtn = app.buttons["Export CSV"]
-        if !waitAnchor(exportBtn, timeout: 4) {
-            app.swipeUp()
-        }
-        if !waitAnchor(exportBtn, timeout: 4) {
-            app.swipeUp()
-        }
-        if exportBtn.isHittable {
-            exportBtn.tap()
-            if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
-                sleep(1)
-                snap("11-paywall")
-                app.swipeDown() // 关 sheet 回 Settings
+        // 11 · 付费墙——IAP 审核截图素材。
+        // 触发路径：免费名额已被 seed 占满（Piano+Language 两个活跃项目），建第 2 项目必弹
+        // （Export CSV 路径受 List 滚动/hittable 判定摆布，run13/14 两失，弃用）
+        let projectsTab2 = app.tabBars.buttons["Projects"]
+        guard waitAnchor(projectsTab2, timeout: 8) else { return }
+        projectsTab2.tap()
+        waitAnchor(app.navigationBars["Projects"], timeout: 8)
+        let plus = app.buttons["new-project"]
+        guard waitAnchor(plus, timeout: 8) else { return }
+        plus.tap()
+        let titleField = app.textFields["e.g. Piano"]
+        guard waitAnchor(titleField, timeout: 8) else { return }
+        titleField.tap()
+        titleField.typeText("Second Craft")
+        let createBtn = app.buttons["Create"]
+        guard waitAnchor(createBtn, timeout: 5), createBtn.isEnabled else { return }
+        createBtn.tap()
+        // createProject 超限 → paywallContext = .createProject（AppModel）
+        if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
+            sleep(1)
+            snap("11-paywall")
+            app.swipeDown() // 关付费墙 → 回 NewProjectSheet
+            let cancel = app.buttons["Cancel"]
+            if waitAnchor(cancel, timeout: 5) {
+                cancel.tap() // 弃单，不留残留项目
             }
         }
+    }
     }
 
     private var app: XCUIApplication!
