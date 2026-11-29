@@ -154,13 +154,13 @@ jobs:
                       "relationships": {
                           "app": {"data": {"type": "apps", "id": APP}},
                           "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
-                          "manualPrices": {"data": [{"type": "appPrices", "id": "created-1"}]},
+                          "manualPrices": {"data": [{"type": "appPrices", "id": "${created-1}"}]},
                       }
                   },
                   "included": [
                       {
                           "type": "appPrices",
-                          "id": "created-1",
+                          "id": "${created-1}",
                           "attributes": {},
                           "relationships": {
                               "app": {"data": {"type": "apps", "id": APP}},
