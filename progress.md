@@ -22,8 +22,18 @@
 
 ### 环境插曲
 - 本机 GitHub 直连间歇性断（clone/推送/API 一度全通，中途 443 不通、1080 未开代理）
-- 后台循环重试推送中；首次 dispatch（01656ea，旧样式代码）已触发——正好先验证
-  重写后的走查脚本本身；44fbd8d 落远端后需再 dispatch 一次出正确配色截图
+- **匿名 REST API 限流 60 次/小时会被打满**（轮询 CI 很快耗尽）→ watcher 一律带
+  git credential 令牌认证（5000/h）
+- 用户问额度：公开仓库 Actions 免费无限，无额度问题；当时连不上是本机网络间歇断
+
+### run 实证（2026-11-29）
+- run 46215710971（01656ea 旧样式+新脚本）：✅ 全绿但只出 3 图——脚本在 03 后断：
+  **iOS 模拟器首启键盘带「滑词输入」教学浮层**（"Speed up your typing… Continue"）
+  盖住键盘与 deepmode-entry → guard 中断。typeText 本身成功（03 图可见文字已入框）
+- run 46216498626（0f24500 新样式+旧脚本）：✅ 出 01/02/03——**配色修复全部验证通过**：
+  标题/数字/时钟白字、Start/End session 浅蓝底近黑字、状态栏白、01 拍到真 onboarding
+  价值页（"See your practice compound."）、主图=Piano 19.7/100h ~20% 弧
+- run 46216918409（078a21f 新样式+浮层修复）：目标 10 图全出，watcher 盯跑中
 
 ## Session: 2026-11-29（Windows D:\党\iOS\Deeplog 接手会话 · 走查黑屏根因定位 + 脚本重写）
 
