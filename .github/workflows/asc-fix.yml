@@ -163,7 +163,6 @@ jobs:
                           "id": "${created-1}",
                           "attributes": {},
                           "relationships": {
-                              "app": {"data": {"type": "apps", "id": APP}},
                               "appPricePoint": {"data": {"type": "appPricePoints", "id": free_point}},
                               "territory": {"data": {"type": "territories", "id": "USA"}},
                           }
