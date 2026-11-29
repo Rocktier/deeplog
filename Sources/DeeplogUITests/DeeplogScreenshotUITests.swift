@@ -58,28 +58,42 @@ final class DeeplogScreenshotUITests: XCTestCase {
         start.tap()
 
         // 等键盘弹出（TimerView 自动聚焦 focus 行），填 focus 让截图更真实；
-        // 只有键盘确实在屏时才 typeText（无键盘时 typeText 会抛异常中断整个走查）
+        // 只有键盘确实在屏时才 typeText（无键盘 typeText 会抛异常中断整个走查）
+        //
+        // 坑（run 46215710971 实锤）：iOS 模拟器首启键盘带「滑词输入」教学浮层
+        // （"Speed up your typing… Continue"），盖住键盘与底部按钮——必须先点 Continue
+        let tutorial = app.buttons["Continue"]
+        if tutorial.waitForExistence(timeout: 3), tutorial.isHittable {
+            tutorial.tap()
+        }
         let focusField = app.textFields["Session focus"]
         let keyboard = app.keyboards.element
         if waitAnchor(focusField, timeout: 8), keyboard.waitForExistence(timeout: 5) {
             sleep(1)
             focusField.typeText("Chopin Nocturnes")
             let done = app.keyboards.buttons["done"]
-            if done.exists {
+            if done.exists, done.isHittable {
                 done.tap()
             } else {
                 focusField.typeText("\n")
             }
+            // 键盘没收（return 键被浮层挡过等）→ 下滑兜底，否则盖住 deepmode-entry
+            if keyboard.exists {
+                keyboard.swipeDown()
+            }
         }
+        sleep(1)
         // 计时页锚点：Deep Mode 入口
         waitAnchor(app.buttons["deepmode-entry"], timeout: 8)
         sleep(1)
         snap("03-timer")
 
-        // 04 · Deep Mode 配置 sheet
+        // 04 · Deep Mode 配置 sheet（软失败：这链断了也要保住 07-10 的 tab 走查；
+        // 内层各有锚点自守，链断时只会多等超时不会误拍）
         let dmEntry = app.buttons["deepmode-entry"]
-        guard waitAnchor(dmEntry, timeout: 5) else { return }
-        dmEntry.tap()
+        if waitAnchor(dmEntry, timeout: 5) {
+            dmEntry.tap()
+        }
         if waitAnchor(app.buttons["Start Deep Mode"], timeout: 8) {
             sleep(1)
             snap("04-deepmode-sheet")
@@ -106,6 +120,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
                 }
             }
         }
+        sleep(1)
         // 等退回 Home（计时页在会话结束后自动 dismiss）
         waitAnchor(app.buttons["home-ring-button"], timeout: 8)
         sleep(1)
