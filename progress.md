@@ -1,5 +1,31 @@
 # Progress Log
 
+## Session: 2026-11-29/30（收尾 · 🎉 1.0 已提交审核）
+
+### ASC 四个必填项全部清零
+- **版权字段** ✅ ASC API：PATCH appStoreVersions copyright = © 2026 Rocktier（v2 尝试
+  appInfoLocalizations/appStoreVersionLocalizations 均报 unknown attribute → 真身在版本资源上）
+- **定价** ✅ ASC API：POST appPriceSchedules 201 —— 免费 price point（USA，customerPrice 0.0，
+  path = /apps/{id}/appPricePoints?filter[territory]=USA）；compound document 的 inline id
+  必须 `${local-id}` 格式；included appPrices 只带 appPricePoint + territory
+- **内容版权** ✅ UI 对话框（react radio 需原生 setter + click 双保险）→ 页面级保存
+- **隐私标签** ✅ 发布按钮已点
+- **提交审核** ✅ 「已提交 1 个项目审核，最多 48h」→ **iOS App 1.0（build 1.0 (3)）+ IAP Deeplog Pro
+  状态 = 等待审核**
+- 工具沉淀：asc-fix.yml 一次性运维工作流入仓（JWT ES256 生成 + REST 修正，可复用）
+- Ego 排障认知修正：Ego Lite 是后台进程，用户不需要开窗口；页面"自动关闭"实为 ASC 重页崩溃；
+  evaluate 返回文本偶发丢字母 s（序列化 bug）→ 匹配逻辑要做 s 缺失兼容
+
+### Phase 2 第二批（commit 3fd3170，CI 全绿 46285268992）
+- End sheet 保存后弹海报分享（onSaved 回调链：EndSheetView → TimerView → SharePosterSheet）
+- Insights 新增 LAST 12 MONTHS 月度投入柱状图（MonthlyTrendChart）
+- Configuration.storekit（com.rocktier.deeplog.pro $6.99）+ scheme 接线——模拟器可测完整购买流
+
+### 剩余事项（见 HANDOFF）
+- 1.0 审核结果（48h 内，邮件通知）
+- 真机验证路径拍板：TestFlight 外部测试组（朋友 iPhone）vs 二手真机
+- 1.1 build 4：1.0 过审后 bump 版本号 + release.yml 提交新版本
+
 ## Session: 2026-11-29/30（深夜跨零点 · ASC 提审攻防 + Phase 2 首批落码）
 
 ### ASC 提审（进行到一步之遥，卡在四个必填项）
