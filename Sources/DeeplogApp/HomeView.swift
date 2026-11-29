@@ -82,6 +82,7 @@ struct HomeView: View {
 
                 // 主按钮：Start / Pause / Resume 三态（R1Q2：离开页面不结束会话）
                 mainButton(for: project)
+                    .padding(.horizontal, 24)
                     .padding(.top, 32)
 
                 // Last 行（Ive 减法：一行 caption）

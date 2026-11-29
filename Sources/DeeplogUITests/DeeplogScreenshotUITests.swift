@@ -112,6 +112,14 @@ final class DeeplogScreenshotUITests: XCTestCase {
         if waitAnchor(startBtn, timeout: 8) {
             startBtn.tap()
         }
+        // 教学浮层每次键盘唤起都可能重弹（run6 实锤 launch3 复现，盖住 deepmode-entry）
+        let tut2 = app.buttons["Continue"]
+        if tut2.waitForExistence(timeout: 3), tut2.isHittable {
+            tut2.tap()
+        }
+        if app.keyboards.element.exists {
+            app.keyboards.element.swipeDown()
+        }
 
         // 04 · Deep Mode 配置 sheet（软失败：这链断了也要保住 07-10 的 tab 走查；
         // 内层各有锚点自守，链断时只会多等超时不会误拍）
@@ -152,6 +160,35 @@ final class DeeplogScreenshotUITests: XCTestCase {
         // 坑（run 46216918409 实锤）：sheet + fullScreenCover 双层 dismiss 链不稳，
         // 07-10 因此全断。直接重启（-uiTestSeed 幂等：projects 非空不重复种），
         // 干净回 Home 再走 tab 走查
+        app.terminate()
+        app.launch()
+        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
+        sleep(1)
+
+        // 清最后一条残留：startDeepMode 会暂停当时的普通会话（产品行为），
+        // deep 会话已 Discard，但 paused 普通会话落库为 0 min（run6 的 08 实锤）。
+        // Home 显示 Resume → 恢复 → Timer 进页 → End → Discard 真删
+        let resumeHome = app.buttons["Resume"]
+        if waitAnchor(resumeHome, timeout: 5) {
+            resumeHome.tap()
+            let timerBtn = app.buttons["Timer"]
+            if waitAnchor(timerBtn, timeout: 5) {
+                timerBtn.tap()
+                let endBtn = app.buttons["End session"]
+                if waitAnchor(endBtn, timeout: 5) {
+                    endBtn.tap()
+                    let d = app.buttons["Discard"]
+                    if waitAnchor(d, timeout: 5) {
+                        d.tap()
+                        let c = app.buttons["Discard session"]
+                        if waitAnchor(c, timeout: 5) {
+                            c.tap()
+                        }
+                    }
+                }
+            }
+        }
+        // 再 restart 兜底回干净 Home
         app.terminate()
         app.launch()
         waitAnchor(app.buttons["home-ring-button"], timeout: 10)
