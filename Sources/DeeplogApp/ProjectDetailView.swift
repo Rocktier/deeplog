@@ -105,7 +105,8 @@ struct ProjectDetailView: View {
                     targetHours: project.targetHours,
                     accent: ProjectAccent.resolved(project.accentKey).color,
                     lineWidth: 8,
-                    numberFont: .system(size: 18, weight: .semibold)
+                    numberFont: .system(size: 20, weight: .semibold),
+                    showsSubtitle: false
                 )
                 .frame(width: 92, height: 92)
             }

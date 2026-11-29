@@ -5,21 +5,25 @@ public struct ProgressRing: View {
     let hours: Double
     let targetHours: Double?
     let accent: Color
-    var lineWidth: CGFloat = 14
-    var numberFont: Font = .system(size: 34, weight: .semibold)
+    var lineWidth: CGFloat
+    var numberFont: Font
+    /// 小环（详情页）隐藏副标：双层文字塞进迷你环会失衡，目标由弧长表达
+    var showsSubtitle: Bool
 
     public init(
         hours: Double,
         targetHours: Double?,
         accent: Color,
         lineWidth: CGFloat = 14,
-        numberFont: Font = .system(size: 34, weight: .semibold)
+        numberFont: Font = .system(size: 34, weight: .semibold),
+        showsSubtitle: Bool = true
     ) {
         self.hours = hours
         self.targetHours = targetHours
         self.accent = accent
         self.lineWidth = lineWidth
         self.numberFont = numberFont
+        self.showsSubtitle = showsSubtitle
     }
 
     private var progress: Double {
@@ -49,11 +53,13 @@ public struct ProgressRing: View {
                 Text(hoursLabel)
                     .font(numberFont)
                     .monospacedDigit()
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                if showsSubtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
             }
             .padding(lineWidth)
         }

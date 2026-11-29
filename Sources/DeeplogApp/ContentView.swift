@@ -14,11 +14,11 @@ struct ContentView: View {
         let theme = themeController.resolve(for: scheme)
         TabView {
             NavigationStack { HomeView() }
-                .tabItem { Label("Home", systemImage: "house") }
+                .tabItem { Label("Home", systemImage: "circle.dashed") }
             NavigationStack { ProjectsView() }
-                .tabItem { Label("Projects", systemImage: "folder") }
+                .tabItem { Label("Projects", systemImage: "square.stack.3d.up") }
             NavigationStack { InsightsView() }
-                .tabItem { Label("Insights", systemImage: "chart.bar") }
+                .tabItem { Label("Insights", systemImage: "chart.xyaxis.line") }
         }
         .tint(theme.accent)
         .environment(\.theme, theme)
