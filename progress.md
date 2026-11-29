@@ -1,5 +1,30 @@
 # Progress Log
 
+## Session: 2026-11-29（续 · 配色还原度复核 + 界面样式对齐修复）
+
+### 用户反馈：昨天首发截图配色对比度有问题 → 复核属实，且比交接卡认知严重
+- 下载 run 46165504075 artifact 逐张目检（本机无 gh：REST API + git credential 令牌下载，
+  匿名 artifact 下载 401）
+- **01/02 图**：主题底色/强调色对，但所有未显式着色文字（.primary 系）按系统浅色模式
+  解析成近黑，压在深色主题底上几乎不可读；Start 等浅蓝底按钮系统自动挑了白字
+  （Token 规定 buttonText=近黑）→ 界面样式(colorScheme)从未对齐主题外观
+- **01-onboarding-value.png 实为 Home 冷启动**：种子参数连带跳过了 onboarding
+  （DeeplogApp `uiTestSeed || uiTestSkipOnboarding`）
+- **03/10 = 纯黑屏**（坐实 TimerView 无会话自我 dismiss 根因）；07/09 同类
+- 主图环只走 2.6%：currentProject=最近有动态（Language 20:00 场），应落 Piano
+
+### 修复（commit 44fbd8d，9 文件）
+1. ContentView + DeeplogApp(onboarding sheet)：`environment(\.colorScheme)` = 主题外观；
+   followSystem 时 preferredColorScheme 保持 nil（系统切换实时生效），自选主题锁定窗口外观
+2. 全部 14 处 borderedProminent 标签显式 `theme.buttonText`（规格 Token 既有约定）
+3. 种子：钢琴场 9:30→20:00、语言 20:00→9:30（时长不变）→ 主图=钢琴 19.7/100h 弧
+4. 种子不再连带跳 onboarding → 走查 01 图拍真价值页（与重写脚本预期一致）
+
+### 环境插曲
+- 本机 GitHub 直连间歇性断（clone/推送/API 一度全通，中途 443 不通、1080 未开代理）
+- 后台循环重试推送中；首次 dispatch（01656ea，旧样式代码）已触发——正好先验证
+  重写后的走查脚本本身；44fbd8d 落远端后需再 dispatch 一次出正确配色截图
+
 ## Session: 2026-11-29（Windows D:\党\iOS\Deeplog 接手会话 · 走查黑屏根因定位 + 脚本重写）
 
 ### 环境
