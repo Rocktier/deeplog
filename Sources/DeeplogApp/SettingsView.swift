@@ -14,7 +14,7 @@ struct SettingsView: View {
     @State private var csvURL: URL?
     @State private var restoreError: String?
 
-    private let privacyURL = URL(string: "https://rocktier.com/privacy")!
+    private let privacyURL = URL(string: "https://rocktier.com/privacy/deeplog")!
 
     var body: some View {
         Form {

@@ -85,8 +85,8 @@ artifact。走查踩坑清单见 git log 与 HANDOFF.md（破坏性操作后必�
 - [x] 商店文案定稿（桌面 deeplog-appstore-copy.md，Grok 打磨版）+ 隐私标签「未收集数据」
 - [x] 截图链封版（CI 走查 11 屏，6.9" 合规尺寸，零测试残留）
 - [x] 隐私清单 PrivacyInfo.xcprivacy（UserDefaults CA92.1）
-- [ ] 隐私政策页上线（rocktier.com/privacy/deeplog，全文在桌面 deeplog-privacy-policy.md）
-       → 上线后切 SettingsView privacyURL + ASC 字段
+- [x] 隐私政策页上线（rocktier.com/privacy/deeplog）+ SettingsView privacyURL 已切到专用页
+- [ ] ASC「Privacy Policy URL」字段切到 `https://rocktier.com/privacy/deeplog`
 - [ ] ASC 版本页：挂 build → What's New → 审核联系信息 → 年龄分级 4+
 - [ ] 真机验证（上方清单）→ 提审（App + IAP 一起）
 
