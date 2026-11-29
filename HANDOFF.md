@@ -1,13 +1,47 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-11-29（临时机会话结束，素材全部入仓）。git HEAD：`75162ec` 及之后。
+> 更新于 2026-11-30 凌晨（Phase 2 首批落码 + ASC 提审卡在四个必填项）。git HEAD：`b10e6ed` 及之后。
+
+## 三-A、ASC 提审现状（⚠️ 下个会话第一件事）
+
+版本 1.0 页点「添加以供审核」时 ASC 红块列出四个未完成必填项（已人工清单交用户，脚本反复失败于
+ASC 页面崩溃/标签页关闭）：
+1. **定价**：价格时间表为空 → 添加定价（免费档）。供应情况已配置好（174 可用，已剔除中国大陆）✅
+2. **App 信息 → 内容版权**：内容版权问卷未答（选不含第三方内容）
+3. **版本页 → 版权字段**：填过 © 2026 Rocktier 但 ASC 仍报必填（可能没存上，重填+保存）
+4. **App 隐私**：隐私标签已填（未收集数据）但**未点「发布」**（页面右上角按钮）
+5. 以上完成后 → 「添加以供审核」向导 → What's New 填 `Initial release.` → 提交（App + IAP 一起）
+
+其余全部就绪：文案五字段（Grok 定稿）✅ 审核备注/联系信息 ✅ 类别（效率+生活）✅ 年龄分级 4+ ✅
+隐私政策 URL（rocktier.com/privacy/deeplog）✅ 截图 6 张（1206×2622 正确顺序）✅ IAP 截图+备注 ✅
+build 3 已挂版本 ✅ 竖屏/合规豁免 ✅
+
+### ASC/Ego 经验（今晚实测新增）
+- 新 ASC 用 shadow DOM + react-aria：普通 querySelector 找不到元素（快照能穿透）→ 交互前
+  用 `page.evaluate` 纯 DOM 状态读写时注意；按钮多行格式 `button [ref=N]\n text "文字"`
+- **radio 问卷绝不能盲点**：年龄分级向导逐题解析列头（否/是顺序可反转）+ 三档题
+  （NONE/INFREQUENT/FREQUENT），答错会触发「无法在 App Store 提供此 App」
+- 对话框按钮点击后 ASC 可能弹 toast 遮罩 → 等 10s 或 force click
+- **Ego 页面预算 8 个/空间**：每轮脚本结束必须 `page.close()`（用户已立全局规则）；ASC 重页
+  容易崩导致标签"自动关闭"，重要流程单脚本原子化跑完
 
 ## 一、这是什么项目
 
 Deeplog——iOS 极简长期投入追踪（deliberate practice timer），海外市场，iOS 17+。
-Swift 6 + SwiftUI + SwiftData/CloudKit + StoreKit 2 + WidgetKit。
+Swift 6 + SwiftUI + SwiftData/CloudKit + StoreKit 2 + WidgetKit + ActivityKit。
 产品/技术基线：`docs/PROJECT_BRIEF.md`（唯一事实源）。设计规格：`docs/superpowers/specs/`。
+
+### Phase 2 已落码（1.1 素材，CI 全绿 b10e6ed）
+- **分享海报**：SharePosterView（主题化海报卡 600×800@3x，ShareLink + 存相册）；
+  入口 = 项目详情页工具栏分享按钮
+- **Shortcuts/App Intents**：StartPractice / FinishSession / PracticeToday 三意图 +
+  项目实体查询 + Siri 短语；Intent 自建 SwiftDataRepository 实例（独立于 AppModel）
+- **Widget Extension 正式进构建**：project.yml app-extension target（CI 全量 xcodegen 支持，
+  类型名带连字符！）；@main WidgetBundle = 桌面小组件 + **Deep Mode Live Activity**
+  （锁屏 + 灵动岛，Text(timerInterval:) 自走秒，Deep Mode 倒计时/中断态如实显示）
+- AppModel 五处会话状态转移挂钩 LiveActivityController；NSSupportsLiveActivities 已声明
+- 注意：本机精简版 xcodegen 仍不支持 app-extension——工程再生成只能在 CI 或装全量版
 
 ## 二、关键资源与凭据
 

@@ -1,5 +1,39 @@
 # Progress Log
 
+## Session: 2026-11-29/30（深夜跨零点 · ASC 提审攻防 + Phase 2 首批落码）
+
+### ASC 提审（进行到一步之遥，卡在四个必填项）
+- 版本页必填全补：文案五字段（Grok 定稿）✅ 审核备注/联系信息 ✅ 类别（效率主+生活副）✅
+  **年龄分级 4+**（向导 7 步×65 radio，第一轮盲点全错触发「无法提供此 App」→ 逐题解析列头
+  + DOM 直改修复 13 处错答）✅ 需要登录取消勾选 ✅ 隐私政策 URL 切专用页 ✅ 隐私标签「发布」⚠️（按钮没点）
+- 截图上传：ASC 只收 6.9"/6.5"？实测必填槽 = 中等显示屏（6.1"/6.3"，1206×2622）；6.9" 槽是
+  shadow DOM 里的懒加载 input 不可达 → **离线缩放 1320×2868→1206×2622**（cover-scale 微裁）→
+  必填槽逐张单传成功（多文件一次传被静默拒绝），6 张顺序修正（删光重传而非拖拽，新版媒体管理器不响应合成拖拽）
+- IAP 审核截图 + 备注上传（chooser/CDP 均失效 → **base64→DataTransfer 注入**成功）✅ 已保存
+- build 3 挂到版本 1.0 ✅（今早 release run 46249364987 = BUILD_NUMBER 3）
+- 「添加以供审核」点击后弹红块：**定价未设 + 内容版权未答 + 版权字段必填 + 隐私未发布**（用户先一步
+  看到并提醒）；定价向导原子化脚本反复失败（ASC 页面崩溃 / Ego 页面预算 8/8 打满 / 标签被关）
+- **人工清单已交用户**（5 步：定价免费/内容版权/版权字段/隐私发布/提审向导 What's New）
+- Ego 经验新增：shadow DOM、radio 列头解析、toast 遮罩、页数预算、ASC 重页崩溃
+
+### Phase 2 首批落码（1.1 素材，commit b2dd409 + 70f652d + b10e6ed，CI 全绿）
+- **分享海报**（T1）：PosterView 600×800@3x 主题化渲染 + SharePosterSheet（ShareLink +
+  存相册 + NSPhotoLibraryAddUsageDescription）；入口 = 详情页工具栏
+- **AppIntents**（T2）：StartPractice/FinishSession/PracticeToday + DeeplogProjectEntity/Query
+  + AppShortcutsProvider Siri 短语；IntentStore 自建仓库实例（独立于 AppModel 生命周期）
+- **Widget extension 进构建 + Live Activity**（T3）：
+  - project.yml app-extension target（**类型名是 app-extension 连字符**，第一版 app_extension
+    被 xcodegen 拒）+ DeeplogShared 共享 attributes + app 依赖嵌入 + NSSupportsLiveActivities
+  - @main WidgetBundle（桌面 widget + ActivityConfiguration）；锁屏/灵动岛视图，Text(timerInterval:)
+    自走秒，Deep Mode 承诺倒计时 + 中断态
+  - AppModel 五处状态转移挂钩 LiveActivityController（resume 时重建，失败静默）
+- CI 验证：run 46281276145 全绿（1m20s）——Swift 6 严格并发下 app+extension+ActivityKit 全部编译通过
+
+### 结论
+- 1.0 提审只差用户 5 步人工操作（见 HANDOFF 三-A）；1.1 素材（海报/Shortcuts/Live Activity/Widget）
+  已在 master，等 1.0 过审后可随 build 4 发布
+
+
 ## Session: 2026-11-29（续 2 · 走查封版 run9 + 按钮尺寸 + 热力图幽灵格）
 
 ### 截图链封版（run 46221514624 / 5258d74，10 图全出 + 08 零残留 + 按钮合规）

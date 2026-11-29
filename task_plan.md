@@ -47,12 +47,19 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 - [x] Release 管线：GitHub Actions archive→export→TestFlight（destination=upload 直传）
 - [x] build 1.0 (1) 交付成功（ASC 送达确认邮件）；build 1.0 (2) 带 `ITSAppUsesNonExemptEncryption=false` 已上传（自动合规）
 - [x] TestFlight：Internal Testers 群组 + 测试员（danglei328@163.com）+ 自动分发开启
-- [x] ASC 元数据：副标题/推广文本/描述/关键词（意志力主线版本 B）+ 隐私标签「未收集数据」+ 版权/隐私政策占位
-- [ ] TestFlight build 2 处理完成 → iPhone 装包 → 真机验证（清单见 README）
-- [ ] 截图 artifact（run 46165504075）→ App Store 截图 + IAP 审核截图
-- [ ] 版本 1.0 挂 build → What's New + 审核联系信息 + 年龄分级
-- [ ] 文案 Grok 定稿（桌面 deeplog-appstore-copy.md）→ 替换 ASC 字段
-- [ ] 提交审核（App + IAP 一起；提审前用户点头）
+- [x] build 1.0 (3)（最终代码：隐私专用页链接）上传成功并挂载到版本 1.0（run 46249364987）
+- [x] ASC 元数据定稿：文案五字段（Grok 终稿）+ 审核备注/联系信息 + 类别（效率+生活）+ 年龄分级 4+（问卷 7 步修复 13 处错答）+ 隐私标签「未收集数据」+ 隐私政策专用页 URL + 截图 6 张（1206×2622 正确顺序）+ IAP 审核截图与备注
+- [ ] **ASC 剩余 4 必填项（人工清单已交用户）**：定价免费 / App 信息内容版权问卷 / 版本页版权字段 / App 隐私「发布」→ 「添加以供审核」向导 What's New=`Initial release.` → 提交审核（App + IAP 一起）
+- [ ] TestFlight 装包真机验证（清单见 README）
+- **Status:** in_progress
+
+### Phase 7: 1.1 素材（Phase 2 首批，CI 全绿 b10e6ed）
+- [x] 分享海报：PosterView + SharePosterSheet（ShareLink/存相册），详情页工具栏入口
+- [x] Shortcuts/App Intents：StartPractice/FinishSession/PracticeToday + 项目实体 + Siri 短语
+- [x] Widget extension 正式进构建（app-extension target）+ Deep Mode Live Activity（锁屏/灵动岛）
+- [ ] 分享海报第二入口（End sheet Save 后）
+- [ ] Live Activity 深化：结束时刻展示回顾卡
+- [ ] 洞察图表深化（brief 第二阶段）
 - **Status:** in_progress
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
