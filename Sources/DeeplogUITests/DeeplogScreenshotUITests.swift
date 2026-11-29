@@ -197,12 +197,13 @@ final class DeeplogScreenshotUITests: XCTestCase {
         snap("10-settings")
 
         // 11 · 付费墙（免费版触发 Export CSV → paywall）——IAP 审核截图素材。
-        // 软失败：Data 区在首屏折叠下方，上滑后点；一次没滚到再补一次
-        app.swipeUp()
+        // 先探测再滚动：Pro Max 屏高整页可显示，无条件 swipeUp 反而滚过头（run13 实锤）
         let exportBtn = app.buttons["Export CSV"]
-        if !waitAnchor(exportBtn, timeout: 3) {
+        if !waitAnchor(exportBtn, timeout: 4) {
             app.swipeUp()
-            _ = waitAnchor(exportBtn, timeout: 5)
+        }
+        if !waitAnchor(exportBtn, timeout: 4) {
+            app.swipeUp()
         }
         if exportBtn.isHittable {
             exportBtn.tap()
