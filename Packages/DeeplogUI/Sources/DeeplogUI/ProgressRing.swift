@@ -52,6 +52,8 @@ public struct ProgressRing: View {
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             .padding(lineWidth)
         }

@@ -88,6 +88,31 @@ final class DeeplogScreenshotUITests: XCTestCase {
         sleep(1)
         snap("03-timer")
 
+        // 清理残留（run5 的 08 实锤：走查会话以 "0 min interrupted" 落进种子库
+        // 出现在商店截图里）：03 的普通会话走 Discard 真删，而非 Save
+        let endBtn = app.buttons["End session"]
+        if waitAnchor(endBtn, timeout: 5) {
+            endBtn.tap()
+            let discardBtn = app.buttons["Discard"]
+            if waitAnchor(discardBtn, timeout: 8) {
+                discardBtn.tap()
+                let confirm = app.buttons["Discard session"]
+                if waitAnchor(confirm, timeout: 5) {
+                    confirm.tap()
+                }
+            }
+        }
+        // sheet+cover 双层 dismiss 不指望（run4 实锤），restart 兜底回 Home
+        app.terminate()
+        app.launch()
+        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
+        sleep(1)
+        // 重新 Start 进计时页（deepmode-entry 只在计时页）
+        let startBtn = app.buttons["Start"]
+        if waitAnchor(startBtn, timeout: 8) {
+            startBtn.tap()
+        }
+
         // 04 · Deep Mode 配置 sheet（软失败：这链断了也要保住 07-10 的 tab 走查；
         // 内层各有锚点自守，链断时只会多等超时不会误拍）
         let dmEntry = app.buttons["deepmode-entry"]
@@ -112,10 +137,14 @@ final class DeeplogScreenshotUITests: XCTestCase {
                     sleep(1)
                     snap("06-endsheet")
 
-                    // 收尾：保存会话（时长 ~5s 无害入库）——不指望双层 dismiss 链
-                    let save = app.buttons["Save session"]
-                    if waitAnchor(save, timeout: 5) {
-                        save.tap()
+                    // 收尾：同样 Discard 真删，保持种子库无走查残留
+                    let discardBtn = app.buttons["Discard"]
+                    if waitAnchor(discardBtn, timeout: 5) {
+                        discardBtn.tap()
+                        let confirm = app.buttons["Discard session"]
+                        if waitAnchor(confirm, timeout: 5) {
+                            confirm.tap()
+                        }
                     }
                 }
             }

@@ -246,8 +246,7 @@ struct EmptyStateView: View {
                 Text("Create your first project")
                     .font(.headline)
                     .foregroundStyle(theme.buttonText)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
         }

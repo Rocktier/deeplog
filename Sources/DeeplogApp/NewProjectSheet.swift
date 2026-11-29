@@ -40,7 +40,7 @@ struct NewProjectSheet: View {
                             } label: {
                                 Circle()
                                     .fill(accent.color)
-                                    .frame(width: 28, height: 28)
+                                    .frame(width: 32, height: 32)
                                     .overlay(
                                         Circle().stroke(
                                             accentKey == accent.rawValue
@@ -48,6 +48,8 @@ struct NewProjectSheet: View {
                                             lineWidth: 2.5
                                         )
                                     )
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }

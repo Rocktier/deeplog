@@ -258,18 +258,20 @@ struct EditProjectSheet: View {
                             Button {
                                 accentKey = accent.rawValue
                             } label: {
-                                Circle()
-                                    .fill(accent.color)
-                                    .frame(width: 28, height: 28)
-                                    .overlay(
-                                        Circle().stroke(
-                                            accentKey == accent.rawValue
-                                                ? Color.accentColor : .clear,
-                                            lineWidth: 2.5
-                                        )
+                            Circle()
+                                .fill(accent.color)
+                                .frame(width: 32, height: 32)
+                                .overlay(
+                                    Circle().stroke(
+                                        accentKey == accent.rawValue
+                                            ? Color.accentColor : .clear,
+                                        lineWidth: 2.5
                                     )
-                            }
-                            .buttonStyle(.plain)
+                                )
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                         }
                     }
                 }

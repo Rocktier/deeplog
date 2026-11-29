@@ -77,7 +77,7 @@ struct OnboardingView: View {
                 Text("Continue")
                     .font(.headline)
                     .foregroundStyle(theme.buttonText)
-                    .frame(maxWidth: .infinity, minHeight: 14)
+                    .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
@@ -108,7 +108,7 @@ struct OnboardingView: View {
                 Text("Continue")
                     .font(.headline)
                     .foregroundStyle(theme.buttonText)
-                    .frame(maxWidth: .infinity, minHeight: 14)
+                    .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
@@ -146,7 +146,7 @@ struct OnboardingView: View {
                         } label: {
                             Circle()
                                 .fill(accent.color)
-                                .frame(width: 28, height: 28)
+                                .frame(width: 32, height: 32)
                                 .overlay(
                                     Circle().stroke(
                                         accentKey == accent.rawValue
@@ -154,6 +154,9 @@ struct OnboardingView: View {
                                         lineWidth: 2.5
                                     )
                                 )
+                                // HIG 最小点击目标 44×44：视觉 32，命中区铺满
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -174,7 +177,7 @@ struct OnboardingView: View {
                     Text("Create project")
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
-                        .frame(maxWidth: .infinity, minHeight: 14)
+                        .frame(maxWidth: .infinity, minHeight: 50)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
@@ -207,7 +210,7 @@ struct OnboardingView: View {
                 Text("Start first session")
                     .font(.headline)
                     .foregroundStyle(theme.buttonText)
-                    .frame(maxWidth: .infinity, minHeight: 14)
+                    .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)

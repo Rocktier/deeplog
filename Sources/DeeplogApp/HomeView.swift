@@ -106,7 +106,7 @@ struct HomeView: View {
                 } label: {
                     Text("Pause")
                         .font(.headline)
-                        .frame(width: 130, height: 30)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
                 .tint(theme.accent)
@@ -117,7 +117,7 @@ struct HomeView: View {
                     Text("Timer")
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
-                        .frame(width: 130, height: 30)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
@@ -129,7 +129,7 @@ struct HomeView: View {
                     Text("Resume")
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
-                        .frame(width: 200, height: 16)
+                        .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
@@ -143,7 +143,7 @@ struct HomeView: View {
                     Text("Start")
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
-                        .frame(width: 200, height: 16)
+                        .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
