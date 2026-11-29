@@ -68,7 +68,7 @@ jobs:
           BUNDLE = "com.rocktier.deeplog"
           BASE = "https://api.appstoreconnect.apple.com/v1"
 
-          def call(method, path, body=None, quiet=False):
+          def call(method, path, body=None, quiet=False, verbose=400):
               url = BASE + path
               data = json.dumps(body).encode() if body is not None else None
               req = urllib.request.Request(url, data=data, method=method, headers={
@@ -87,7 +87,7 @@ jobs:
                   code = -1
               if not quiet:
                   print(f"{method} {path} -> {code}")
-                  print("   ", payload[:400].replace("\n", " "))
+                  print("   ", payload[:verbose].replace("\n", " "))
               try:
                   return code, json.loads(payload)
               except Exception:
@@ -146,6 +146,7 @@ jobs:
                   print("free price point:", p["id"], attrs)
                   break
           if version_id and free_point:
+              # JSON:API compound document：manualPrices 引用 included 里的临时 appPrices
               call("POST", "/appPriceSchedules", {
                   "data": {
                       "type": "appPriceSchedules",
@@ -153,10 +154,22 @@ jobs:
                       "relationships": {
                           "app": {"data": {"type": "apps", "id": APP}},
                           "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
-                          "pricePoint": {"data": {"type": "appPricePoints", "id": free_point}},
+                          "manualPrices": {"data": [{"type": "appPrices", "id": "created-1"}]},
                       }
-                  }
-              })
+                  },
+                  "included": [
+                      {
+                          "type": "appPrices",
+                          "id": "created-1",
+                          "attributes": {},
+                          "relationships": {
+                              "app": {"data": {"type": "apps", "id": APP}},
+                              "appPricePoint": {"data": {"type": "appPricePoints", "id": free_point}},
+                              "territory": {"data": {"type": "territories", "id": "USA"}},
+                          }
+                      }
+                  ]
+              }, quiet=False, verbose=1600)
 
           # 5) 复查：copyright 是否持久
           if version_id:
