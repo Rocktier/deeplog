@@ -196,32 +196,50 @@ final class DeeplogScreenshotUITests: XCTestCase {
         sleep(1)
         snap("10-settings")
 
-        // 11 · 付费墙——IAP 审核截图素材。
+        // 11 · 付费墙——IAP 审核截图素材（软失败 + 失败点留证：90-dN 图直接指明断在哪步）。
         // 触发路径：免费名额已被 seed 占满（Piano+Language 两个活跃项目），建第 2 项目必弹
-        // （Export CSV 路径受 List 滚动/hittable 判定摆布，run13/14 两失，弃用）
         let projectsTab2 = app.tabBars.buttons["Projects"]
-        guard waitAnchor(projectsTab2, timeout: 8) else { return }
-        projectsTab2.tap()
-        waitAnchor(app.navigationBars["Projects"], timeout: 8)
-        let plus = app.buttons["new-project"]
-        guard waitAnchor(plus, timeout: 8) else { return }
-        plus.tap()
-        let titleField = app.textFields["e.g. Piano"]
-        guard waitAnchor(titleField, timeout: 8) else { return }
-        titleField.tap()
-        titleField.typeText("Second Craft")
-        let createBtn = app.buttons["Create"]
-        guard waitAnchor(createBtn, timeout: 5), createBtn.isEnabled else { return }
-        createBtn.tap()
-        // createProject 超限 → paywallContext = .createProject（AppModel）
-        if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
-            sleep(1)
-            snap("11-paywall")
-            app.swipeDown() // 关付费墙 → 回 NewProjectSheet
-            let cancel = app.buttons["Cancel"]
-            if waitAnchor(cancel, timeout: 5) {
-                cancel.tap() // 弃单，不留残留项目
+        if waitAnchor(projectsTab2, timeout: 8) {
+            projectsTab2.tap()
+            if waitAnchor(app.navigationBars["Projects"], timeout: 8) {
+                let plus = app.buttons["new-project"]
+                if waitAnchor(plus, timeout: 8) {
+                    plus.tap()
+                    let titleField = app.textFields["e.g. Piano"]
+                    if waitAnchor(titleField, timeout: 8) {
+                        titleField.tap()
+                        titleField.typeText("Second Craft")
+                        let createBtn = app.buttons["Create"]
+                        if !waitAnchor(createBtn, timeout: 5) {
+                            snap("90-d5-no-create")
+                        } else if !createBtn.isEnabled {
+                            snap("90-d6-create-disabled")
+                        } else {
+                            createBtn.tap()
+                            // createProject 超限 → paywallContext = .createProject（AppModel）
+                            if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
+                                sleep(1)
+                                snap("11-paywall")
+                                app.swipeDown() // 关付费墙 → 回 NewProjectSheet
+                                let cancel = app.buttons["Cancel"]
+                                if waitAnchor(cancel, timeout: 5) {
+                                    cancel.tap() // 弃单，不留残留项目
+                                }
+                            } else {
+                                snap("90-d7-no-paywall")
+                            }
+                        }
+                    } else {
+                        snap("90-d4-no-title-field")
+                    }
+                } else {
+                    snap("90-d3-no-plus")
+                }
+            } else {
+                snap("90-d2-no-projects-navbar")
             }
+        } else {
+            snap("90-d1-no-projects-tab")
         }
     }
 
