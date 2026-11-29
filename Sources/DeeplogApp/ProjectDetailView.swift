@@ -23,6 +23,12 @@ struct ProjectDetailView: View {
     @State private var showManual = false
     @State private var showEdit = false
     @State private var confirmArchive = false
+    @State private var showShare = false
+
+    /// 海报数据源：最近一次 focus/note（record for yourself 的素材）。
+    private var posterFocusLine: String? {
+        app.sessions(of: project, limit: 1).first.flatMap { $0.focus ?? $0.note }
+    }
 
     var body: some View {
         List {
@@ -44,6 +50,14 @@ struct ProjectDetailView: View {
                 .accessibilityLabel("Add manual session")
             }
             ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showShare = true
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("Share poster")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("Edit project") { showEdit = true }
                     Button(
@@ -63,6 +77,16 @@ struct ProjectDetailView: View {
         }
         .sheet(isPresented: $showManual) {
             ManualSessionSheet(project: project)
+        }
+        .sheet(isPresented: $showShare) {
+            SharePosterSheet(
+                theme: theme,
+                title: project.title,
+                hours: app.totalHours(of: project),
+                targetHours: project.targetHours,
+                focusLine: posterFocusLine,
+                dateText: Format.dayStamp(Date(), now: Date())
+            )
         }
         .sheet(isPresented: $showEdit) {
             EditProjectSheet(project: project)

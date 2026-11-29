@@ -1,0 +1,181 @@
+import AppIntents
+import WidgetKit
+import DeeplogCore
+import DeeplogData
+
+/// Shortcuts / Siri 集成（Phase 2）：
+/// 开始练习、结束会话、查询今日投入。
+/// Intent 可能脱离 App 生命周期独立执行：自建仓库实例（同一 SQLite 容器），
+/// 不依赖 AppModel；写操作后 reloadAllTimelines 让小组件同步。
+
+/// Intent 共享仓库（懒加载单例；ModelContainer 线程安全）。
+private enum IntentStore {
+    static let container = Persistence.makeContainer()
+    static let repository = SwiftDataRepository(modelContainer: container)
+}
+
+struct DeeplogProjectEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Practice project"
+    static let defaultQuery = DeeplogProjectQuery()
+
+    var id: UUID
+    var title: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(title)")
+    }
+
+    init(id: UUID, title: String) {
+        self.id = id
+        self.title = title
+    }
+
+    init(_ project: Project) {
+        id = project.id
+        title = project.title
+    }
+}
+
+struct DeeplogProjectQuery: EntityQuery {
+    func entities(for identifiers: [UUID]) async throws -> [DeeplogProjectEntity] {
+        let projects = try await IntentStore.repository.allProjects()
+        let ids = Set(identifiers)
+        return projects.filter { ids.contains($0.id) }.map(DeeplogProjectEntity.init)
+    }
+
+    func suggestedEntities() async throws -> [DeeplogProjectEntity] {
+        try await IntentStore.repository.allProjects()
+            .filter { !$0.isArchived }
+            .sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) }
+            .prefix(8)
+            .map(DeeplogProjectEntity.init)
+    }
+
+    func defaultResult() async throws -> DeeplogProjectEntity? {
+        try await suggestedEntities().first
+    }
+}
+
+/// 开始练习：暂停既有运行会话（全局最多一个），为新项目开新会话。
+struct StartPracticeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start practice"
+    static let description = IntentDescription(
+        "Start a practice session for a project. Any running session is paused."
+    )
+
+    @Parameter(title: "Project", default: nil)
+    var project: DeeplogProjectEntity?
+
+    @Parameter(title: "Focus", default: nil, requestValueDialog: "What will you focus on in this session?")
+    var focus: String?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Start \(\.$project) on \(\.$focus)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let sessions = try await IntentStore.repository.allSessions()
+        // 暂停所有运行中的会话（正常情况最多一个）
+        for var running in sessions where running.lastResumedAt != nil {
+            TimerEngine.pause(&running, at: now)
+            try await IntentStore.repository.save(session: running)
+        }
+        // 目标项目：参数优先，否则第一个活跃项目
+        let projects = try await IntentStore.repository.allProjects()
+            .filter { !$0.isArchived }
+            .sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) }
+        guard let project = project.flatMap(({ p in projects.first(where: { $0.id == p.id }) })) ?? projects.first else {
+            return .result(dialog: "No practice project yet. Create one in Deeplog first.")
+        }
+        let trimmed = focus?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let session = PracticeSession(
+            projectId: project.id,
+            startedAt: now,
+            accumulatedSeconds: 0,
+            lastResumedAt: now,
+            focus: (trimmed?.isEmpty ?? true) ? nil : trimmed
+        )
+        try await IntentStore.repository.save(session: session)
+        WidgetCenter.shared.reloadAllTimelines()
+        let today = try Self.todayHours(sessions: try await IntentStore.repository.allSessions(), at: now)
+        return .result(dialog: "Started \(project.title). \(Format.hours(today)) h logged today.")
+    }
+
+    static func todayHours(sessions: [PracticeSession], at now: Date) throws -> Double {
+        let cal = Calendar.current
+        return sessions
+            .filter { cal.isDate($0.startedAt, inSameDayAs: now) }
+            .reduce(0) { $0 + TimerEngine.totalSeconds(of: $1, at: now) } / 3600
+    }
+}
+
+/// 结束会话：结束当前运行会话（等同 End sheet 的 Save，无备注）。
+struct FinishSessionIntent: AppIntent {
+    static let title: LocalizedStringResource = "Finish session"
+    static let description = IntentDescription(
+        "End the running practice session and save it to your log."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let sessions = try await IntentStore.repository.allSessions()
+        guard var running = sessions.first(where: { $0.lastResumedAt != nil }) else {
+            return .result(dialog: "No session is running right now.")
+        }
+        TimerEngine.end(&running, at: now)
+        try await IntentStore.repository.save(session: running)
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result(dialog: "Session saved — \(Format.shortDuration(running.accumulatedSeconds)).")
+    }
+}
+
+/// 今日投入查询。
+struct PracticeTodayIntent: AppIntent {
+    static let title: LocalizedStringResource = "Practice today"
+    static let description = IntentDescription(
+        "How much practice you have logged today."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let sessions = try await IntentStore.repository.allSessions()
+        let hours = try StartPracticeIntent.todayHours(sessions: sessions, at: now)
+        return .result(dialog: "\(Format.hours(hours)) h logged today.")
+    }
+}
+
+struct DeeplogShortcuts: AppShortcutsProvider {
+    var body: some AppShortcuts {
+        AppShortcut(
+            intent: StartPracticeIntent(),
+            phrases: [
+                "Start practice in \(.applicationName)",
+                "Begin a session in \(.applicationName)"
+            ],
+            shortTitle: "Start practice",
+            systemImageName: "play.circle"
+        )
+        AppShortcut(
+            intent: FinishSessionIntent(),
+            phrases: [
+                "Finish session in \(.applicationName)",
+                "End practice in \(.applicationName)"
+            ],
+            shortTitle: "Finish session",
+            systemImageName: "stop.circle"
+        )
+        AppShortcut(
+            intent: PracticeTodayIntent(),
+            phrases: [
+                "My practice today in \(.applicationName)",
+                "How much have I practiced in \(.applicationName)"
+            ],
+            shortTitle: "Practice today",
+            systemImageName: "clock.badge.checkmark"
+        )
+    }
+}

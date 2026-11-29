@@ -49,6 +49,8 @@ targets:
         # 只用 Apple 系统标准加密（HTTPS/CloudKit/StoreKit），豁免出口合规：
         # 上传自动标记合规，绕开 ASC 加密问卷（法国分发文书要求也一并绕开）
         ITSAppUsesNonExemptEncryption: false
+        # 分享海报「存入相册」（仅写入权限）
+        NSPhotoLibraryAddUsageDescription: Save your practice poster to Photos.
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements
