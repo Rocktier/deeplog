@@ -32,10 +32,12 @@ targets:
     platform: iOS
     sources:
       - path: Sources/DeeplogApp
+      - path: Sources/DeeplogShared
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData
       - package: DeeplogUI
+      - target: DeeplogWidget
     info:
       path: Sources/DeeplogApp/Info.plist
       properties:
@@ -51,6 +53,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # 分享海报「存入相册」（仅写入权限）
         NSPhotoLibraryAddUsageDescription: Save your practice poster to Photos.
+        # Deep Mode / 会话的锁屏与灵动岛（ActivityKit）
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: false
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements
@@ -74,6 +79,39 @@ targets:
           DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
 
+  DeeplogWidget:
+    type: app_extension
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogWidget
+      - path: Sources/DeeplogShared
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogData
+    info:
+      path: Sources/DeeplogWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog Widget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Sources/DeeplogWidget/DeeplogWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+
   DeeplogUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -88,9 +126,9 @@ targets:
         TEST_TARGET_NAME: DeeplogApp
         GENERATE_INFOPLIST_FILE: YES
 
-# NOTE: WidgetKit target is intentionally NOT generated here.
-# This environment's xcodegen (2.46, stripped build) only supports
-# application/framework/bundle target types. The Widget source is ready at
-# Sources/DeeplogWidget/ — add it in Xcode via File > New > Target >
-# Widget Extension, then set its bundle id to com.rocktier.deeplog.widget
-# and add DeeplogCore/DeeplogData as frameworks/libraries.
+# NOTE: DeeplogWidget (app_extension) is generated here. CI installs the full
+# xcodegen via brew; only the old stripped 2.46 build on the original Mac
+# could not handle app_extension. Bundle id com.rocktier.deeplog.widget,
+# same App Group as the app. The widget's CURRENT_PROJECT_VERSION is
+# overridden by release.yml's archive-time setting, so build numbers stay
+# in lockstep with the app.

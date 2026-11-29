@@ -35,6 +35,8 @@ final class AppModel {
     private let projectRepository: any ProjectRepository
     private let sessionRepository: any SessionRepository
     private var ticker: Task<Void, Never>?
+    /// Deep Mode / 会话的锁屏与灵动岛（ActivityKit；增强能力，失败静默）。
+    private let liveActivity = LiveActivityController()
 
     init(
         projectRepository: any ProjectRepository,
@@ -277,6 +279,13 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        liveActivity.start(
+            projectTitle: project.title,
+            focus: session.focus,
+            deepMode: false,
+            plannedMinutes: nil,
+            startedAt: t
+        )
     }
 
     /// Deep Mode 开始（R2Q6）：承诺时长、无暂停、离开 App 标记中断。
@@ -304,6 +313,13 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        liveActivity.start(
+            projectTitle: project.title,
+            focus: session.focus,
+            deepMode: true,
+            plannedMinutes: minutes,
+            startedAt: t
+        )
     }
 
     /// 暂停：运行段并入累计，会话保持打开（可恢复，未结束）。
@@ -320,6 +336,7 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        liveActivity.update(accumulatedSeconds: running.accumulatedSeconds, lastResumedAt: nil)
     }
 
     /// 恢复暂停中的会话（同项目的最近一个打开会话）。
@@ -342,6 +359,18 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        // App 重启后 Activity 已不在：resume 时无则重建
+        if let project = projects.first(where: { $0.id == open.projectId }) {
+            liveActivity.start(
+                projectTitle: project.title,
+                focus: open.focus,
+                deepMode: open.deepMode,
+                plannedMinutes: open.plannedMinutes,
+                startedAt: open.startedAt,
+                accumulatedSeconds: open.accumulatedSeconds,
+                lastResumedAt: t
+            )
+        }
     }
 
     /// 编辑运行中会话的焦点（计时页 focus 行，提交即落盘）。
@@ -375,6 +404,7 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        liveActivity.end(finalSeconds: running.accumulatedSeconds)
     }
 
     /// Discard（R2Q2）：运行中会话整条丢弃、不进统计；调用方先做系统级二次确认。
@@ -388,6 +418,7 @@ final class AppModel {
         sessions.removeAll { $0.id == running.id }
         syncTicker()
         updateWidgetSnapshot()
+        liveActivity.end(finalSeconds: 0)
     }
 
     /// 手动补录（忘记点开始；R2Q3 入口在详情页）：起止时间 + 可选备注。
