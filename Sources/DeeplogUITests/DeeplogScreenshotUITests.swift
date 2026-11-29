@@ -60,6 +60,8 @@ final class DeeplogScreenshotUITests: XCTestCase {
     func testCaptureAllScreens() throws {
         app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed"]
+        // 试用过期（新装默认 trialing=isUnlocked，免费限制全 bypass，付费墙永远弹不出）
+        app.launchArguments += ["-uiTestTrialExpired"]
         app.launch()
 
         // 01 · Onboarding 价值页（未跳过 onboarding 的首启画面）

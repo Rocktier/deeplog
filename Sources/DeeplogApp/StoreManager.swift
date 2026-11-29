@@ -38,6 +38,11 @@ final class StoreManager {
         } catch {
             lastError = error.localizedDescription
         }
+        // CI 走查注入口：新装 app 默认 trialing（isUnlocked=true，免费限制全 bypass，
+        // 付费墙永远弹不出——run17 的 90-d7 实锤）。回拨首启日期即可模拟试用过期
+        if ProcessInfo.processInfo.arguments.contains("-uiTestTrialExpired") {
+            UserDefaults.standard.set(Date().addingTimeInterval(-4 * 86400), forKey: trialKey)
+        }
         await refreshEntitlement()
         // 后台监听购买状态变化（退款 / 家庭共享 / 跨设备同步）
         Task { [weak self] in
