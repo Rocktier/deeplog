@@ -42,7 +42,7 @@ Archive → Export(`destination=upload`) → 直传 ASC，全程自动化。
 | 副标题 | Willpower. Practice. Progress. |
 | 推广文本/描述/关键词 | 版本 B（意志力主线）——初稿见用户桌面 `deeplog-appstore-copy.md`（待 Grok 优化） |
 | 版权 | © 2026 Rocktier（占位） |
-| 隐私政策 URL | https://www.rocktier.com/privacy（**占位！提审前必须确认页面真实存在**） |
+| 隐私政策 URL | **专用页已上线**：https://rocktier.com/privacy/deeplog（2026-11-29 验证 200）；`SettingsView.swift:17` 的 privacyURL 与 ASC 字段仍指向旧的 `https://rocktier.com/privacy`，**提审前需同步切到专用页** |
 | 隐私标签 | 未收集数据（CloudKit 私有库按 Apple 定义不算收集）✅ |
 
 ### CI 截图链（9 连修 + 1 清尾，全记录见 progress.md）：workflow_dispatch / pipefail / iPhone 17
@@ -61,8 +61,9 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
 - **合规注意**：ci.yml 已切 iPhone 17 Pro Max（6.9" 1320×2868，ASC 只收 6.9"/6.5"）；
   需重 dispatch 一次出上架尺寸套装，旧 6.3" 图勿传 ASC
 - App Store 文案定稿 + 隐私政策全文在用户桌面（deeplog-appstore-copy.md /
-  deeplog-privacy-policy.md）；隐私页待贴站（/privacy/deeplog），上线后
-  SettingsView:17 privacyURL + ASC 字段同步切
+  deeplog-privacy-policy.md）；**隐私页已贴站**：全文（docs/asc/privacy-policy.md）转成
+  rocktier.com/privacy/deeplog，家族页 /privacy 已加反向链接，sitemap 已收录；
+  **剩余待办**：SettingsView:17 privacyURL + ASC「Privacy Policy URL」字段同步切到专用页
 
 ## 四、环境约束（本机 ≠ 新机器）
 
