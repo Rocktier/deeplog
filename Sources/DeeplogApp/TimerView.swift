@@ -194,6 +194,8 @@ struct EndSheetView: View {
 
     @State private var reflection = ""
     @State private var confirmDiscard = false
+    /// 时长数字入场滚动（odometer）：0 → 实际值一次落定，给记录以重量感
+    @State private var revealDuration = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -213,14 +215,20 @@ struct EndSheetView: View {
             if let session = app.runningSession {
                 let project = app.projects.first { $0.id == session.projectId }
                 VStack(spacing: 6) {
-                    Text("\(Format.clock(session.accumulatedSeconds)) · \(project?.title ?? "")")
+                    Text("\(Format.clock(revealDuration ? session.accumulatedSeconds : 0)) · \(project?.title ?? "")")
                         .font(.system(size: 32, weight: .semibold))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                     Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.top, 20)
+                .onAppear {
+                    withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                        revealDuration = true
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("REFLECTION (OPTIONAL)")
