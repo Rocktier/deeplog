@@ -52,15 +52,17 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
 **管线已通**：run `46165504075` 产出 artifact `appstore-screenshots`（6 图，2027-02-26 到期，
 `gh run download 46165504075 -n appstore-screenshots`）。
 
-### 截图质量现状（2026-11-29 两轮定位，修复已提交，待 CI 重跑验证）
-- **黑屏根因**（脚本层，commit 01656ea 修）：走查点 `home-ring-button` 进计时页，但
-  TimerView 无运行会话时 onAppear 立即自我 dismiss → 03/07/09/10 黑帧、04-06/08 连锁跳过。
-  脚本已重写：Start 按钮进页 + 全链路 waitForExistence 锚点 + focus 文案
-- **配色根因**（App 层，commit 44fbd8d 修）：界面样式从未对齐主题外观——系统浅色模式下
-  所有 .primary 文字解析成近黑压深底、浅蓝按钮系统挑白字；种子还连带跳过 onboarding
-  （01 图拍成 Home）。修法：colorScheme 环境=主题外观 + 14 处按钮显式 buttonText +
-  种子钢琴挪晚场（主图环 19.7%）+ 种子不再跳 onboarding
-- **上一版截图（run 46165504075）无一张可直接上架**，勿复用；新 run 出图后全套替换
+### 截图链：已封版（run 46221514624 / 5258d74，走查 v3）
+- 10 图全出 + 08 零残留 + 按钮 HIG 尺寸（主 CTA 50pt/双联 44pt/胶囊 36pt/色点 44pt 命中区）
+- 断链真因（run6/7）：Discard 后异步删除未落盘就 terminate → 会话复活。v3 规则：
+  破坏性操作后等状态锚点（Home 出现 Start=已落盘）、键盘滑词教学浮层每次唤起都可能
+  重弹（先点 Continue）、03-06 连续链、链断软失败保 tab 走查
+- 热力图对标 GitHub 贡献图：尾列幽灵格补齐当前周（primary.opacity(0.05)）
+- **合规注意**：ci.yml 已切 iPhone 17 Pro Max（6.9" 1320×2868，ASC 只收 6.9"/6.5"）；
+  需重 dispatch 一次出上架尺寸套装，旧 6.3" 图勿传 ASC
+- App Store 文案定稿 + 隐私政策全文在用户桌面（deeplog-appstore-copy.md /
+  deeplog-privacy-policy.md）；隐私页待贴站（/privacy/deeplog），上线后
+  SettingsView:17 privacyURL + ASC 字段同步切
 
 ## 四、环境约束（本机 ≠ 新机器）
 

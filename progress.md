@@ -1,5 +1,29 @@
 # Progress Log
 
+## Session: 2026-11-29（续 2 · 走查封版 run9 + 按钮尺寸 + 热力图幽灵格）
+
+### 截图链封版（run 46221514624 / 5258d74，10 图全出 + 08 零残留 + 按钮合规）
+- run6/7 断链真根因：**Discard 确认后异步删除未落盘就 terminate() → 会话复活** →
+  launch3 恢复运行态 → Home 无 Start → 全链塌方（两次断链同一原因）
+- 走查 v3 规则化（DeeplogScreenshotUITests 重写）：
+  1. 破坏性操作后等状态锚点（Home 出现 Start = 删除已落盘）
+  2. 键盘浮层封装 dismissKeyboardClutter()（Continue 教学浮层每次键盘唤起都可能重弹）
+  3. 03-06 回到 run5 实证的连续链（中间 restart 是变量，去掉）
+  4. Deep Mode 链软失败，保 07-10 tab 走查
+- 按钮 HIG 尺寸：主 CTA 50pt 满宽减边距（24pt 与全 App 节奏一致）/ 双联行 44pt /
+  分段胶囊 36pt Capsule / 色点视觉 32pt+命中区 44×44（三处）
+- 热力图幽灵格（对标 GitHub 贡献图）：尾列补齐当前周，未来日 primary.opacity(0.05)
+  （=全 App 未选中填充 token），今天落最右列；run8 的 09 图验证右缘齐整 ✓
+- ProgressRing 副标 minimumScaleFactor(0.6)：详情页迷你环 "of 100 h" 不再截断 ✓
+- **合规隐患**：iPhone 17（6.3" 1179×2556）不在 ASC 收录尺寸 → ci.yml 改
+  iPhone 17 Pro Max（6.9" 1320×2868），重跑出上架可用套装
+
+### 隐私政策与文案（桌面交付）
+- 评判：rocktier.com/privacy 是桌面工具家族政策（"联网需你主动"叙述与 iCloud 自动同步
+  冲突），**不直接复用**；按 PROJECT_BRIEF 母站定位新增子页 /privacy/deeplog
+- 生成 `~/Desktop/deeplog-privacy-policy.md`（贴站全文）+ `deeplog-appstore-copy.md`
+  （版本 B 意志力主线定稿）；上线后 SettingsView:17 privacyURL + ASC 字段同步切
+
 ## Session: 2026-11-29（续 · 配色还原度复核 + 界面样式对齐修复）
 
 ### 用户反馈：昨天首发截图配色对比度有问题 → 复核属实，且比交接卡认知严重
