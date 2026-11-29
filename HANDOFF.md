@@ -52,12 +52,13 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
 **管线已通**：run `46165504075` 产出 artifact `appstore-screenshots`（6 图，2027-02-26 到期，
 `gh run download 46165504075 -n appstore-screenshots`）。
 
-### 截图质量现状（下一步的真活）
-- `02-home.png` 完美可用（主图：Blue Hour + Language + 进度环 5.2/200h + Start）
-- `01-onboarding-value.png` 可用
-- **03/07/09/10 = 同一张黑屏**：tap 后转场未完成就 snap；04-06/08 因元素未找到被跳过
-- 修法：DeeplogScreenshotUITests.swift 把 `sleep()` 换成 `waitForExistence` 断言目标元素出现再 snap；
-  确认 accessibility identifier（home-ring-button / deepmode-entry / settings-gear）在真实构建里可达
+### 截图质量现状（2026-11-29 已定位根因并重写脚本，待 CI 重跑验证）
+- **真因不是转场慢**：脚本点 `home-ring-button` 进计时页，但 TimerView 无运行会话时
+  onAppear 立即自我 dismiss（TimerView.swift 空态分支）→ 03 黑帧、04-06 连锁跳过；
+  `End early` 是 Button 旧脚本找 staticTexts；07/09/10 是裸 sleep 转场未稳
+- 修法已落码（DeeplogScreenshotUITests 重写）：改点 Start 按钮启动会话、全链路
+  waitForExistence 锚点、03 补 focus 文案；标识符三个都已核实存在于源码
+- `02-home.png` / `01-onboarding-value.png`（run 46165504075）仍可用；重跑成功后全套替换
 
 ## 四、环境约束（本机 ≠ 新机器）
 

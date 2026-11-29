@@ -1,5 +1,30 @@
 # Progress Log
 
+## Session: 2026-11-29（Windows D:\党\iOS\Deeplog 接手会话 · 走查黑屏根因定位 + 脚本重写）
+
+### 环境
+- 新机器：`D:\党\iOS\Deeplog`（区别于上一台 F:\iOS\DeepLog）；克隆直连成功，**不需要**旧机的 socks5 代理
+- 本机无 gh / Swift / xcodegen：查 CI 用 GitHub REST API（curl 仓库公开可匿名读），构建全靠 Actions
+
+### 截图走查黑屏根因（推翻交接卡「转场未完成」的猜测）
+- **真因 1**：脚本点 `home-ring-button` 进计时页，但 TimerView 在无运行/暂停会话时
+  （TimerView.swift:33-36）onAppear **立即自我 dismiss** → 03 抓到转场黑帧；
+  `deepmode-entry` 在 Home 上不存在 → 04-06 连锁跳过。修法：走查改点 **Start 按钮**
+  （启动会话 + 进页一次完成）
+- **真因 2**：`End early` 是 Button，旧脚本找 `staticTexts` 找不到
+- **真因 3**：07/09/10 是 tab 切换/齿轮 push 转场未稳就 snap（裸 sleep(2)）
+- 标识符复核：`home-ring-button` / `deepmode-entry` / `settings-gear` 在源码中都存在且可达 ✅
+
+### DeeplogScreenshotUITests.swift 重写
+- 规则：tap 后一律 `waitForExistence` 目标屏锚点（导航栏标题 / 关键按钮），禁裸 sleep
+- 03-timer：Start → 等键盘 → focus 行填 "Chopin Nocturnes"（截图更真实）→ 等 deepmode-entry
+- 05/06：等 "End early" / "Great session"；收尾 Save session 干净退回 Home 再切 tab
+- typeText 前先确认键盘在屏（无键盘 typeText 会抛异常中断整个走查）
+- 产物文件名统一 01-10 编号（08 改为 08-project-detail，对齐交接卡命名）
+
+### 待办
+- push 后跑 ci.yml screenshots job 验证 10 图全出（本机无法验证，全靠 CI）
+
 ## Session: 2026-11-28（深夜 · Windows 接手会话 · TestFlight 组装 + ASC 元数据 + 截图链 8 连修）
 
 ### ASC 接管（Ego Lite，用户登录后）

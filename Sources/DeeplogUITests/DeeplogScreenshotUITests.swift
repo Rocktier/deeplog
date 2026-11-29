@@ -2,6 +2,13 @@ import XCTest
 
 /// CI 截图走查（用户拍板：截图由 GitHub CI 模拟器生成）。
 /// 种子数据经 -uiTestSeed 注入；产物写入 SCREENSHOTS_DIR（CI 里上传 artifact）。
+///
+/// 走查规则（2026-11-29 重写，修 03/07/09/10 黑帧 + 04-06/08 跳过）：
+/// 1. 每个 tap 之后必须 waitForExistence 目标屏的锚点元素再 snap，禁止裸 sleep；
+/// 2. 进计时页要走 Start 按钮（启动会话）——点 home-ring-button 打开的 TimerView
+///    会因无运行会话在 onAppear 立即自我 dismiss（TimerView.swift 空态分支），
+///    这正是上一轮 03 黑帧、deepmode-entry 永远找不到的根因；
+/// 3. "End early" 是 Button 不是 staticText（DeepModeView）。
 final class DeeplogScreenshotUITests: XCTestCase {
     private var shotsDir: URL {
         let base = ProcessInfo.processInfo.environment["SCREENSHOTS_DIR"] ?? "/tmp/deeplog-shots"
@@ -20,97 +27,130 @@ final class DeeplogScreenshotUITests: XCTestCase {
         return png
     }
 
+    /// 等锚点元素出现（转场完成的信号），超时返回 false。
+    private func waitAnchor(_ element: XCUIElement, timeout: TimeInterval = 8) -> Bool {
+        element.waitForExistence(timeout: timeout) && element.isHittable
+    }
+
     func testCaptureAllScreens() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed"]
         app.launch()
-        sleep(2)
 
         // 01 · Onboarding 价值页（未跳过 onboarding 的首启画面）
+        waitAnchor(app.staticTexts["See your practice compound."], timeout: 10)
+        sleep(1)
         snap("01-onboarding-value")
 
         // 重启并跳过 onboarding（种子数据）
         app.terminate()
         app.launchArguments += ["-uiTestSkipOnboarding"]
         app.launch()
-        sleep(2)
 
         // 02 · Home（Blue Hour 深色 + 渐变环 + 种子数据）
+        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
+        sleep(1)
         snap("02-home")
 
-        // 03 · 计时页（点环进入）
-        let ring = app.buttons["home-ring-button"]
-        if ring.waitForExistence(timeout: 5) {
-            ring.tap()
-            sleep(2)
-            snap("03-timer")
+        // 03 · 计时页：Start 启动会话并进入（ring 不带会话会闪退回 Home）
+        let start = app.buttons["Start"]
+        guard waitAnchor(start, timeout: 5) else { return }
+        start.tap()
 
-            // 04 · Deep Mode 配置 sheet
-            let dmEntry = app.buttons["deepmode-entry"]
-            if dmEntry.waitForExistence(timeout: 5) {
-                dmEntry.tap()
-                sleep(2)
-                snap("04-deepmode-sheet")
+        // 等键盘弹出（TimerView 自动聚焦 focus 行），填 focus 让截图更真实；
+        // 只有键盘确实在屏时才 typeText（无键盘时 typeText 会抛异常中断整个走查）
+        let focusField = app.textFields["Session focus"]
+        let keyboard = app.keyboards.element
+        if waitAnchor(focusField, timeout: 8), keyboard.waitForExistence(timeout: 5) {
+            sleep(1)
+            focusField.typeText("Chopin Nocturnes")
+            let done = app.keyboards.buttons["done"]
+            if done.exists {
+                done.tap()
+            } else {
+                focusField.typeText("\n")
+            }
+        }
+        // 计时页锚点：Deep Mode 入口
+        waitAnchor(app.buttons["deepmode-entry"], timeout: 8)
+        sleep(1)
+        snap("03-timer")
 
-                // 05 · Deep Mode 全屏（45 分钟承诺）
-                let start = app.buttons["Start Deep Mode"]
-                if start.exists {
-                    start.tap()
-                    sleep(3)
-                    snap("05-deepmode")
+        // 04 · Deep Mode 配置 sheet
+        let dmEntry = app.buttons["deepmode-entry"]
+        guard waitAnchor(dmEntry, timeout: 5) else { return }
+        dmEntry.tap()
+        if waitAnchor(app.buttons["Start Deep Mode"], timeout: 8) {
+            sleep(1)
+            snap("04-deepmode-sheet")
 
-                    // 06 · End early → End sheet
-                    let endEarly = app.staticTexts["End early"]
-                    if endEarly.exists { endEarly.tap() }
-                    sleep(2)
+            // 05 · Deep Mode 全屏（45 分钟承诺倒计时）
+            let startDM = app.buttons["Start Deep Mode"]
+            startDM.tap()
+            if waitAnchor(app.buttons["End early"], timeout: 8) {
+                sleep(1)
+                snap("05-deepmode")
+
+                // 06 · End early → End sheet
+                let endEarly = app.buttons["End early"]
+                endEarly.tap()
+                if waitAnchor(app.staticTexts["Great session"], timeout: 8) {
+                    sleep(1)
                     snap("06-endsheet")
 
-                    // 关闭 sheet（Keep timing），退回
-                    if app.buttons["Keep timing"].exists {
-                        app.buttons["Keep timing"].tap()
-                        sleep(1)
+                    // 收尾：保存会话 → sheet 与计时页一并退回 Home
+                    let save = app.buttons["Save session"]
+                    if waitAnchor(save, timeout: 5) {
+                        save.tap()
                     }
                 }
             }
-            // 离开计时页
-            app.swipeDown()
-            sleep(1)
         }
+        // 等退回 Home（计时页在会话结束后自动 dismiss）
+        waitAnchor(app.buttons["home-ring-button"], timeout: 8)
+        sleep(1)
 
         // 07 · Projects
         let projectsTab = app.tabBars.buttons["Projects"]
-        if projectsTab.exists {
-            projectsTab.tap()
-            sleep(2)
+        guard waitAnchor(projectsTab, timeout: 8) else { return }
+        projectsTab.tap()
+        if waitAnchor(app.navigationBars["Projects"], timeout: 8) {
+            sleep(1)
             snap("07-projects")
 
-            // 08 · 项目详情
+            // 08 · 项目详情（种子项目 Piano）
             let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Piano'")).firstMatch
-            if row.exists {
+            if waitAnchor(row, timeout: 8) {
                 row.tap()
-                sleep(2)
-                snap("08-project-detail")
-                app.navigationBars.buttons.element(boundBy: 0).tap()
-                sleep(1)
+                if waitAnchor(app.navigationBars["Piano"], timeout: 8) {
+                    sleep(1)
+                    snap("08-project-detail")
+                }
+                let back = app.navigationBars.buttons.element(boundBy: 0)
+                if waitAnchor(back, timeout: 5) {
+                    back.tap()
+                    waitAnchor(app.navigationBars["Projects"], timeout: 5)
+                }
             }
         }
 
         // 09 · Insights
         let insightsTab = app.tabBars.buttons["Insights"]
-        if insightsTab.exists {
-            insightsTab.tap()
-            sleep(2)
-            snap("09-insights")
-        }
+        guard waitAnchor(insightsTab, timeout: 8) else { return }
+        insightsTab.tap()
+        waitAnchor(app.navigationBars["Insights"], timeout: 8)
+        sleep(1)
+        snap("09-insights")
 
         // 10 · Settings（Home 齿轮进入，含主题网格）
-        app.tabBars.buttons["Home"].tap()
-        sleep(1)
+        let homeTab = app.tabBars.buttons["Home"]
+        guard waitAnchor(homeTab, timeout: 8) else { return }
+        homeTab.tap()
         let gear = app.buttons["settings-gear"]
-        if gear.waitForExistence(timeout: 5) {
-            gear.tap()
-            sleep(2)
-            snap("10-settings")
-        }
+        guard waitAnchor(gear, timeout: 8) else { return }
+        gear.tap()
+        waitAnchor(app.navigationBars["Settings"], timeout: 8)
+        sleep(1)
+        snap("10-settings")
     }
 }
