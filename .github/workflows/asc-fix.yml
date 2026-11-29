@@ -124,10 +124,20 @@ jobs:
           version_id = versions[0]["id"] if versions else None
           print("version id:", version_id)
 
-          # 4) 定价：USA 全量 price points 里找 customerPrice=0
-          code, data = call("GET", "/appPricePoints?filter[territory]=USA&limit=200")
-          points = data.get("data", [])
-          print("USA price points:", len(points))
+          # 4) 定价：多路径探查（appPricePoints/appPrices 的真实挂载点）
+          probe_paths = [
+              f"/apps/{APP}/appPricePoints?filter[territory]=USA&limit=100",
+              "/v2/appPricePoints?filter[territory]=USA&limit=100",
+              f"/apps/{APP}/appPrices",
+              "/appPrices?filter[app]=" + APP,
+          ]
+          points = []
+          for pth in probe_paths:
+              code, data = call("GET", pth)
+              if code == 200:
+                  points = data.get("data", [])
+                  print("USABLE PATH:", pth, "count:", len(points))
+                  break
           free_point = None
           for p in points:
               attrs = p.get("attributes", {})
@@ -148,11 +158,9 @@ jobs:
                   }
               })
 
-          # 5) 复查：copyright + 定价 schedule 是否存在
+          # 5) 复查：copyright 是否持久
           if version_id:
               code, data = call("GET", f"/appStoreVersions/{version_id}")
               print("copyright now:", data.get("data", {}).get("attributes", {}).get("copyright"))
-              code, data = call("GET", f"/apps/{APP}/appPriceSchedules")
-              print("price schedules:", [s.get("id") for s in data.get("data", [])])
           print("ALL DONE")
           PYEOF
