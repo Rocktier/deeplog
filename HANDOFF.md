@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-11-28 深夜（Windows 接手会话结束时）。git HEAD：`c2f99a5` 及之后。
+> 更新于 2026-11-29（临时机会话结束，素材全部入仓）。git HEAD：`75162ec` 及之后。
 
 ## 一、这是什么项目
 
@@ -79,20 +79,36 @@ DeeplogUITests 补 GENERATE_INFOPLIST_FILE / **TEST_RUNNER_ 前缀变量必须�
   全量版，理论上可加 app_extension，未试）
 - 前瞻：2027-04 起 ASC 要求 iOS 27 SDK → 届时 release.yml runner 改 `xcode-27` 标签
 
-## 五、未决事项（接手者/用户处理）
+## 五、提审素材与 ASC 操作指引（下个 Agent 照此执行）
 
-1. **TestFlight 装机**：build 2 处理完成后，iPhone 装 TestFlight App 用 danglei328@163.com 接受邀请
-   → 真机验证（清单见 README「真机验证清单」）
-2. **截图产物**：artifact 已到手（run `46165504075`，见「截图质量现状」）；**真活 = 修走查后半段
-   黑屏**（waitForExistence 替换 sleep）→ 重跑产出全套 10 图 → App Store 截图 + IAP 审核截图
-3. **版本 1.0 挂 build**：版本页「添加构建版本」选 build 2 → 挂上后 **What's New 字段才会出现**（填
-   `Initial release.`）；还需补：审核联系信息（联系人/电话/邮箱）、支持网址、年龄分级问卷
-4. **文案定稿**：用户桌面 `deeplog-appstore-copy.md` 交 Grok 优化（意志力主线），定稿后替换 ASC 字段
-5. **IAP 审核截图**：截图 artifact 里的付费墙截图传到 IAP 审核信息
-6. **提交审核**：App + IAP 一起提交（首个非消耗 IAP 必须随版本提交）——**提审前必须用户点头**
-7. **动效 GIF**：odometer / hold-to-start 两图（docs/design/motion/）用户尚未拍板；落码后进
-   EndSheetView / DeepModeSheet
-8. **Widget**：1.0 不带（文案已刻意不提）；1.1 补 app_extension target
+**全部素材已入仓 `docs/asc/`，无需任何本机文件：**
+
+| 文件 | 用途 |
+|------|------|
+| `docs/asc/appstore-copy.md` | ASC 版本 1.0 五字段 + 审核备注（Notes 照抄）+ 审核联系信息 + 年龄分级 4+ + 字段速查 |
+| `docs/asc/privacy-policy.md` | 隐私政策全文（贴站 `rocktier.com/privacy/deeplog` 用，markdown 转 HTML） |
+
+**ASC 操作步骤**（登录 danglei328@163.com；ASC 登录态不跨机器）：
+1. **贴站**：privacy-policy.md 上线到 `rocktier.com/privacy/deeplog`（需要站点仓库权限——用户做）；
+   家族页 /privacy 加一行导航链接
+2. **切 URL 两处**：ASC 隐私政策 URL 字段 + `SettingsView.swift:17`（改完跑 release.yml 出新 build）
+3. **版本 1.0 页**：挂 build（现有 build 2 可用，或跑 release.yml 出 build 3）→ What's New 填
+   `Initial release.` → 审核联系信息（appstore-copy.md 速查区照抄）→ 支持网址
+   `https://www.rocktier.com` → 年龄分级 4+
+4. **文案五字段**：appstore-copy.md 照抄（Name/Subtitle/Promo/Description/Keywords/版权）
+5. **截图上传**：`gh run download <run> -n appstore-screenshots`（run 46224445801 起，11 屏
+   iPhone 17 Pro Max 1320×2868——ASC 只收 6.9"/6.5"，**勿用更早的 6.3" 旧图**）；
+   App Store 截图位传 01/02/03/05/07/09，IAP 审核截图传 `11-paywall.png`
+6. **提审**：App + IAP 一起提交（首个非消耗 IAP 必须随版本）——**提审前必须用户点头**
+
+### 未决小项（用户侧）
+- TestFlight 真机装机验证（清单见 README「真机验证清单」）
+- 动效：End sheet odometer 已落码；长按 Start 方案已按第一性否决（勿再议）
+
+### 原五节事项状态（全部已解决或并入上表）
+TestFlight 装机（用户侧）、截图链封版（11 屏）、挂 build/审核信息/文案（上表步骤 3-4）、
+IAP 审核截图（11-paywall）、动效（odometer 已落码，长按方案否决）、Widget（1.1）。
+旧「桌面文件」已废弃：素材一律以 `docs/asc/` 仓库版为准。
 
 ## 六、关键命令速查
 
