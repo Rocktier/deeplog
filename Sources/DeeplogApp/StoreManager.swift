@@ -24,6 +24,14 @@ final class StoreManager {
 
     var isUnlocked: Bool { state == .purchased || state == .trialing }
 
+    /// 试用剩余整天数（trialing 时非 nil）。付费墙一行小字用，不打断。
+    var trialDaysLeft: Int? {
+        guard state == .trialing else { return nil }
+        let first = UserDefaults.standard.object(forKey: trialKey) as? Date ?? Date()
+        let remaining = 3 - Int(Date().timeIntervalSince(first) / 86400)
+        return max(0, remaining)
+    }
+
     func configure() async {
         do {
             product = try await Product.products(for: [Self.productID]).first

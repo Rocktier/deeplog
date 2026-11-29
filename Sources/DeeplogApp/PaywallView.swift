@@ -125,6 +125,14 @@ struct PaywallView: View {
             .font(.subheadline.weight(.medium))
             .padding(.top, 12)
 
+            // 试用中：一行小字告知剩余天数（决策点上的相关事实，不打断）
+            if let daysLeft = store.trialDaysLeft {
+                Text("Free trial — \(daysLeft) day\(daysLeft == 1 ? "" : "s") left")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 8)
+            }
+
             Text("3-day free trial · one-time purchase · yours forever")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
