@@ -98,17 +98,21 @@ jobs:
           app_info_id = data.get("data", [{}])[0].get("id")
           print("appInfo id:", app_info_id)
 
-          # 1) 内容版权：不含第三方内容
+          # 1) 内容版权：声明在 appInfoLocalizations 上（不是 appInfos）
           if app_info_id:
-              call("PATCH", f"/appInfos/{app_info_id}", {
-                  "data": {
-                      "type": "appInfos",
-                      "id": app_info_id,
-                      "attributes": {
-                          "contentRightsDeclaration": "DOES_NOT_INCLUDE_THIRD_PARTY_CONTENT"
+              code, data = call("GET", f"/appInfos/{app_info_id}/appInfoLocalizations")
+              for loc in data.get("data", []):
+                  lid = loc["id"]
+                  print("appInfo locale:", loc["attributes"].get("locale"))
+                  call("PATCH", f"/appInfoLocalizations/{lid}", {
+                      "data": {
+                          "type": "appInfoLocalizations",
+                          "id": lid,
+                          "attributes": {
+                              "contentRightsDeclaration": "DOES_NOT_INCLUDE_THIRD_PARTY_CONTENT"
+                          }
                       }
-                  }
-              })
+                  })
 
           # 2) 定位 1.0 版本（准备提交状态）
           code, data = call("GET", f"/apps/{APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION")
@@ -116,39 +120,39 @@ jobs:
           version_id = versions[0]["id"] if versions else None
           print("version id:", version_id)
 
-          # 3) 版本本地化：copyright + whatsNew
+          # 3) copyright 在 appStoreVersions 上；whatsNew 在本地化上
           if version_id:
+              call("PATCH", f"/appStoreVersions/{version_id}", {
+                  "data": {
+                      "type": "appStoreVersions",
+                      "id": version_id,
+                      "attributes": { "copyright": "© 2026 Rocktier" }
+                  }
+              })
               code, data = call("GET", f"/appStoreVersions/{version_id}/appStoreVersionLocalizations")
-              locs = data.get("data", [])
-              for loc in locs:
+              for loc in data.get("data", []):
                   lid = loc["id"]
                   print("locale:", loc["attributes"].get("locale"))
                   call("PATCH", f"/appStoreVersionLocalizations/{lid}", {
                       "data": {
                           "type": "appStoreVersionLocalizations",
                           "id": lid,
-                          "attributes": {
-                              "copyright": "© 2026 Rocktier",
-                              "whatsNew": "Initial release."
-                          }
+                          "attributes": { "whatsNew": "Initial release." }
                       }
                   })
 
-          # 4) 定价：查免费 tier → 建 price schedule
-          code, tiers = call("GET", "/priceTiers?limit=200")
-          free_tier = None
-          for t in tiers.get("data", []):
-              attrs = t.get("attributes", {})
-              # 免费 tier 的 tierLevel/price 为 0
-              if str(attrs.get("tierLevel", "")) == "0" or attrs.get("price") == 0:
-                  free_tier = t["id"]
-                  print("free tier id:", t["id"], attrs)
+          # 4) 定价：免费 price point（USA）→ 建 price schedule
+          code, data = call("GET", f"/appPricePoints?filter[app]={APP}&filter[territory]=USA&limit=50")
+          free_point = None
+          for p in data.get("data", []):
+              attrs = p.get("attributes", {})
+              if float(attrs.get("customerPrice", -1)) == 0.0:
+                  free_point = p["id"]
+                  print("free price point:", p["id"], attrs)
                   break
-          if not free_tier and tiers.get("data"):
-              # 兜底：第一个 tier
-              free_tier = tiers["data"][0]["id"]
-              print("fallback tier:", free_tier, tiers["data"][0].get("attributes"))
-          if version_id and free_tier:
+          if not free_point:
+              print("no free point found via appPricePoints; trying tier fallback")
+          if version_id and free_point:
               call("POST", "/appPriceSchedules", {
                   "data": {
                       "type": "appPriceSchedules",
@@ -156,19 +160,22 @@ jobs:
                       "relationships": {
                           "app": {"data": {"type": "apps", "id": APP}},
                           "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
-                          "priceTier": {"data": {"type": "priceTiers", "id": free_tier}},
+                          "pricePoint": {"data": {"type": "appPricePoints", "id": free_point}},
                       }
                   }
               })
 
-          # 5) 复查：appInfo 内容版权 + 版本本地化字段是否落上
+          # 5) 复查
           if app_info_id:
-              code, data = call("GET", f"/appInfos/{app_info_id}")
-              print("contentRightsDeclaration now:", data.get("data", {}).get("attributes", {}).get("contentRightsDeclaration"))
+              code, data = call("GET", f"/appInfos/{app_info_id}/appInfoLocalizations")
+              for loc in data.get("data", []):
+                  print("contentRightsDeclaration now:", loc.get("attributes", {}).get("contentRightsDeclaration"))
           if version_id:
+              code, data = call("GET", f"/appStoreVersions/{version_id}")
+              print("copyright now:", data.get("data", {}).get("attributes", {}).get("copyright"))
               code, data = call("GET", f"/appStoreVersions/{version_id}/appStoreVersionLocalizations")
               for loc in data.get("data", []):
                   a = loc.get("attributes", {})
-                  print("loc", a.get("locale"), "copyright:", a.get("copyright"), "| whatsNew:", (a.get("whatsNew") or "")[:30])
+                  print("loc", a.get("locale"), "whatsNew:", (a.get("whatsNew") or "")[:30])
           print("ALL DONE")
           PYEOF
