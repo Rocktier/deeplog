@@ -1,0 +1,174 @@
+name: ASC API Fix
+
+# 一次性运维工作流：用 ASC API 补齐 UI 提审被卡住的必填项。
+# 修复内容：
+#   1. contentRightsDeclaration（内容版权：不含第三方内容）
+#   2. 版本本地化 copyright + whatsNew
+#   3. 定价（免费 tier，priceTier 查询后取 price=0）
+# 全部只写 ASC 明确支持的 v1 端点；每步打印状态码便于排障。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare ASC API key + JWT
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/private_keys
+          printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          python3 - << 'PYEOF'
+          import base64, time, json, subprocess, os
+
+          key_id = os.environ["ASC_KEY_ID"]
+          issuer = os.environ["ASC_ISSUER_ID"]
+          path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
+
+          b64u = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+          header = b64u(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}).encode())
+          payload = b64u(json.dumps({"iss": issuer, "iat": int(time.time()), "exp": int(time.time()) + 1200, "aud": "appstoreconnect-v1"}).encode())
+          signing_input = f"{header}.{payload}".encode()
+
+          der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", path],
+                               input=signing_input, capture_output=True).stdout
+          # DER ECDSA sig → raw r||s (64 bytes)
+          assert der[0] == 0x30
+          idx = 2
+          assert der[idx] == 0x02
+          rlen = der[idx + 1]
+          r = der[idx + 2: idx + 2 + rlen]
+          idx2 = idx + 2 + rlen
+          assert der[idx2] == 0x02
+          slen = der[idx2 + 1]
+          s = der[idx2 + 2: idx2 + 2 + slen]
+          r = r.rjust(32, b"\x00") if len(r) < 32 else r[-32:]
+          s = s.rjust(32, b"\x00") if len(s) < 32 else s[-32:]
+          sig = b64u(r + s)
+          jwt = f"{header}.{payload}.{sig}"
+          open(os.path.expanduser("~/asc_jwt.txt"), "w").write(jwt)
+          print("JWT ready, length", len(jwt))
+          PYEOF
+
+      - name: Run ASC API fixes
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, urllib.request, urllib.error, os
+
+          jwt = open(os.path.expanduser("~/asc_jwt.txt")).read().strip()
+          APP = "6840284722"
+          BUNDLE = "com.rocktier.deeplog"
+          BASE = "https://api.appstoreconnect.apple.com/v1"
+
+          def call(method, path, body=None, quiet=False):
+              url = BASE + path
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method, headers={
+                  "Authorization": f"Bearer {jwt}",
+                  "Content-Type": "application/json",
+              })
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      payload = r.read().decode()
+                      code = r.status
+              except urllib.error.HTTPError as e:
+                  payload = e.read().decode()
+                  code = e.code
+              except Exception as e:
+                  payload = str(e)
+                  code = -1
+              if not quiet:
+                  print(f"{method} {path} -> {code}")
+                  print("   ", payload[:400].replace("\n", " "))
+              try:
+                  return code, json.loads(payload)
+              except Exception:
+                  return code, {}
+
+          # 0) 定位 appInfo（内容版权 + 隐私挂在 appInfo 上）
+          code, data = call("GET", f"/apps/{APP}/appInfos")
+          app_info_id = data.get("data", [{}])[0].get("id")
+          print("appInfo id:", app_info_id)
+
+          # 1) 内容版权：不含第三方内容
+          if app_info_id:
+              call("PATCH", f"/appInfos/{app_info_id}", {
+                  "data": {
+                      "type": "appInfos",
+                      "id": app_info_id,
+                      "attributes": {
+                          "contentRightsDeclaration": "DOES_NOT_INCLUDE_THIRD_PARTY_CONTENT"
+                      }
+                  }
+              })
+
+          # 2) 定位 1.0 版本（准备提交状态）
+          code, data = call("GET", f"/apps/{APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION")
+          versions = data.get("data", [])
+          version_id = versions[0]["id"] if versions else None
+          print("version id:", version_id)
+
+          # 3) 版本本地化：copyright + whatsNew
+          if version_id:
+              code, data = call("GET", f"/appStoreVersions/{version_id}/appStoreVersionLocalizations")
+              locs = data.get("data", [])
+              for loc in locs:
+                  lid = loc["id"]
+                  print("locale:", loc["attributes"].get("locale"))
+                  call("PATCH", f"/appStoreVersionLocalizations/{lid}", {
+                      "data": {
+                          "type": "appStoreVersionLocalizations",
+                          "id": lid,
+                          "attributes": {
+                              "copyright": "© 2026 Rocktier",
+                              "whatsNew": "Initial release."
+                          }
+                      }
+                  })
+
+          # 4) 定价：查免费 tier → 建 price schedule
+          code, tiers = call("GET", "/priceTiers?limit=200")
+          free_tier = None
+          for t in tiers.get("data", []):
+              attrs = t.get("attributes", {})
+              # 免费 tier 的 tierLevel/price 为 0
+              if str(attrs.get("tierLevel", "")) == "0" or attrs.get("price") == 0:
+                  free_tier = t["id"]
+                  print("free tier id:", t["id"], attrs)
+                  break
+          if not free_tier and tiers.get("data"):
+              # 兜底：第一个 tier
+              free_tier = tiers["data"][0]["id"]
+              print("fallback tier:", free_tier, tiers["data"][0].get("attributes"))
+          if version_id and free_tier:
+              call("POST", "/appPriceSchedules", {
+                  "data": {
+                      "type": "appPriceSchedules",
+                      "attributes": {},
+                      "relationships": {
+                          "app": {"data": {"type": "apps", "id": APP}},
+                          "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                          "priceTier": {"data": {"type": "priceTiers", "id": free_tier}},
+                      }
+                  }
+              })
+
+          # 5) 复查：appInfo 内容版权 + 版本本地化字段是否落上
+          if app_info_id:
+              code, data = call("GET", f"/appInfos/{app_info_id}")
+              print("contentRightsDeclaration now:", data.get("data", {}).get("attributes", {}).get("contentRightsDeclaration"))
+          if version_id:
+              code, data = call("GET", f"/appStoreVersions/{version_id}/appStoreVersionLocalizations")
+              for loc in data.get("data", []):
+                  a = loc.get("attributes", {})
+                  print("loc", a.get("locale"), "copyright:", a.get("copyright"), "| whatsNew:", (a.get("whatsNew") or "")[:30])
+          print("ALL DONE")
+          PYEOF
