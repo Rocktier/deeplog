@@ -80,7 +80,7 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
 
   DeeplogWidget:
-    type: app_extension
+    type: app-extension
     platform: iOS
     sources:
       - path: Sources/DeeplogWidget
