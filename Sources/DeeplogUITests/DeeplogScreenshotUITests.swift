@@ -224,7 +224,6 @@ final class DeeplogScreenshotUITests: XCTestCase {
             }
         }
     }
-    }
 
     private var app: XCUIApplication!
 }
