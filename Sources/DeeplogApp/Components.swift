@@ -221,6 +221,7 @@ struct ThemePickerGrid: View {
 // MARK: - 空状态（无项目）
 
 struct EmptyStateView: View {
+    @Environment(\.theme) private var theme
     let onCreate: () -> Void
 
     var body: some View {
@@ -244,6 +245,7 @@ struct EmptyStateView: View {
             } label: {
                 Text("Create your first project")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }

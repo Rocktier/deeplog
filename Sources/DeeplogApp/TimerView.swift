@@ -117,6 +117,7 @@ struct TimerView: View {
                 } label: {
                     Text("End session")
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 24)
                 }
                 .buttonStyle(.borderedProminent)
@@ -247,6 +248,7 @@ struct EndSheetView: View {
                 } label: {
                     Text("Save session")
                         .font(.headline)
+                        .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 14)
                 }
                 .buttonStyle(.borderedProminent)

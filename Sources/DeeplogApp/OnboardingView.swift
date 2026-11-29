@@ -76,6 +76,7 @@ struct OnboardingView: View {
             } label: {
                 Text("Continue")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 14)
             }
             .buttonStyle(.borderedProminent)
@@ -106,6 +107,7 @@ struct OnboardingView: View {
             } label: {
                 Text("Continue")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 14)
             }
             .buttonStyle(.borderedProminent)
@@ -171,6 +173,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Create project")
                         .font(.headline)
+                        .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 14)
                 }
                 .buttonStyle(.borderedProminent)
@@ -203,6 +206,7 @@ struct OnboardingView: View {
             } label: {
                 Text("Start first session")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 14)
             }
             .buttonStyle(.borderedProminent)

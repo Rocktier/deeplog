@@ -158,6 +158,7 @@ struct DeepModeView: View {
             } label: {
                 Text("Done")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(width: 200, height: 14)
             }
             .buttonStyle(.borderedProminent)
@@ -258,6 +259,7 @@ struct DeepModeSheet: View {
             } label: {
                 Text("Start Deep Mode")
                     .font(.headline)
+                    .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 14)
             }
             .buttonStyle(.borderedProminent)

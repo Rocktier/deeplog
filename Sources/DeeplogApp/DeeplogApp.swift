@@ -9,6 +9,7 @@ struct DeeplogApp: App {
     @State private var appModel: AppModel?
     @AppStorage("onboardingDone") private var onboardingDone = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var systemScheme
 
     /// CI 截图走查用启动参数
     private let uiTestSeed = ProcessInfo.processInfo.arguments.contains("-uiTestSeed")
@@ -26,9 +27,13 @@ struct DeeplogApp: App {
                             get: { !onboardingDone },
                             set: { onboardingDone = !$0 }
                         )) {
+                            let theme = themeController.resolve(for: systemScheme)
                             OnboardingView()
                                 .environment(appModel)
                                 .environment(themeController)
+                                // 与 ContentView 同款对齐：sheet 不在 ContentView 子树内
+                                .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
+                                .preferredColorScheme(themeController.followSystem ? nil : (theme.appearance == .dark ? .dark : .light))
                         }
                 } else {
                     Text("Deeplog")
@@ -47,7 +52,9 @@ struct DeeplogApp: App {
                     if uiTestSeed {
                         await model.seedDemoDataIfNeeded()
                     }
-                    if uiTestSeed || uiTestSkipOnboarding {
+                    // 只有显式 skipOnboarding 才跳过；种子不再连带跳过
+                    // （走查 01 图要拍真 onboarding 价值页，之前拍成 Home 冷启动）
+                    if uiTestSkipOnboarding {
                         onboardingDone = true
                     }
                     await store.configure()

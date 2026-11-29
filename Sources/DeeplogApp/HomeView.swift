@@ -116,6 +116,7 @@ struct HomeView: View {
                 } label: {
                     Text("Timer")
                         .font(.headline)
+                        .foregroundStyle(theme.buttonText)
                         .frame(width: 130, height: 30)
                 }
                 .buttonStyle(.borderedProminent)
@@ -125,9 +126,10 @@ struct HomeView: View {
             Button {
                 Task { await app.resumeTimer(for: project) }
             } label: {
-                Text("Resume")
-                    .font(.headline)
-                    .frame(width: 200, height: 16)
+                    Text("Resume")
+                        .font(.headline)
+                        .foregroundStyle(theme.buttonText)
+                        .frame(width: 200, height: 16)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
@@ -138,9 +140,10 @@ struct HomeView: View {
                     timerPresented = true
                 }
             } label: {
-                Text("Start")
-                    .font(.headline)
-                    .frame(width: 200, height: 16)
+                    Text("Start")
+                        .font(.headline)
+                        .foregroundStyle(theme.buttonText)
+                        .frame(width: 200, height: 16)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)

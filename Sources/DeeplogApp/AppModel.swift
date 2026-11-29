@@ -455,11 +455,12 @@ final class AppModel {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         var generated: [PracticeSession] = []
-        // 近 25 天：钢琴 18 次（20-95 分钟），语言 9 次
+        // 近 25 天：钢琴 18 次（20-95 分钟），语言 9 次。
+        // 钢琴放晚上（最近有动态）：Home 主图落在钢琴上，进度环 52% 比 2.6% 小凸点上相
         let pianoPattern: [TimeInterval] = [95, 62, 0, 48, 80, 0, 35, 90, 55, 0, 72, 41, 63, 0, 88, 30, 58, 76, 0, 44, 66, 0, 52, 81, 47]
         for (offset, minutes) in pianoPattern.enumerated() where minutes > 0 {
             let day = cal.date(byAdding: .day, value: -offset, to: today)!
-            let start = cal.date(bySettingHour: 9, minute: 30, second: 0, of: day)!
+            let start = cal.date(bySettingHour: 20, minute: 0, second: 0, of: day)!
             let end = start.addingTimeInterval(minutes * 60)
             generated.append(PracticeSession(
                 projectId: piano.id,
@@ -472,7 +473,7 @@ final class AppModel {
         let langPattern: [TimeInterval] = [40, 0, 65, 30, 0, 55, 0, 48, 72]
         for (offset, minutes) in langPattern.enumerated() where minutes > 0 {
             let day = cal.date(byAdding: .day, value: -offset, to: today)!
-            let start = cal.date(bySettingHour: 20, minute: 0, second: 0, of: day)!
+            let start = cal.date(bySettingHour: 9, minute: 30, second: 0, of: day)!
             let end = start.addingTimeInterval(minutes * 60)
             generated.append(PracticeSession(
                 projectId: language.id,

@@ -22,6 +22,12 @@ struct ContentView: View {
         }
         .tint(theme.accent)
         .environment(\.theme, theme)
+        // 主题自绘底色，界面样式必须对齐主题外观：否则系统 label 色（.primary）
+        // 按系统浅色模式解析成近黑，压在深色主题底上不可读（2026-11-29 截图实锤）
+        .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
+        // followSystem 保持 nil（系统切换实时生效且状态栏本来就与主题一致）；
+        // 自选主题时锁定窗口外观，状态栏/玻璃材质跟随主题而非系统
+        .preferredColorScheme(themeController.followSystem ? nil : (theme.appearance == .dark ? .dark : .light))
         .sheet(item: $app.paywallContext) { _ in
             PaywallView()
         }
