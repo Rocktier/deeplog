@@ -112,7 +112,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
                     sleep(1)
                     snap("06-endsheet")
 
-                    // 收尾：保存会话 → sheet 与计时页一并退回 Home
+                    // 收尾：保存会话（时长 ~5s 无害入库）——不指望双层 dismiss 链
                     let save = app.buttons["Save session"]
                     if waitAnchor(save, timeout: 5) {
                         save.tap()
@@ -120,9 +120,12 @@ final class DeeplogScreenshotUITests: XCTestCase {
                 }
             }
         }
-        sleep(1)
-        // 等退回 Home（计时页在会话结束后自动 dismiss）
-        waitAnchor(app.buttons["home-ring-button"], timeout: 8)
+        // 坑（run 46216918409 实锤）：sheet + fullScreenCover 双层 dismiss 链不稳，
+        // 07-10 因此全断。直接重启（-uiTestSeed 幂等：projects 非空不重复种），
+        // 干净回 Home 再走 tab 走查
+        app.terminate()
+        app.launch()
+        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
         sleep(1)
 
         // 07 · Projects
