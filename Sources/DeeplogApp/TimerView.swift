@@ -13,6 +13,8 @@ struct TimerView: View {
     @State private var showEndSheet = false
     @State private var showDeepModeSheet = false
     @State private var didAutofocus = false
+    /// End sheet 保存成功后的海报数据（非 nil 时弹分享）
+    @State private var posterData: EndedPosterData?
     @FocusState private var focusFieldFocused: Bool
 
     var body: some View {
@@ -30,6 +32,9 @@ struct TimerView: View {
                 } else {
                     content(open, isPaused: true)
                 }
+            } else if posterData != nil {
+                // 会话已保存：停留展示海报分享（不立刻踢回 Home）
+                Color.clear
             } else {
                 // 无运行会话：直接返回 Home
                 Color.clear.onAppear { dismiss }
@@ -38,7 +43,19 @@ struct TimerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
         .sheet(isPresented: $showEndSheet) {
-            EndSheetView()
+            EndSheetView { data in
+                posterData = data
+            }
+        }
+        .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
+            SharePosterSheet(
+                theme: theme,
+                title: data.projectTitle,
+                hours: data.hours,
+                targetHours: data.targetHours,
+                focusLine: data.focusLine,
+                dateText: Format.dayStamp(Date(), now: Date())
+            )
         }
         .sheet(isPresented: $showDeepModeSheet) {
             DeepModeSheet()
@@ -186,11 +203,23 @@ struct TimerView: View {
     }
 }
 
+/// End sheet 保存后给海报分享的数据包（TimerView 弹 SharePosterSheet）。
+struct EndedPosterData: Identifiable {
+    let id = UUID()
+    let projectTitle: String
+    let hours: Double
+    let targetHours: Double?
+    let focusLine: String?
+}
+
 /// End 确认 sheet（R1Q1）：时长回顾 + 反思备注 + Save / Discard（二次确认，R2Q2）。
 struct EndSheetView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+
+    /// 保存成功回调（TimerView 据此弹海报分享）。
+    var onSaved: ((EndedPosterData) -> Void)? = nil
 
     @State private var reflection = ""
     @State private var confirmDiscard = false
@@ -250,7 +279,21 @@ struct EndSheetView: View {
 
                 Button {
                     Task {
+                        guard let session = app.runningSession else { return }
+                        let project = app.projects.first { $0.id == session.projectId }
                         await app.endTimer(note: reflection)
+                        // 从模型取结束后的最终时长（endTimer 已折算运行段）
+                        let finalHours = (app.sessions.first { $0.id == session.id }?
+                            .accumulatedSeconds ?? session.accumulatedSeconds) / 3600
+                        let focusLine = [session.focus, reflection.isEmpty ? nil : reflection]
+                            .compactMap { $0 }
+                            .first
+                        onSaved?(EndedPosterData(
+                            projectTitle: project?.title ?? "",
+                            hours: finalHours,
+                            targetHours: project?.targetHours,
+                            focusLine: focusLine
+                        ))
                         dismiss()
                     }
                 } label: {

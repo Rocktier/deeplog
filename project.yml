@@ -18,9 +18,12 @@ schemes:
     build:
       targets:
         DeeplogApp: all
+        DeeplogWidget: [compile]
         DeeplogUITests: [test]
     run:
       config: Debug
+      # StoreKit 本地测试配置：模拟器即可验证购买/试用/恢复（无需 ASC 沙盒）
+      storeKitConfiguration: Configuration.storekit
     test:
       config: Debug
       targets:

@@ -138,6 +138,38 @@ struct WeekTrendChart: View {
     }
 }
 
+// MARK: - 月度投入柱（近 12 个月，Phase 2 洞察深化）
+
+struct MonthlyTrendChart: View {
+    let monthly: [(label: String, hours: Double)]
+    let accent: Color
+
+    var body: some View {
+        Chart(monthly.indices, id: \.self) { i in
+            BarMark(
+                x: .value("Month", monthly[i].label),
+                y: .value("Hours", monthly[i].hours)
+            )
+            .foregroundStyle(accent.opacity(0.85))
+            .cornerRadius(3)
+        }
+        .chartXAxis {
+            AxisMarks { _ in
+                AxisValueLabel()
+                    .font(.caption2)
+            }
+        }
+        .chartYAxis {
+            AxisMarks { _ in
+                AxisGridLine()
+                AxisValueLabel()
+                    .font(.caption2)
+            }
+        }
+        .frame(height: 130)
+    }
+}
+
 // MARK: - 主题芯片网格（Settings / Onboarding 复用）
 
 struct ThemeChip: View {

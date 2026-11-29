@@ -14,6 +14,7 @@ struct InsightsView: View {
                 totalSection
                 heatmapSection
                 trendSection
+                monthlySection
                 distributionSection
             }
             .padding(.horizontal, 24)
@@ -75,6 +76,15 @@ struct InsightsView: View {
         }
     }
 
+    // MARK: ③b 近 12 个月投入（Phase 2 洞察深化）
+
+    private var monthlySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader("LAST 12 MONTHS")
+            MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent)
+        }
+    }
+
     // MARK: ④ 项目分布
 
     private var distributionSection: some View {
@@ -121,6 +131,24 @@ struct InsightsView: View {
                 return (project.title, share, ProjectAccent.resolved(project.accentKey).color)
             }
             .sorted { $0.1 > $1.1 }
+    }
+
+    private var monthlyBars: [(label: String, hours: Double)] {
+        let cal = Calendar.current
+        let firstOfThisMonth = cal.date(from: cal.dateComponents([.year, .month], from: app.now))
+            ?? cal.startOfDay(for: app.now)
+        return (-11...0).map { offset in
+            let start = cal.date(byAdding: .month, value: offset, to: firstOfThisMonth)!
+            let end = cal.date(byAdding: .month, value: 1, to: start)!
+            let hours = Aggregation.hours(
+                from: start,
+                to: end,
+                in: app.sessions,
+                at: app.now
+            )
+            let label = start.formatted(.dateTime.month(.abbreviated))
+            return (label, hours)
+        }
     }
 
     private func sectionHeader<V: View>(_ title: String, @ViewBuilder trailing: () -> V = { EmptyView() }) -> some View {
