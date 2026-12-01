@@ -128,6 +128,25 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             2>&1 | tee storekit-test.log | tail -80
 
+      - name: Run paywall tap UI test
+        # 点付费墙的购买按钮，断言「点得到 → 点完有可观测反馈 → App 没崩」。
+        # 不去点 StoreKit 确认框里的确认，也不断言「买到了」——那一步没有沙盒账号
+        # 会挂住（run 46588348498 实测），归真机沙盒验。判定口径见
+        # Sources/DeeplogUITests/PaywallTapUITests.swift 的头注。
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -only-testing:DeeplogUITests/PaywallTapUITests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath PaywallTap.xcresult \
+            2>&1 | tee paywall-tap.log | tail -60
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -135,7 +154,9 @@ jobs:
           name: storekit-test-results
           path: |
             TestResults.xcresult
+            PaywallTap.xcresult
             storekit-test.log
+            paywall-tap.log
           if-no-files-found: ignore
 
   widget-compile:

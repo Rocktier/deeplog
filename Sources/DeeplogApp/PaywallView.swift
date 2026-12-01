@@ -91,6 +91,9 @@ struct PaywallView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
                 .disabled(purchasing)
+                // 文案随 product 加载与否在 "Unlock for ¥x" / "Unlock Deeplog Pro"
+                // 之间跳，UI 测试只能靠 id 定位（PaywallTapUITests）
+                .accessibilityIdentifier("paywall-buy")
             } else {
                 Button {
                     purchasing = true
@@ -111,6 +114,7 @@ struct PaywallView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
                 .disabled(purchasing)
+                .accessibilityIdentifier("paywall-buy")
             }
 
             Button("Restore Purchases") {

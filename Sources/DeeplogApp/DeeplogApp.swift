@@ -14,6 +14,8 @@ struct DeeplogApp: App {
     /// CI 截图走查用启动参数
     private let uiTestSeed = ProcessInfo.processInfo.arguments.contains("-uiTestSeed")
     private let uiTestSkipOnboarding = ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding")
+    /// CI 付费墙点击测试用：开屏直达付费墙（见 .task 里的说明）
+    private let uiTestPaywall = ProcessInfo.processInfo.arguments.contains("-uiTestPaywall")
 
     var body: some Scene {
         WindowGroup {
@@ -58,6 +60,18 @@ struct DeeplogApp: App {
                         onboardingDone = true
                     }
                     await store.configure()
+                    // 付费墙点击测试（-uiTestPaywall）的直入口。
+                    // 走真实产品路径（建第 2 个项目才超限）要 8 步、依赖种子数据，
+                    // 任何一步抖都会让「点购买按钮」这件事根本测不到；那条真实路径
+                    // 由截图走查的 11-paywall 环节覆盖，这里只测点击链路本身。
+                    // 必须等 onboarding sheet 收完再弹：两个 sheet 抢同一帧会互相吞掉。
+                    if uiTestPaywall {
+                        // 用 nanoseconds 而不是 Duration：后者需要推断
+                        // Task<Never, Never>.sleep 的重载，在 .task 的 @MainActor
+                        // 上下文里偶尔推不出来
+                        try? await Task.sleep(nanoseconds: 600_000_000)
+                        model.paywallContext = .export
+                    }
                 }
             }
             .onChange(of: scenePhase) { _, phase in
