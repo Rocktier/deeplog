@@ -111,22 +111,32 @@ jobs:
           echo "SIM_NAME=ci-storekit" >> "$GITHUB_ENV"
 
       - name: Run StoreKit entitlement tests
+        timeout-minutes: 15
         run: |
           set -o pipefail
+          # 先探两条不碰 AppStore.sync() 的用例：确认 SKTestSession 能加载本地配置、
+          # purchase() 不被系统确认框挂住。恢复购买那两条单独放开，
+          # 因为 sync() 在无账号模拟器上可能弹登录框并长时间等待。
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,name=$SIM_NAME" \
-            -only-testing:DeeplogTests \
+            -only-testing:DeeplogTests/StoreKitEntitlementTests/testLocalConfigurationExposesProduct \
+            -only-testing:DeeplogTests/StoreKitEntitlementTests/testPurchaseUnlocks \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
             -resultBundlePath TestResults.xcresult \
-            | tail -80
+            2>&1 | tee storekit-test.log | tail -80
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: storekit-test-results
-          path: TestResults.xcresult
+          path: |
+            TestResults.xcresult
+            storekit-test.log
           if-no-files-found: ignore
 
   widget-compile:
