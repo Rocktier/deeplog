@@ -21,10 +21,11 @@ final class LiveActivityController {
         plannedMinutes: Int?,
         startedAt: Date,
         accumulatedSeconds: TimeInterval = 0,
-        lastResumedAt: Date? = startedAt
+        lastResumedAt: Date? = nil
     ) {
         guard isEnabled else { return }
-        end()
+        end(finalSeconds: accumulatedSeconds)
+        let resumedAt = lastResumedAt ?? startedAt
         let attributes = DeeplogSessionAttributes(
             projectTitle: projectTitle,
             focus: focus,
@@ -34,7 +35,7 @@ final class LiveActivityController {
         )
         let state = DeeplogSessionAttributes.ContentState(
             accumulatedSeconds: accumulatedSeconds,
-            lastResumedAt: lastResumedAt
+            lastResumedAt: resumedAt
         )
         do {
             activity = try Activity.request(

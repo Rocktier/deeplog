@@ -26,6 +26,7 @@ jobs:
 
       - name: Build iOS app (simulator, no signing)
         run: |
+          set -o pipefail
           xcodebuild build \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
