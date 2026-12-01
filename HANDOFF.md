@@ -16,6 +16,17 @@
 
 **仍卡外部条件**：① `com.rocktier.deeplog.widget` App ID 需账号注册，否则 1.2 的 archive 出不来（widget target 仍在 project.yml 里注释着）；② 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；③ 1.1 是手动还是自动发布尚未核对。
 
+### 付费链路验证现状（2026-12-01，CI run `46592824448`）
+
+新增 `DeeplogTests`（unit-test，host = DeeplogApp）+ CI `storekit-test` job，用 `StoreKitTest.SKTestSession` 跑本地 `Configuration.storekit`，不需要 ASC 沙盒账号。
+
+- ✅ **已验证**（模拟器）：产品加载与价格（$6.99 / NonConsumable）、新装 trialing、第 3 天边界、4 天 expired、无交易 + 过期时锁定
+- ⚠️ **待真机**（3 条 skipped）：购买后解锁、重启保持、重装靠 `currentEntitlements` 恢复
+  - 阻塞原因：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `StoreKitError.notEntitled`。产品加载用例是通过的，说明 `.storekit` 配置生效，卡的是「程序化造交易」。
+  - 查证：Apple 论坛 thread 836842 + 反馈 **FB23566876**，Apple 工程师确认在 iOS 26.6 **真机**修复、模拟器仍坏。**不是我们的代码问题**，所以没改期望值去迁就，改成 `XCTSkip` 明确标「未验」。
+  - 真机沙盒必验清单：① 付费墙购买成功并解锁 ② 卸载重装后「恢复购买」解锁 ③ 试用 3 天到期后重新拦住 ④ 退款后 entitlement 变化
+- 另一个坑：`product.purchase()` 在单元测试里会等系统确认 sheet（`disableDialogs` 在 Xcode 26 上没抑制住），挂到 2 分钟超时。所以测试只断言自己的判定逻辑，不驱动 Apple 的 UI；购买弹框那条路要么走 UI 测试，要么真机。
+
 ## 三-A、当前发布状态（2026-12-01 核实）
 
 **1.0 已过审并上架**：ASC 状态「可分发」，美区 App Store 已上线（`version 1.0`、免费下载、2026-11-30T21:16Z 发布、iOS 17+）；中国区按设计无上架。

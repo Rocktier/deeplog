@@ -65,7 +65,7 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 ### Phase 8: 1.2「在场感」（规划见 `docs/plans/2026-12-01-deeplog-v1.2-experience-plan.md`）
 - [x] **P0 数据可信**：Deep Mode 到点自动结束（`TimerEngine.autoFinishDate` + ticker/前台/启动三处收尾，裁到承诺时刻）
 - [x] **P0 数据可信**：`PracticeSession.leftAppAt` 落地，「离开即中断」文案与代码一致（老数据退化为「没练满」兜底）
-- [x] **P0 付费可用（代码侧）**：`Configuration.storekit` 早已在 scheme —— 购买/恢复/试用到期三条路径仍待模拟器实跑（本机无 Xcode）
+- [x] **P0 付费可用（模拟器已跑）**：新增 `DeeplogTests` + CI `storekit-test` job。5 条通过（产品加载/试用三态/无交易锁定），3 条 skipped（购买后解锁、重启保持、重装恢复）—— `SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机已修），留给真机沙盒
 - [ ] **P0 发布**：确认 1.1 是手动还是自动发布（1.0 存量用户的 IAP 修复靠这一步）— 浏览器空间被用户接管，待续
 - [ ] **P1 恢复 Widget Extension**：注册 `com.rocktier.deeplog.widget` App ID（账号操作）→ 取消 project.yml 注释
 - [x] **P1 CI appex 断言**：`scripts/verify-widget-compile.sh` 还原注释→编 App scheme→断言 `PlugIns/DeeplogWidget.appex`

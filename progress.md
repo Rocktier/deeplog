@@ -402,7 +402,8 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 | DataTests | `swift run --disable-sandbox DataTests` | 全通过 | **26 passed, 0 failed** | ✅ |
 | 主 App 编译 | `xcodebuild build -scheme DeeplogApp`（模拟器不签名） | BUILD SUCCEEDED | BUILD SUCCEEDED | ✅ |
 | Widget 扩展编译 + 嵌入 | `scripts/verify-widget-compile.sh` | appex 存在于 `PlugIns/` | `com.rocktier.deeplog.widget` / `com.apple.widgetkit-extension` | ✅ |
-| 付费链路（购买/恢复/试用到期） | StoreKit 本地配置，模拟器 | 三条路径走通 | **未跑**（本机无 iOS SDK/模拟器） | ⬜ |
+| 付费链路：产品配置 + 试用三态 + 无交易锁定 | CI 模拟器 + `SKTestSession` 本地 `.storekit` | 全通过 | 5 条通过（CI `46592824448`，`TEST SUCCEEDED`） | ✅ |
+| 付费链路：购买后解锁 / 重启保持 / 重装恢复 | 同上，需程序化造交易 | 3 条通过 | **3 条 skipped**：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机 iOS 26.6 已修） | ⚠️ 待真机 |
 | 真机（后台计时恢复 / CloudKit 双设备 / 通知 / 灵动岛） | TestFlight | — | **未跑** | ⬜ |
 
 ## Error Log
@@ -416,6 +417,8 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 | 2026-12-01 05:05 | `INFOPLIST_FILE` 指向不存在的路径 | 1 | `info.path` 相对 spec 目录解析 → 工程改在仓库根生成，另起名 `DeeplogWidgetPreview` |
 | 2026-12-01 11:40 | `DeepModeView` 里 `Date()...end` 倒序 → `Range requires lowerBound <= upperBound` | 1（最小用例复现） | 双向钳制：超时改显示 `+mm:ss`，不再构造倒序区间 |
 | 2026-12-01 13:09 | 完成态对勾视觉偏小 | 2（放大字号 → 笔画仍细） | 弃 SF Symbol，改 Path，笔画与环等宽 |
+| 2026-12-01 14:10 | storekit 测试首次跑 23 分钟不结束 | 1（取消） | `product.purchase()` 等系统确认框，`disableDialogs` 在 Xcode 26 未抑制 → 改测判定逻辑，不驱动 Apple UI |
+| 2026-12-01 14:35 | `SKTestSession.buyProduct` 抛 `notEntitled` | 2 | 非代码问题：Apple FB23566876，iOS 26 模拟器 bug，真机 26.6 已修 → 三条改 XCTSkip 标「待真机」 |
 
 ## 5-Question Reboot Check
 
