@@ -304,7 +304,10 @@ private struct LargeView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 6)
+
+            // 底部补一条 7 天带：大尺寸空间足够，让「最近这段时间」也看得见
+            WeekBars(values: snapshot.weekHours ?? [], accent: theme.accent, muted: theme.foreground)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

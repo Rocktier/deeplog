@@ -28,6 +28,7 @@ fi
 
 echo "==> 生成临时工程到 $OUT"
 rm -rf "$OUT"
+mkdir -p "$OUT"
 xcodegen generate --spec "$SPEC" --project "$OUT" --project-root . >/dev/null
 
 echo "==> 编译 DeeplogWidget（模拟器，不签名）"
