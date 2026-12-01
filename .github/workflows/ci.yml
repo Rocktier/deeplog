@@ -32,7 +32,7 @@ jobs:
             -scheme DeeplogApp \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
-            | tail -40
+            | tail -200
 
   screenshots:
     # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
