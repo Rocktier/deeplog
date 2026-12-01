@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-01 16:10（1.1 + IAP 仍在审核；1.2 第一批已落码，CI 全绿）。git HEAD：`03ad8ee` 及之后。
+> 更新于 2026-12-01 17:05（1.1 + IAP 仍在审核；1.2 第一批已落码；widget target 已放开，archive 链路已验）。git HEAD：`9e66905` 及之后。
 
 ## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
 
@@ -11,10 +11,28 @@
 - **P0 中断**：`handleBackground()` 写 `leftAppAt`，「离开 App 即中断」终于与文案一致；老数据退化为「没练满」兜底。
 - **完成态**：`DeepModeCompletionView`，由 `AppModel.justCompletedDeepMode` 驱动（会话已落盘，界面只负责展示）。
 - **P1**：到点本地通知 `DeepModeNotifier`（权限在 Deep Mode 配置 sheet 里问）；Live Activity 修 `Date()...end` 倒序必崩 + 四态打磨；桌面组件三尺寸；组件跟随 App 主题（主题镜像到 App Group）；`deeplog://start` 深链。
-- **CI**：新增 `widget-compile` job（`scripts/verify-widget-compile.sh`），把注释掉的 widget target 还原、编 App scheme、**断言 `PlugIns/DeeplogWidget.appex` 存在**。这是第三次防假绿的底线。
-- **完成态视觉**：对勾从 44pt SF Symbol 换成 `CheckmarkShape`（Path，160 画布，笔画 12 与环等宽，占内径约一半）。改字号无效——symbol 的笔画宽度固定，放大后仍只有环的一半粗。对勾在环 0.6s 画完后（delay 0.42s）淡入。设计稿 1:1 复用同一组坐标，见 `docs/design/2026-12-01-checkmark-before-after.png`。
+- **CI**：`widget-compile` job（`scripts/verify-widget-compile.sh`）编 App scheme 并**断言 `PlugIns/DeeplogWidget.appex` 存在**；另有 `archive-check` job 验签名链路（见三-0-B）。
+- **完成态视觉**：对勾从 44pt SF Symbol 换成 `CheckmarkShape`（Path，160 画布，笔画 12 与环等宽，占内径约一半）。改字号无效——symbol 的笔画宽度固定，放大后仍只有环一半粗。对勾在环 0.6s 画完后（delay 0.42s）淡入。设计稿 1:1 复用同一组坐标，见 `docs/design/2026-12-01-checkmark-before-after.png`。
 
-**仍卡外部条件**：① `com.rocktier.deeplog.widget` App ID 需账号注册，否则 1.2 的 archive 出不来（widget target 仍在 project.yml 里注释着）；② 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；③ 1.1 是手动还是自动发布尚未核对。
+**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**。
+
+### 三-0-A、付费墙与付费链路（2026-12-01）
+
+- 单元测试（`DeeplogTests/StoreKitEntitlementTests`）：5 通过 / 3 skip，卡 `SKTestSession.buyProduct` 的 `notEntitled`（FB23566876，真机已修）。
+- UI 测试（`DeeplogUITests/PaywallTapUITests`）：点 `paywall-buy`，15 秒内任一反馈即通过，落点 `system-sign-in`。
+- 真机沙盒必验四项：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化。
+
+### 三-0-B、widget target 放开 + archive 链路（2026-12-01，commit `cbdf6bc` / `9e66905`）
+
+1.1 把 `DeeplogWidget` 整块注释掉，根因是没有 App ID → archive 拿不到 profile。已在后台补齐：
+
+- **App ID**：`com.rocktier.deeplog.widget`（显式），portal 内部 id `46ZR6XDJ79`，平台按默认全选。
+- **App Group**：已分配到 `group.com.rocktier.deeplog`（显示名 `Deeplog Widget Data`）。同账号下另有 `group.com.rileytestut.AltStore.7384875SK5`，**别勾错**。
+- **project.yml**：取消全部 `# [1.1 disabled]` 注释；App target 补 `- target: DeeplogWidget / embed: true`（不加则不嵌入 PlugIns）；scheme build targets 补 `DeeplogWidget: all`。
+- **脚本**：`verify-widget-compile.sh` 改为直接校验真实配置，不再改写 spec；`patch_widget_spec.py` 已删除。
+- **验证**：`archive-check.yml`（`workflow_dispatch`，只 archive 不导出，build 号 99）run `46611311999` 通过 —— `ARCHIVE SUCCEEDED`，archive 里有 `DeeplogWidget.appex`，扩展 `application-identifier` = `7384875SK5.com.rocktier.deeplog.widget`，profile 的 `application-groups` = `[group.com.rocktier.deeplog]`。
+
+⚠️ **保存 App Group 有个坑**：点主表单 `Save` 后会弹 `Modify App Capabilities` 二次确认，必须再点 `Confirm` 才真正提交（`PATCH /services-account/v1/bundleIds/{id}` 200）。只点 Save 就刷新页面，会看到 `Enabled App Groups (0)`，白忙一场。
 
 ### 付费链路验证现状（2026-12-01，CI run `46592824448`）
 
@@ -45,6 +63,8 @@
 
 **IAP 审核截图已补传**：`11-paywall.png`（1320×2868）已上传并持久化（刷新后 URL 为 mzstatic CDN）。备注与附件现已一致。
 
+**发布方式已核对（2026-12-01，ASC 版本页）**：`App Store 版本发布` = **自动发布此版本**（`AFTER_APPROVAL`），分阶段发布 = **立即向所有用户发布更新**（`UNAVAILABLE`），评分 = **保留现有评分**（`KEEP`）。即 1.1 过审后自动上架，**不需要手动点发布**，1.0 存量用户会自动收到 IAP 修复。
+
 ### ⚠️ 提审顺序陷阱（本次最大的坑，务必记住）
 ASC 新版「草稿提交」里**只要已经有 App 版本，IAP 的「添加以供审核」就点不动**——点下去只弹一个正文为空的「协议更新」弹窗（`htmlLen: 921`、`<p></p>`、只剩一个「好」按钮），看起来像协议没签，实际**协议/银行/税务全部正常**（`/business` 四项全有效）。官方开发者论坛 thread 841767 里 Apple 工程师给的解法印证了这一点。
 
@@ -59,8 +79,8 @@ ASC 新版「草稿提交」里**只要已经有 App 版本，IAP 的「添加�
 ### CI 假绿教训（已修）
 `ci.yml` 的 build 步骤原先 `xcodebuild | tail -40` 缺 `set -o pipefail`，编译失败被 tail 的 0 退出码掩盖 → Phase 2 代码长期「假绿」。已加 pipefail 并放宽 tail 到 200。修完后暴露并修复 4 处真实编译错误（LiveActivityController 默认参数/缺参、AppShortcutsProvider 签名、Activity 非 Sendable 的 Swift 6 并发）。
 
-### 1.1 已移除 Widget Extension
-`com.rocktier.deeplog.widget` 未在 Developer Portal 注册，CI 无法自动建 profile，archive 报 `No profiles found`。project.yml 中该 target 已整块注释（标 `[1.1 disabled]`），scheme/依赖同步移除。**1.2 前需在 developer.apple.com 注册该 App ID 并启用 App Groups，再取消注释恢复。**
+### Widget Extension（1.1 摘掉 → 2026-12-01 恢复）
+1.1 期间 `com.rocktier.deeplog.widget` 未在 portal 注册，CI 建不了 profile，archive 报 `No profiles found`，于是把 target 整块注释成 `[1.1 disabled]`。**已注册并恢复**，`archive-check` 验通，详见三-0-B。
 
 ### ASC/Ego 经验（今晚实测新增）
 - 新 ASC 用 shadow DOM + react-aria：普通 querySelector 找不到元素（快照能穿透）→ 交互前
@@ -198,6 +218,8 @@ TestFlight 装机（用户侧）、动效（odometer 已落码，长按方案否
 ```bash
 # 触发发布
 gh workflow run release.yml --repo Rocktier/deeplog
+# widget 签名链路体检（只 archive 不导出，build 99）
+gh workflow run archive-check.yml --repo Rocktier/deeplog
 # 看失败真错（工作流已开 pipefail）
 gh run view <run-id> --log-failed
 # 纯 Swift 测试

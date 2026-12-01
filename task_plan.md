@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码，付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；P2/P3 待做。1.1 + IAP 在审
+Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码；付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；widget target 已放开、archive 验签通过；P2/P3 待做。1.1 + IAP 在审（自动发布）
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -67,9 +67,9 @@ Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场�
 - [x] **P0 数据可信**：`PracticeSession.leftAppAt` 落地，「离开即中断」文案与代码一致（老数据退化为「没练满」兜底）
 - [x] **P0 付费可用（模拟器已跑）**：新增 `DeeplogTests` + CI `storekit-test` job。5 条通过（产品加载/试用三态/无交易锁定），3 条 skipped（购买后解锁、重启保持、重装恢复）—— `SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机已修），留给真机沙盒
 - [x] **P0 付费可用（UI 点击）**：`PaywallTapUITests` 开屏直达付费墙（`-uiTestPaywall`）→ 点 `paywall-buy` → 15 秒内任一可观测反馈且不崩即通过；实测落点 `system-sign-in`，1 passed / 24.3s（CI `46602699276`）。**只证明点击链路，不证明买到**——`xcodebuild test` 走 TestAction，scheme 的 StoreKit 配置挂在 LaunchAction 上不传给 App，商品读不到
-- [ ] **P0 发布**：确认 1.1 是手动还是自动发布（1.0 存量用户的 IAP 修复靠这一步）— 浏览器空间被用户接管，待续
-- [ ] **P1 恢复 Widget Extension**：注册 `com.rocktier.deeplog.widget` App ID（账号操作）→ 取消 project.yml 注释
-- [x] **P1 CI appex 断言**：`scripts/verify-widget-compile.sh` 还原注释→编 App scheme→断言 `PlugIns/DeeplogWidget.appex`
+- [x] **P0 发布**：1.1 发布方式已核对 = 自动发布（`AFTER_APPROVAL`）+ 立即全量 + 保留评分，过审后无需手动操作
+- [x] **P1 恢复 Widget Extension**：`com.rocktier.deeplog.widget` 已注册（portal id `46ZR6XDJ79`）+ App Group `group.com.rocktier.deeplog` 已分配 → `project.yml` 取消注释、App target 补 embed 依赖、scheme 补 widget → `archive-check` run `46611311999` 验通签名链路（扩展 profile 的 `application-groups` 对上）
+- [x] **P1 CI appex 断言**：`scripts/verify-widget-compile.sh` 编 App scheme → 断言 `PlugIns/DeeplogWidget.appex`（target 放开后直接校验真实配置，不再改写 spec）
 - [x] **P1 Live Activity**：修 `Date()...end` 倒序必崩（双向钳制）；minimal 补时间；compact 去掉 maxWidth:44；结束态 `.default` 留回顾卡
 - [x] **P1 Widget 三尺寸**：小=今日 / 中=今日+7 天柱+Start 深链 / 大=进度环+最近三条+7 天条；组件跟随 App 主题
 - [x] **P1 到点通知**：`DeepModeNotifier`，权限在 Deep Mode 配置 sheet 里问

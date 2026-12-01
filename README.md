@@ -37,14 +37,16 @@ Deeplog/
 3. 首次运行前注册 App ID 能力：iCloud（CloudKit，容器 `iCloud.com.rocktier.deeplog`）
    与 App Group `group.com.rocktier.deeplog`
 
-### 手动添加 Widget Extension
+### Widget Extension
 
-本仓库的 XcodeGen（2.46 精简版）不支持 `app_extension` target，Widget 源码已就绪：
+`DeeplogWidget`（`type: app-extension`）已写在 `project.yml` 里，CI 用 brew 装的最新 xcodegen 生成。
 
-1. Xcode：File → New → Target → **Widget Extension**，命名为 `DeeplogWidget`
-2. bundle id 设为 `com.rocktier.deeplog.widget`
-3. 用 `Sources/DeeplogWidget/DeeplogWidget.swift` 的内容替换生成的模板
-4. 勾选与主 App 相同的 App Group；添加 `DeeplogData` 包依赖
+本地若是 2.46 精简版会报 `Unknown Target type: app_extension` — `brew upgrade xcodegen` 即可。
+**不要**再去 Xcode 里手工新建 target，那样会和 `project.yml` 打架。
+
+- bundle id：`com.rocktier.deeplog.widget`（已在 Developer Portal 注册）
+- App Group：与主 App 共用 `group.com.rocktier.deeplog`
+- 签名链路体检：`gh workflow run archive-check.yml --repo Rocktier/deeplog`（只 archive 不导出）
 
 ## 本地验证（无完整 Xcode 环境也可跑）
 
@@ -82,6 +84,8 @@ artifact。走查踩坑清单见 git log 与 HANDOFF.md（破坏性操作后必�
 
 - [x] App Store Connect：App 记录（Deeplog - Practice Timer，App ID 6840284722）+ IAP
       `com.rocktier.deeplog.pro` $6.99（销售剔除中国大陆）+ TestFlight 内测组
+- [x] Developer Portal：Widget App ID `com.rocktier.deeplog.widget`（portal id `46ZR6XDJ79`）
+      + App Group `group.com.rocktier.deeplog` 分配（2026-12-01，archive 验签通过）
 - [x] 商店文案定稿（桌面 deeplog-appstore-copy.md，Grok 打磨版）+ 隐私标签「未收集数据」
 - [x] 截图链封版（CI 走查 11 屏，6.9" 合规尺寸，零测试残留）
 - [x] 隐私清单 PrivacyInfo.xcprivacy（UserDefaults CA92.1）

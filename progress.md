@@ -70,10 +70,30 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 - 定位靠 id 不靠文案：按钮文案会随 `store.product` 在 "Unlock for $6.99" / "Unlock Deeplog Pro" 之间跳，
   `PaywallView` 两个分支都挂了 `accessibilityIdentifier("paywall-buy")`。
 
+### 后台三件事：发布方式核对 + widget App ID 注册 + archive 验签（ego lite）
+- **1.1 发布方式**（只读）：ASC 版本页读到 `App Store 版本发布` = 自动发布此版本（`AFTER_APPROVAL`）、
+  分阶段 = 立即向所有用户发布更新（`UNAVAILABLE`）、评分 = 保留现有评分（`KEEP`）。
+  **1.1 过审后自动上架，不用手动点发布**。核对方法是读 radio 的 `value` 与 `checked`，
+  别靠截图猜——三项文案都长得像。
+- **widget App ID**：`com.rocktier.deeplog.widget`（显式），portal 内部 id `46ZR6XDJ79`；
+  App Groups 已分配到 `group.com.rocktier.deeplog`（显示名 Deeplog Widget Data）。
+  同账号还有个 `group.com.rileytestut.AltStore.7384875SK5`，勾错就废。
+- **踩坑：App Group 保存要两次确认**。主表单 `Save` 后会弹 `Modify App Capabilities`，
+  必须再点 `Confirm` 才发 `PATCH /services-account/v1/bundleIds/{id}`。只点 Save 就刷新，
+  会看到 `Enabled App Groups (0)`，误以为没保存。诊断靠注入 fetch/XHR 拦截看请求。
+- **代码侧**：`project.yml` 取消全部 `# [1.1 disabled]` 注释，App target 补
+  `- target: DeeplogWidget / embed: true`（不加不会嵌入 PlugIns），scheme build targets 补 widget；
+  `verify-widget-compile.sh` 改为直接校验真实配置，`patch_widget_spec.py` 删除。
+- **验签**：新增 `archive-check.yml`（workflow_dispatch，只 archive 不导出，build 号 99）。
+  run `46611311999` 通过：`ARCHIVE SUCCEEDED`、archive 内有 `DeeplogWidget.appex`、
+  扩展 `application-identifier` = `7384875SK5.com.rocktier.deeplog.widget`、
+  profile 的 `application-groups` = `[group.com.rocktier.deeplog]`。
+  这条补的是 `widget-compile` 的盲区——那边 `CODE_SIGNING_ALLOWED=NO`，验不到 profile。
+
 ### 待办（外部条件卡住）
-- `com.rocktier.deeplog.widget` App ID 注册 + App Groups `group.com.rocktier.deeplog`（**账号操作，我做不到**）
-- 1.1 手动/自动发布未核对（1.0 存量用户的 IAP 修复靠它）——浏览器空间当时被用户接管
-- 真机沙盒四项必验：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化
+- 1.1 手动/自动发布：**已核对为自动发布，无需手动操作**（2026-12-01）
+- 真机沙盒必验：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化
+- 真机装包后验灵动岛与三尺寸桌面组件的实际渲染（编译与嵌入已在 CI 验过，渲染没有）
 
 ## Session: 2026-11-29/30（收尾 · 🎉 1.0 已提交审核）
 
@@ -412,7 +432,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 
 ## Test Results
 
-最近一次全量验证：CI run `46602699276`（2026-12-01 16:05，commit `03ad8ee`）
+最近一次全量验证：CI run `46609992467`（2026-12-01 16:43，commit `cbdf6bc`）+ archive-check run `46611311999`
 
 | Test | Input | Expected | Actual | Status |
 |------|-------|----------|--------|--------|
@@ -423,6 +443,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 | 付费链路：产品配置 + 试用三态 + 无交易锁定 | CI 模拟器 + `SKTestSession` 本地 `.storekit` | 全通过 | 5 条通过（CI `46592824448`，`TEST SUCCEEDED`） | ✅ |
 | 付费链路：购买后解锁 / 重启保持 / 重装恢复 | 同上，需程序化造交易 | 3 条通过 | **3 条 skipped**：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机 iOS 26.6 已修） | ⚠️ 待真机 |
 | 付费墙点击链路（UI） | CI 模拟器 + `-uiTestPaywall` 直达付费墙 → 点 `paywall-buy` | 15s 内有任一可观测反馈且不崩 | **1 passed（24.3s）**，落点 `system-sign-in`（CI `46602699276`）。点了弹系统登录框 = 点击链路通；买到与否不在本条范围 | ✅ |
+| widget 签名链路（archive） | `archive-check` workflow，Release 配置 + ASC API key 自动建 profile | `ARCHIVE SUCCEEDED`，且扩展自带 profile 并含 App Group | **通过（run `46611311999`，2m03s）**：`7384875SK5.com.rocktier.deeplog.widget` / `[group.com.rocktier.deeplog]` | ✅ |
 | 真机（后台计时恢复 / CloudKit 双设备 / 通知 / 灵动岛） | TestFlight | — | **未跑** | ⬜ |
 
 ## Error Log
@@ -438,13 +459,14 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 | 2026-12-01 13:09 | 完成态对勾视觉偏小 | 2（放大字号 → 笔画仍细） | 弃 SF Symbol，改 Path，笔画与环等宽 |
 | 2026-12-01 14:10 | storekit 测试首次跑 23 分钟不结束 | 1（取消） | `product.purchase()` 等系统确认框，`disableDialogs` 在 Xcode 26 未抑制 → 改测判定逻辑，不驱动 Apple UI |
 | 2026-12-01 14:35 | `SKTestSession.buyProduct` 抛 `notEntitled` | 2 | 非代码问题：Apple FB23566876，iOS 26 模拟器 bug，真机 26.6 已修 → 三条改 XCTSkip 标「待真机」 |
+| 2026-12-01 16:50 | App Group 勾完点 Save 显示 `(1)`，刷新变回 `(0)` | 3（以为没保存，重走了两遍） | Save 之后还有 `Modify App Capabilities` 二次确认，必须点 `Confirm` 才发 `PATCH /bundleIds/{id}`。只点 Save 是纯前端状态。定位手段：注入 fetch/XHR 拦截看请求列表，发现 Save 阶段 0 请求 |
 
 ## 5-Question Reboot Check
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2「在场感」）已落第一批；1.1 + IAP 在审。HEAD `03ad8ee` |
-| Where am I going? | 等 1.1 过审验证 IAP → 1.2 补 P2/P3 → App ID 注册后放开 widget target 出 1.2 包 |
+| Where am I? | Phase 8（1.2「在场感」）：P0/P1 已落码，widget target 已放开并验通 archive；1.1 + IAP 在审。HEAD `9e66905` |
+| Where am I going? | 等 1.1 过审（自动发布）→ 真机验沙盒四项与灵动岛渲染 → 1.2 补 P2/P3 → 出 1.2 包 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
 | What have I done? | 1.1+IAP 提审成功；P0 数据可信与 P1 在场感落码；CI 加 appex 断言防第四次假绿 |
