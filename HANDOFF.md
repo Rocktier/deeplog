@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-01 中午（1.1 + IAP 仍在审核中；1.2 第一批代码已落）。
+> 更新于 2026-12-01 13:20（1.1 + IAP 仍在审核；1.2 第一批已落码，CI 全绿）。git HEAD：`9578184` 及之后。
 
 ## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
 
@@ -12,6 +12,7 @@
 - **完成态**：`DeepModeCompletionView`，由 `AppModel.justCompletedDeepMode` 驱动（会话已落盘，界面只负责展示）。
 - **P1**：到点本地通知 `DeepModeNotifier`（权限在 Deep Mode 配置 sheet 里问）；Live Activity 修 `Date()...end` 倒序必崩 + 四态打磨；桌面组件三尺寸；组件跟随 App 主题（主题镜像到 App Group）；`deeplog://start` 深链。
 - **CI**：新增 `widget-compile` job（`scripts/verify-widget-compile.sh`），把注释掉的 widget target 还原、编 App scheme、**断言 `PlugIns/DeeplogWidget.appex` 存在**。这是第三次防假绿的底线。
+- **完成态视觉**：对勾从 44pt SF Symbol 换成 `CheckmarkShape`（Path，160 画布，笔画 12 与环等宽，占内径约一半）。改字号无效——symbol 的笔画宽度固定，放大后仍只有环的一半粗。对勾在环 0.6s 画完后（delay 0.42s）淡入。设计稿 1:1 复用同一组坐标，见 `docs/design/2026-12-01-checkmark-before-after.png`。
 
 **仍卡外部条件**：① `com.rocktier.deeplog.widget` App ID 需账号注册，否则 1.2 的 archive 出不来（widget target 仍在 project.yml 里注释着）；② 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；③ 1.1 是手动还是自动发布尚未核对。
 
