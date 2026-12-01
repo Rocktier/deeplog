@@ -35,20 +35,6 @@
                ReferencedContainer = "container:Deeplog.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "NO"
-            buildForRunning = "NO"
-            buildForProfiling = "NO"
-            buildForArchiving = "NO"
-            buildForAnalyzing = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D96C8593BC304B4C45D21A36"
-               BuildableName = "DeeplogWidget.appex"
-               BlueprintName = "DeeplogWidget"
-               ReferencedContainer = "container:Deeplog.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

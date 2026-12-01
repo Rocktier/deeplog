@@ -18,7 +18,6 @@ schemes:
     build:
       targets:
         DeeplogApp: all
-        DeeplogWidget: [compile]
         DeeplogUITests: [test]
     run:
       config: Debug
@@ -40,7 +39,6 @@ targets:
       - package: DeeplogCore
       - package: DeeplogData
       - package: DeeplogUI
-      - target: DeeplogWidget
     info:
       path: Sources/DeeplogApp/Info.plist
       properties:
@@ -82,40 +80,40 @@ targets:
           CODE_SIGN_STYLE: Automatic
           DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
-
-  DeeplogWidget:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: Sources/DeeplogWidget
-      - path: Sources/DeeplogShared
-    dependencies:
-      - package: DeeplogCore
-      - package: DeeplogData
-    info:
-      path: Sources/DeeplogWidget/Info.plist
-      properties:
-        CFBundleDisplayName: Deeplog Widget
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    entitlements:
-      path: Sources/DeeplogWidget/DeeplogWidget.entitlements
-      properties:
-        com.apple.security.application-groups: [group.com.rocktier.deeplog]
-    settings:
-      base:
-        SWIFT_VERSION: 6.0
-        TARGETED_DEVICE_FAMILY: 1
-        CURRENT_PROJECT_VERSION: 1
-        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
-      configs:
-        Debug:
-          CODE_SIGN_STYLE: Automatic
-          DEVELOPMENT_TEAM: 7384875SK5
-        Release:
-          CODE_SIGN_STYLE: Automatic
-          DEVELOPMENT_TEAM: 7384875SK5
-
+#
+# [1.1 disabled]   DeeplogWidget:
+# [1.1 disabled]     type: app-extension
+# [1.1 disabled]     platform: iOS
+# [1.1 disabled]     sources:
+# [1.1 disabled]       - path: Sources/DeeplogWidget
+# [1.1 disabled]       - path: Sources/DeeplogShared
+# [1.1 disabled]     dependencies:
+# [1.1 disabled]       - package: DeeplogCore
+# [1.1 disabled]       - package: DeeplogData
+# [1.1 disabled]     info:
+# [1.1 disabled]       path: Sources/DeeplogWidget/Info.plist
+# [1.1 disabled]       properties:
+# [1.1 disabled]         CFBundleDisplayName: Deeplog Widget
+# [1.1 disabled]         NSExtension:
+# [1.1 disabled]           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+# [1.1 disabled]     entitlements:
+# [1.1 disabled]       path: Sources/DeeplogWidget/DeeplogWidget.entitlements
+# [1.1 disabled]       properties:
+# [1.1 disabled]         com.apple.security.application-groups: [group.com.rocktier.deeplog]
+# [1.1 disabled]     settings:
+# [1.1 disabled]       base:
+# [1.1 disabled]         SWIFT_VERSION: 6.0
+# [1.1 disabled]         TARGETED_DEVICE_FAMILY: 1
+# [1.1 disabled]         CURRENT_PROJECT_VERSION: 1
+# [1.1 disabled]         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+# [1.1 disabled]       configs:
+# [1.1 disabled]         Debug:
+# [1.1 disabled]           CODE_SIGN_STYLE: Automatic
+# [1.1 disabled]           DEVELOPMENT_TEAM: 7384875SK5
+# [1.1 disabled]         Release:
+# [1.1 disabled]           CODE_SIGN_STYLE: Automatic
+# [1.1 disabled]           DEVELOPMENT_TEAM: 7384875SK5
+#
   DeeplogUITests:
     type: bundle.ui-testing
     platform: iOS
