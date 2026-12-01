@@ -19,6 +19,7 @@ xcuserdata/
 *.cer
 fastlane/report.xml
 
-# widget 编译校验的临时产物（Scripts/verify-widget-compile.sh）
+# widget 编译校验的临时产物（scripts/verify-widget-compile.sh）
 .widget-build/
 .widget-preview.yml
+DeeplogWidgetPreview.xcodeproj/

@@ -17,27 +17,27 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SPEC=".widget-preview.yml"
-OUT=".widget-build"
+PROJ="DeeplogWidgetPreview.xcodeproj"
+DERIVED=".widget-build"
 
 echo "==> 还原被注释的 widget target"
 python3 scripts/patch_widget_spec.py project.yml "$SPEC"
 
-echo "==> 生成临时工程到 $OUT"
-rm -rf "$OUT"
-mkdir -p "$OUT"
-xcodegen generate --spec "$SPEC" --project "$OUT" --project-root . >/dev/null
+echo "==> 生成临时工程 $PROJ"
+rm -rf "$PROJ" "$DERIVED"
+xcodegen generate --spec "$SPEC" >/dev/null
 
 echo "==> 编译 App scheme（含 widget 扩展，模拟器，不签名）"
 set -o pipefail
 xcodebuild build \
-  -project "$OUT/Deeplog.xcodeproj" \
+  -project "$PROJ" \
   -scheme DeeplogApp \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath "$OUT/dd" \
+  -derivedDataPath "$DERIVED/dd" \
   CODE_SIGNING_ALLOWED=NO \
   | tail -150
 
-APPEX="$OUT/dd/Build/Products/Debug-iphonesimulator/Deeplog.app/PlugIns/DeeplogWidget.appex"
+APPEX="$DERIVED/dd/Build/Products/Debug-iphonesimulator/DeeplogApp.app/PlugIns/DeeplogWidget.appex"
 echo "==> 断言产物：$APPEX"
 if [ ! -d "$APPEX" ]; then
   echo "ERROR: 没找到 DeeplogWidget.appex —— 扩展没被嵌入 App。"
