@@ -175,9 +175,13 @@ struct DeepModeCompletionView: View {
                     .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.easeOut(duration: 0.6), value: ringDrawn)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                CheckmarkShape()
+                    .stroke(
+                        theme.accent,
+                        style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round)
+                    )
+                    .opacity(ringDrawn ? 1 : 0)
+                    .animation(.easeIn(duration: 0.22).delay(0.42), value: ringDrawn)
             }
             .frame(width: 160, height: 160)
 
@@ -371,5 +375,25 @@ struct DeepModeSheet: View {
                 .foregroundStyle((minutes == m) ? theme.buttonText : theme.foreground)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// 完成态的对勾。与设计稿 1:1（160×160 画布上，笔画 12、圆头端点）。
+///
+/// 为什么不用 SF Symbol：`checkmark` 的笔画宽度是固定的，字号放大到与环匹配时
+/// 笔画仍只有环的一半粗，看着发飘。用 Path 画，笔画宽度才能和环一样是 12，
+/// 整个完成态才像一个符号而不是两个图层。
+struct CheckmarkShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 160
+        let sy = rect.height / 160
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var path = Path()
+        path.move(to: pt(48, 82))
+        path.addLine(to: pt(69, 103))
+        path.addLine(to: pt(114, 53))
+        return path
     }
 }
