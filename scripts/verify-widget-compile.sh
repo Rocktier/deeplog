@@ -1,33 +1,34 @@
 #!/usr/bin/env bash
 #
-# 编译校验 widget 扩展 + 断言产物真的被打进 App（不动 project.yml，不影响 release 签名链路）。
+# 编译校验 widget 扩展 + 断言产物真的被打进 App。
 #
-# 背景：1.1 为了先上 IAP，把 DeeplogWidget target 整块注释成了
-# `# [1.1 disabled]`（App ID 没注册 → archive 拿不到 profile → 直接失败）。
-# 副作用是 Sources/DeeplogWidget 那批源码在 CI 里**从未被编译过**——
-# 而 1.2 的灵动岛与三尺寸桌面组件全在这批文件里。
+# 背景：1.1 为了先上 IAP，把 DeeplogWidget target 整块注释掉了（那时候
+# com.rocktier.deeplog.widget 没在开发者后台注册，archive 拿不到 profile）。
+# 副作用是 Sources/DeeplogWidget 那批源码在 CI 里从未被编译过，而 1.2 的
+# 灵动岛与三尺寸桌面组件全在那批文件里。
 #
-# 这个脚本还原注释、生成临时工程、编 App scheme（顺带编扩展），
-# 最后断言 Deeplog.app/PlugIns/DeeplogWidget.appex 存在。
-# 模拟器 + CODE_SIGNING_ALLOWED=NO 不需要任何 provisioning profile，
-# 所以不必先去开发者后台注册 App ID 就能验证。
+# 2026-12-01 App ID 与 App Group 都已注册/分配，target 已在 project.yml 里
+# 正式放开。本脚本现在校验的就是**真实配置**（不再改写 spec）：
+# 编 App scheme（顺带编扩展），最后断言 DeeplogApp.app/PlugIns/DeeplogWidget.appex 存在。
+# 模拟器 + CODE_SIGNING_ALLOWED=NO 不需要任何 provisioning profile。
 #
 # 用法：scripts/verify-widget-compile.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SPEC=".widget-preview.yml"
-PROJ="DeeplogWidgetPreview.xcodeproj"
+PROJ="Deeplog.xcodeproj"
 DERIVED=".widget-build"
 
-echo "==> 还原被注释的 widget target"
-python3 scripts/patch_widget_spec.py project.yml "$SPEC"
+echo "==> 生成工程（project.yml 已含 widget target）"
+xcodegen generate --spec project.yml >/dev/null
 
-echo "==> 生成临时工程 $PROJ"
-rm -rf "$PROJ" "$DERIVED"
-xcodegen generate --spec "$SPEC" >/dev/null
+if ! grep -q "DeeplogWidget" project.yml; then
+  echo "ERROR: project.yml 里没有 DeeplogWidget target —— 又被注释掉了？"
+  exit 1
+fi
 
 echo "==> 编译 App scheme（含 widget 扩展，模拟器，不签名）"
+rm -rf "$DERIVED"
 set -o pipefail
 xcodebuild build \
   -project "$PROJ" \

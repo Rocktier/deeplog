@@ -18,6 +18,7 @@ schemes:
     build:
       targets:
         DeeplogApp: all
+        DeeplogWidget: all
         DeeplogUITests: [test]
         DeeplogTests: [test]
     run:
@@ -41,6 +42,8 @@ targets:
       - package: DeeplogCore
       - package: DeeplogData
       - package: DeeplogUI
+      - target: DeeplogWidget
+        embed: true
     info:
       path: Sources/DeeplogApp/Info.plist
       properties:
@@ -88,41 +91,40 @@ targets:
           CODE_SIGN_STYLE: Automatic
           DEVELOPMENT_TEAM: 7384875SK5
           PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
-#
-# [1.1 disabled]   DeeplogWidget:
-# [1.1 disabled]     type: app-extension
-# [1.1 disabled]     platform: iOS
-# [1.1 disabled]     sources:
-# [1.1 disabled]       - path: Sources/DeeplogWidget
-# [1.1 disabled]       - path: Sources/DeeplogShared
-# [1.1 disabled]     dependencies:
-# [1.1 disabled]       - package: DeeplogCore
-# [1.1 disabled]       - package: DeeplogData
-# [1.1 disabled]       - package: DeeplogUI
-# [1.1 disabled]     info:
-# [1.1 disabled]       path: Sources/DeeplogWidget/Info.plist
-# [1.1 disabled]       properties:
-# [1.1 disabled]         CFBundleDisplayName: Deeplog Widget
-# [1.1 disabled]         NSExtension:
-# [1.1 disabled]           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-# [1.1 disabled]     entitlements:
-# [1.1 disabled]       path: Sources/DeeplogWidget/DeeplogWidget.entitlements
-# [1.1 disabled]       properties:
-# [1.1 disabled]         com.apple.security.application-groups: [group.com.rocktier.deeplog]
-# [1.1 disabled]     settings:
-# [1.1 disabled]       base:
-# [1.1 disabled]         SWIFT_VERSION: 6.0
-# [1.1 disabled]         TARGETED_DEVICE_FAMILY: 1
-# [1.1 disabled]         CURRENT_PROJECT_VERSION: 1
-# [1.1 disabled]         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
-# [1.1 disabled]       configs:
-# [1.1 disabled]         Debug:
-# [1.1 disabled]           CODE_SIGN_STYLE: Automatic
-# [1.1 disabled]           DEVELOPMENT_TEAM: 7384875SK5
-# [1.1 disabled]         Release:
-# [1.1 disabled]           CODE_SIGN_STYLE: Automatic
-# [1.1 disabled]           DEVELOPMENT_TEAM: 7384875SK5
-#
+  DeeplogWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogWidget
+      - path: Sources/DeeplogShared
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogData
+      - package: DeeplogUI
+    info:
+      path: Sources/DeeplogWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog Widget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Sources/DeeplogWidget/DeeplogWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+
   DeeplogUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -157,9 +159,9 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeeplogApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeeplogApp"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
-# NOTE: DeeplogWidget (app_extension) is generated here. CI installs the full
-# xcodegen via brew; only the old stripped 2.46 build on the original Mac
-# could not handle app_extension. Bundle id com.rocktier.deeplog.widget,
-# same App Group as the app. The widget's CURRENT_PROJECT_VERSION is
-# overridden by release.yml's archive-time setting, so build numbers stay
-# in lockstep with the app.
+# DeeplogWidget (app-extension) 于 2026-12-01 正式放开（1.1 期间整块注释，
+# 原因是没有 App ID 就拿不到 profile，archive 必失败）。
+# 已注册：bundle id com.rocktier.deeplog.widget（portal 内部 id 46ZR6XDJ79），
+# 并分配 App Group group.com.rocktier.deeplog（显示名 Deeplog Widget Data）。
+# 扩展的 CURRENT_PROJECT_VERSION 由 release.yml archive 时统一覆盖，
+# 保证 build 号与 App 同步。
