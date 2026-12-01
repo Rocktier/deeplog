@@ -9,6 +9,12 @@ import DeeplogCore
 final class LiveActivityController {
     private var activity: Activity<DeeplogSessionAttributes>?
 
+    /// ActivityKit 的 `Activity` 未声明 Sendable，但其更新/结束由系统串行调度。
+    /// 用显式容器跨并发域传递，避免 Swift 6 严格并发检查误报数据竞争。
+    private struct SendableActivity: @unchecked Sendable {
+        let value: Activity<DeeplogSessionAttributes>
+    }
+
     var isEnabled: Bool {
         ActivityAuthorizationInfo().areActivitiesEnabled
     }
@@ -54,8 +60,9 @@ final class LiveActivityController {
             accumulatedSeconds: accumulatedSeconds,
             lastResumedAt: lastResumedAt
         )
+        let boxed = SendableActivity(value: activity)
         Task { @MainActor in
-            await activity.update(.init(state: state, staleDate: nil))
+            await boxed.value.update(.init(state: state, staleDate: nil))
         }
     }
 
@@ -66,9 +73,10 @@ final class LiveActivityController {
             accumulatedSeconds: finalSeconds,
             lastResumedAt: nil
         )
-        Task { @MainActor in
-            await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
-        }
+        let boxed = SendableActivity(value: activity)
         self.activity = nil
+        Task { @MainActor in
+            await boxed.value.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
+        }
     }
 }
