@@ -149,7 +149,7 @@ struct PracticeTodayIntent: AppIntent {
 }
 
 struct DeeplogShortcuts: AppShortcutsProvider {
-    var body: some AppShortcuts {
+    static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartPracticeIntent(),
             phrases: [
