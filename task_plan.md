@@ -72,6 +72,7 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 - [x] **P1 Live Activity**：修 `Date()...end` 倒序必崩（双向钳制）；minimal 补时间；compact 去掉 maxWidth:44；结束态 `.default` 留回顾卡
 - [x] **P1 Widget 三尺寸**：小=今日 / 中=今日+7 天柱+Start 深链 / 大=进度环+最近三条+7 天条；组件跟随 App 主题
 - [x] **P1 到点通知**：`DeepModeNotifier`，权限在 Deep Mode 配置 sheet 里问
+- [x] **P1 完成态视觉**：对勾改 `CheckmarkShape`（Path，笔画 12 与环等宽，占内径约一半）+ 环画完后淡入；设计稿 1:1 复用同一组坐标
 - [ ] **P2** 里程碑一行字 / 洞察深化 / 分享第二入口
 - [ ] **P3** Dynamic Type、空状态、长列表性能、触觉一致性
 - [ ] 三个待拍板项见规划文档第 8 节（暂按「乙：继续走 + 标记中断」实现）

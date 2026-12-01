@@ -1,5 +1,62 @@
 # Progress Log
 
+## Session: 2026-12-01（1.1 + IAP 提审 → 1.2 首批落码 → 对勾返工）
+
+### 1.1 + IAP 提审成功（10:47，提交记录 2 个项目）
+- ASC：`iOS 1.1 / 党磊 / 2 个项目 / 等待审核`，`Deeplog Pro` 同步「正在等待审核」。
+  组成 = 版本 1.1（build 4，run `46559817520`）+ 非消耗 IAP `com.rocktier.deeplog.pro`。
+- **破局关键：卡了两天的「协议更新」空弹窗根本不是协议问题**（详见 HANDOFF 三-A 提审顺序陷阱）
+  - 诱因一：草稿提交里**先放了 App 版本**，IAP 的「添加以供审核」就点不动 → 只弹空壳
+  - 诱因二：**中文界面缺字符串**，那个框正文渲染成空 `<p>`（`htmlLen: 921`）
+  - 解法：移除版本清空草稿 → 切 `en-US` 先加 IAP（创建新提交） → 再加版本（选**已有**草稿） → 提交
+  - 外部佐证：Apple 开发者论坛 thread 841767（App Store Connect Engineer 同构步骤）
+  - 教训：ASC 中文界面弹空白框，先切 en-US 重载，别浪费轮次查协议
+- 小坑：草稿面板「删除」按钮零尺寸（hover 才显形）→ 先 `page.hover("text=iOS App 1.1")` 再点
+
+### 1.2 分批落码（规划见 `docs/plans/2026-12-01-deeplog-v1.2-experience-plan.md`，第 10 节实施记录）
+**P0 数据可信（让记录说真话）**
+- `PracticeSession.leftAppAt` 事实字段（SwiftData 轻量迁移）；`TimerEngine.deepModeDeadline / autoFinishDate / isInterrupted`
+- `AppModel.autoFinishDeepModeIfNeeded` 在 ticker / 回前台 / 冷启动三处收尾，**按承诺时刻裁掉超时部分**
+- `handleBackground()` 写 `leftAppAt`：「离开 App 即中断」从「累计 × 0.98 倒推」变成读事实字段，文案与代码终于一致
+- 连带问题：会话结束会让 `runningSession` 变 nil、TimerView 把人踢回 Home，完成态来不及看 →
+  新增 `DeepModeCompletionView`，由 `justCompletedDeepMode` 驱动（数据已落盘，界面只负责展示）
+
+**P1 在场感**
+- `DeepModeNotifier`：到点本地通知，权限在 Deep Mode 配置 sheet 里问（不在启动时弹）
+- Live Activity：修 `Date()...end` **倒序必崩**（实测 `Fatal error: Range requires lowerBound <= upperBound`，
+  挂的是扩展进程 → 灵动岛当场消失）；minimal 态补时间；compact 去掉 `maxWidth: 44`；结束态 `.default` 留回顾卡
+- 桌面组件三尺寸：小=项目+今日 / 中=今日+7 天柱+**Start 一键开练**（四步压成一步）/ 大=进度环+最近三条+7 天条
+- 组件跟随 App 主题（`ThemeController` 把主题镜像到 App Group）；`deeplog://start` 深链
+- 偏差：中尺寸 Start 用**深链**而非 `Button(intent:)` —— AppIntents 定义在 App target（依赖 SwiftData 仓库），
+  widget 拿不到；要共享得先把持久化层下沉成 package。深链体验等价，intent 版延后
+
+**CI widget-compile job（三次踩坑后成型）**
+- ① `xcodegen --project` 目标目录须先存在
+- ② 只编 `-target DeeplogWidget` **不构建 SwiftPM 包依赖**（`unable to resolve module dependency: DeeplogCore`）→ 改编 App scheme
+- ③ `info.path` 相对 spec 所在目录解析，工程输出到别处会找不到 Info.plist →
+  改在**仓库根**生成 `DeeplogWidgetPreview.xcodeproj`（另起工程名，不覆盖正式工程）
+- 终态：`scripts/patch_widget_spec.py` 还原注释 → 编 App scheme → **断言 `PlugIns/DeeplogWidget.appex` 存在**
+  → 打印 `com.rocktier.deeplog.widget` / `com.apple.widgetkit-extension`
+
+**设计稿 + 对勾返工**
+- OpenPencil 出图 `docs/design/2026-12-01-v1.2-widget-completion.{png,fig,html}`（可重渲染）
+- 用户指出完成态对勾偏小 → 44pt SF Symbol 在 160 环里只占内径两成、笔画细于环一半
+- 改法：**不放字号**（symbol 笔画宽度固定，放大后仍只有环一半粗）→ 改 Path 画，笔画 12 与环等宽，占内径约一半；
+  设计稿 SVG 与代码 `CheckmarkShape` **同一组坐标 1:1**（`M48 82 L69 103 L114 53`，160 画布）
+- 时序：环 0.6s trim 画完 → 对勾 delay 0.42s 淡入（原来是与环同时硬出现）
+- 对比图 `docs/design/2026-12-01-checkmark-before-after.png`
+
+**OpenPencil 三条经验**：`--no-icon-names` 跳过 iconify 索引（否则 60s 超时）；
+渲染器无 CJK 字形（中文全方块，稿子文案一律英文）；导出按内容包围盒取景（须用固定尺寸 `#canvas` + `overflow:hidden`）
+
+**环境限制**：本机只有 Command Line Tools（`xcode-select` 指向 CLT，无 iOS SDK / 无模拟器）→
+iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swiftc -parse` 逐文件过
+
+### 待办（外部条件卡住）
+- `com.rocktier.deeplog.widget` App ID 注册 + App Groups `group.com.rocktier.deeplog`（**账号操作，我做不到**）
+- 1.1 手动/自动发布未核对（1.0 存量用户的 IAP 修复靠它）——浏览器空间当时被用户接管
+- 付费链路实跑（购买/恢复/试用到期）：需 CI 模拟器或真机
+
 ## Session: 2026-11-29/30（收尾 · 🎉 1.0 已提交审核）
 
 ### ASC 四个必填项全部清零
@@ -337,25 +394,38 @@
 
 ## Test Results
 
+最近一次全量验证：CI run `46581914571`（2026-12-01 13:18，commit `9578184`）
+
 | Test | Input | Expected | Actual | Status |
 |------|-------|----------|--------|--------|
-| — | — | — | — | 尚未进入实现阶段 |
+| CoreTests（纯 Swift，无 XCTest） | `swift run --disable-sandbox CoreTests` | 全通过 | **36 passed, 0 failed** | ✅ |
+| DataTests | `swift run --disable-sandbox DataTests` | 全通过 | **26 passed, 0 failed** | ✅ |
+| 主 App 编译 | `xcodebuild build -scheme DeeplogApp`（模拟器不签名） | BUILD SUCCEEDED | BUILD SUCCEEDED | ✅ |
+| Widget 扩展编译 + 嵌入 | `scripts/verify-widget-compile.sh` | appex 存在于 `PlugIns/` | `com.rocktier.deeplog.widget` / `com.apple.widgetkit-extension` | ✅ |
+| 付费链路（购买/恢复/试用到期） | StoreKit 本地配置，模拟器 | 三条路径走通 | **未跑**（本机无 iOS SDK/模拟器） | ⬜ |
+| 真机（后台计时恢复 / CloudKit 双设备 / 通知 / 灵动岛） | TestFlight | — | **未跑** | ⬜ |
 
 ## Error Log
 
 | Timestamp | Error | Attempt | Resolution |
 |-----------|-------|---------|------------|
 | 2026-11-27 16:45 | 目录名大小写不一致 | 1 | 以实际 `Deeplog` 为准 |
+| 2026-12-01 01:41 | ASC「添加以供审核」只弹空壳「协议更新」框 | 4（反复查协议、银行账户、W-8BEN 全正常） | 不是协议问题：①草稿里已有版本会挡住 IAP ②中文界面缺串。移除版本→切 en-US 先加 IAP→再加版本 |
+| 2026-12-01 04:58 | `xcodegen --project` 报目录不存在 | 1 | 先 `mkdir -p` |
+| 2026-12-01 05:00 | widget 校验 `unable to resolve module dependency: 'DeeplogCore'` | 1 | 只编 `-target` 不构建 SwiftPM 依赖 → 改编 App scheme |
+| 2026-12-01 05:05 | `INFOPLIST_FILE` 指向不存在的路径 | 1 | `info.path` 相对 spec 目录解析 → 工程改在仓库根生成，另起名 `DeeplogWidgetPreview` |
+| 2026-12-01 11:40 | `DeepModeView` 里 `Date()...end` 倒序 → `Range requires lowerBound <= upperBound` | 1（最小用例复现） | 双向钳制：超时改显示 `+mm:ss`，不再构造倒序区间 |
+| 2026-12-01 13:09 | 完成态对勾视觉偏小 | 2（放大字号 → 笔画仍细） | 弃 SF Symbol，改 Path，笔画与环等宽 |
 
 ## 5-Question Reboot Check
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 1 末尾，准备进入 Phase 2 设计门槛 |
-| Where am I going? | Phase 2 设计 → Phase 3 实现计划 → Phase 4 编码 → Phase 5 测试 → Phase 6 上架 |
-| What's the goal? | 从 0 构建 Deeplog iOS App，第一阶段交付可上架 MVP |
-| What have I learned? | 见 findings.md（两份报告核心 + 命名决策） |
-| What have I done? | 见上方 Phase 1 日志 |
+| Where am I? | Phase 8（1.2「在场感」）已落第一批；1.1 + IAP 在审。HEAD `a9dded1` |
+| Where am I going? | 等 1.1 过审验证 IAP → 1.2 补 P2/P3 → App ID 注册后放开 widget target 出 1.2 包 |
+| What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
+| What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
+| What have I done? | 1.1+IAP 提审成功；P0 数据可信与 P1 在场感落码；CI 加 appex 断言防第四次假绿 |
 
 ---
 
