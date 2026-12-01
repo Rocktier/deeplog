@@ -3,21 +3,21 @@
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
 > 更新于 2026-11-30 凌晨（Phase 2 首批落码 + ASC 提审卡在四个必填项）。git HEAD：`b10e6ed` 及之后。
 
-## 三-A、ASC 提审现状（🎉 已提交，等 48h 审核结果）
+## 三-A、当前发布状态（2026-12-01 核实）
 
-**iOS App 1.0（build 1.0 (3)）+ IAP Deeplog Pro 已于 2026-11-30 提交审核，状态 = 等待审核。**
-四个必填项清零过程：
-1. **定价** ✅ ASC API（POST appPriceSchedules 201，免费 point USA 基准 174 地区跟随）
-2. **版权字段** ✅ ASC API（PATCH appStoreVersions copyright）
-3. **内容版权** ✅ UI 对话框（声明：不包含第三方内容）
-4. **隐私发布** ✅ 发布按钮已点（标签 = 未收集数据）
+**1.0 已过审并上架**：ASC 状态「可分发」，美区 App Store 已上线（`version 1.0`、免费下载、2026-11-30T21:16Z 发布、iOS 17+）；中国区按设计无上架。
 
-提审时注意：What's New 走 API 被锁（STATE_ERROR）——新版 ASC 把它挪进了「添加以供审核」向导；
-1.0 未填（可选项），**1.1 提审时必须在向导里填**。
+**⚠️ 1.0 提交里只有 build 一个项目，IAP 从未进审核。** 实测 `Deeplog Pro` 状态一直是「准备提交」，提交详情只有 `1.0 (3)`。ASC 硬规则：**首个非消耗型 IAP 必须随新 App 版本提交**，1.0 已发布且无草稿版本 → IAP 无法单独提交（点「添加以供审核」只弹空壳「协议更新」弹窗；协议/银行/税务均正常，不是协议问题）。结果：App 免费可用，但付费墙点购买会失败。
 
-其余全部就绪：文案五字段（Grok 定稿）✅ 审核备注/联系信息 ✅ 类别（效率+生活）✅ 年龄分级 4+ ✅
-隐私政策 URL（rocktier.com/privacy/deeplog）✅ 截图 6 张（1206×2622 正确顺序）✅ IAP 截图+备注 ✅
-build 3 已挂版本 ✅ 竖屏/合规豁免 ✅
+**正在出 1.1 修复**：版本 1.1 + build 4（`CFBundleVersion=4`）已于 2026-12-01 上传 ASC（run `46559817520`，ARCHIVE/EXPORT/UPLOAD 全成功）。下一步：build 4 处理完 → ASC 建 1.1 版本挂 build 4 → 把 `Deeplog Pro` 加入该次提交 → **What's New 必须在提审向导里填** → 提交。
+
+**IAP 审核截图已补传**：`11-paywall.png`（1320×2868）已上传并持久化（刷新后 URL 为 mzstatic CDN）。备注与附件现已一致。
+
+### CI 假绿教训（已修）
+`ci.yml` 的 build 步骤原先 `xcodebuild | tail -40` 缺 `set -o pipefail`，编译失败被 tail 的 0 退出码掩盖 → Phase 2 代码长期「假绿」。已加 pipefail 并放宽 tail 到 200。修完后暴露并修复 4 处真实编译错误（LiveActivityController 默认参数/缺参、AppShortcutsProvider 签名、Activity 非 Sendable 的 Swift 6 并发）。
+
+### 1.1 已移除 Widget Extension
+`com.rocktier.deeplog.widget` 未在 Developer Portal 注册，CI 无法自动建 profile，archive 报 `No profiles found`。project.yml 中该 target 已整块注释（标 `[1.1 disabled]`），scheme/依赖同步移除。**1.2 前需在 developer.apple.com 注册该 App ID 并启用 App Groups，再取消注释恢复。**
 
 ### ASC/Ego 经验（今晚实测新增）
 - 新 ASC 用 shadow DOM + react-aria：普通 querySelector 找不到元素（快照能穿透）→ 交互前
