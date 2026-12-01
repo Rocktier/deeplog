@@ -59,6 +59,7 @@ targets:
         # Deep Mode / 会话的锁屏与灵动岛（ActivityKit）
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: false
+        CFBundleShortVersionString: "1.0.1"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements
