@@ -52,10 +52,28 @@
 **环境限制**：本机只有 Command Line Tools（`xcode-select` 指向 CLT，无 iOS SDK / 无模拟器）→
 iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swiftc -parse` 逐文件过
 
+### 付费链路：先单元测状态机，再 UI 点按钮（run `46592824448` → `46602699276`）
+- **单元测试**（`DeeplogTests/StoreKitEntitlementTests`，host = App）：用 `SKTestSession` 加载本地
+  `Configuration.storekit`，不需要 ASC 沙盒账号。`Executed 8 tests, with 3 skipped and 0 failures`。
+  5 条通过：产品加载 + $6.99 + NonConsumable、新装 trialing、第 3 天边界、4 天 expired、无交易+过期锁定。
+  3 条 skip：购买后解锁 / 重启保持 / 重装恢复——卡在 `SKTestSession.buyProduct` 抛 `notEntitled`
+  （Apple FB23566876，iOS 26 模拟器 bug，26.6 真机已修）。**没为迁就 bug 改期望值**，标「未验」。
+- **UI 测试**（`DeeplogUITests/PaywallTapUITests`，本轮新增）：开屏直达付费墙（`-uiTestPaywall`）
+  → 点 `paywall-buy` → 15 秒内出现**任一**可观测反馈且 App 未崩即通过。三选一：StoreKit 确认框 /
+  购买失败 alert / 墙自动关闭（购买成功会 dismiss）。实测落点 `system-sign-in`（点了弹系统登录框），
+  1 passed / 24.3s。
+- **两条环境事实**（都是实测得出，不是推断）：
+  1. `xcodebuild test` 走 TestAction，scheme 的 `storeKitConfiguration` 挂在 LaunchAction 上，
+     **不传给被测 App** → app 进程里 `Product.products(for:)` 拿不到商品，付费墙落到 restore 分支。
+     单元测试能读到商品，是因为它自己用 `SKTestSession` 显式加载了配置。
+  2. 所以 UI 那条只能证明「点击链路通」，**不证明买到**。真购买仍归真机沙盒。
+- 定位靠 id 不靠文案：按钮文案会随 `store.product` 在 "Unlock for $6.99" / "Unlock Deeplog Pro" 之间跳，
+  `PaywallView` 两个分支都挂了 `accessibilityIdentifier("paywall-buy")`。
+
 ### 待办（外部条件卡住）
 - `com.rocktier.deeplog.widget` App ID 注册 + App Groups `group.com.rocktier.deeplog`（**账号操作，我做不到**）
 - 1.1 手动/自动发布未核对（1.0 存量用户的 IAP 修复靠它）——浏览器空间当时被用户接管
-- 付费链路实跑（购买/恢复/试用到期）：需 CI 模拟器或真机
+- 真机沙盒四项必验：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化
 
 ## Session: 2026-11-29/30（收尾 · 🎉 1.0 已提交审核）
 
@@ -394,7 +412,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 
 ## Test Results
 
-最近一次全量验证：CI run `46581914571`（2026-12-01 13:18，commit `9578184`）
+最近一次全量验证：CI run `46602699276`（2026-12-01 16:05，commit `03ad8ee`）
 
 | Test | Input | Expected | Actual | Status |
 |------|-------|----------|--------|--------|
@@ -404,6 +422,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 | Widget 扩展编译 + 嵌入 | `scripts/verify-widget-compile.sh` | appex 存在于 `PlugIns/` | `com.rocktier.deeplog.widget` / `com.apple.widgetkit-extension` | ✅ |
 | 付费链路：产品配置 + 试用三态 + 无交易锁定 | CI 模拟器 + `SKTestSession` 本地 `.storekit` | 全通过 | 5 条通过（CI `46592824448`，`TEST SUCCEEDED`） | ✅ |
 | 付费链路：购买后解锁 / 重启保持 / 重装恢复 | 同上，需程序化造交易 | 3 条通过 | **3 条 skipped**：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机 iOS 26.6 已修） | ⚠️ 待真机 |
+| 付费墙点击链路（UI） | CI 模拟器 + `-uiTestPaywall` 直达付费墙 → 点 `paywall-buy` | 15s 内有任一可观测反馈且不崩 | **1 passed（24.3s）**，落点 `system-sign-in`（CI `46602699276`）。点了弹系统登录框 = 点击链路通；买到与否不在本条范围 | ✅ |
 | 真机（后台计时恢复 / CloudKit 双设备 / 通知 / 灵动岛） | TestFlight | — | **未跑** | ⬜ |
 
 ## Error Log
@@ -424,7 +443,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2「在场感」）已落第一批；1.1 + IAP 在审。HEAD `a9dded1` |
+| Where am I? | Phase 8（1.2「在场感」）已落第一批；1.1 + IAP 在审。HEAD `03ad8ee` |
 | Where am I going? | 等 1.1 过审验证 IAP → 1.2 补 P2/P3 → App ID 注册后放开 widget target 出 1.2 包 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |

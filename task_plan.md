@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task 全绿，CI run 46120368374）**；下一阶段 Phase 5（测试 & 真机验证）待 Xcode 安装/真机
+Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码，付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；P2/P3 待做。1.1 + IAP 在审
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -66,6 +66,7 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 - [x] **P0 数据可信**：Deep Mode 到点自动结束（`TimerEngine.autoFinishDate` + ticker/前台/启动三处收尾，裁到承诺时刻）
 - [x] **P0 数据可信**：`PracticeSession.leftAppAt` 落地，「离开即中断」文案与代码一致（老数据退化为「没练满」兜底）
 - [x] **P0 付费可用（模拟器已跑）**：新增 `DeeplogTests` + CI `storekit-test` job。5 条通过（产品加载/试用三态/无交易锁定），3 条 skipped（购买后解锁、重启保持、重装恢复）—— `SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机已修），留给真机沙盒
+- [x] **P0 付费可用（UI 点击）**：`PaywallTapUITests` 开屏直达付费墙（`-uiTestPaywall`）→ 点 `paywall-buy` → 15 秒内任一可观测反馈且不崩即通过；实测落点 `system-sign-in`，1 passed / 24.3s（CI `46602699276`）。**只证明点击链路，不证明买到**——`xcodebuild test` 走 TestAction，scheme 的 StoreKit 配置挂在 LaunchAction 上不传给 App，商品读不到
 - [ ] **P0 发布**：确认 1.1 是手动还是自动发布（1.0 存量用户的 IAP 修复靠这一步）— 浏览器空间被用户接管，待续
 - [ ] **P1 恢复 Widget Extension**：注册 `com.rocktier.deeplog.widget` App ID（账号操作）→ 取消 project.yml 注释
 - [x] **P1 CI appex 断言**：`scripts/verify-widget-compile.sh` 还原注释→编 App scheme→断言 `PlugIns/DeeplogWidget.appex`
@@ -137,6 +138,8 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 | 页面代码前先 OpenPencil 设计稿多轮打磨 | 用户 2026-11-28 决定：避免全部写完后返工；数据/状态层不受影响先行 |
 | 所有用户可见文案（含无障碍标签）用英文 | 面向海外市场；计划示例里的中文 a11y 标签视为占位 |
 | App target 设 SWIFT_VERSION 6.0 | 与子包（tools 6.0）一致；让 CI 提前暴露并发问题 |
+| UI 测试只断言付费墙点击链路，不断言买到 | `xcodebuild test` 走 TestAction，scheme 的 `storeKitConfiguration` 挂在 LaunchAction，不传给被测 App → app 进程读不到商品。要硬断言买到，得把 `.storekit` 塞进 app 进程（改产品代码）或上真机。三选一反馈判定（确认框 / 失败 alert / 墙关闭）在任何环境都能通过，且点击链路一断就会失败 |
+| 付费墙按钮定位用 `accessibilityIdentifier`，不用文案 | 按钮文案随 `store.product` 是否加载在 "Unlock for $6.99" / "Unlock Deeplog Pro" 之间跳，用文案定位必然随环境飘 |
 
 ## Errors Encountered
 

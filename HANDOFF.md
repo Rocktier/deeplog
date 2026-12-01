@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-01 13:20（1.1 + IAP 仍在审核；1.2 第一批已落码，CI 全绿）。git HEAD：`9578184` 及之后。
+> 更新于 2026-12-01 16:10（1.1 + IAP 仍在审核；1.2 第一批已落码，CI 全绿）。git HEAD：`03ad8ee` 及之后。
 
 ## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
 
@@ -26,6 +26,14 @@
   - 查证：Apple 论坛 thread 836842 + 反馈 **FB23566876**，Apple 工程师确认在 iOS 26.6 **真机**修复、模拟器仍坏。**不是我们的代码问题**，所以没改期望值去迁就，改成 `XCTSkip` 明确标「未验」。
   - 真机沙盒必验清单：① 付费墙购买成功并解锁 ② 卸载重装后「恢复购买」解锁 ③ 试用 3 天到期后重新拦住 ④ 退款后 entitlement 变化
 - 另一个坑：`product.purchase()` 在单元测试里会等系统确认 sheet（`disableDialogs` 在 Xcode 26 上没抑制住），挂到 2 分钟超时。所以测试只断言自己的判定逻辑，不驱动 Apple 的 UI；购买弹框那条路要么走 UI 测试，要么真机。
+
+### 付费墙点击链路（UI，2026-12-01 加，CI run `46602699276`）
+
+`DeeplogUITests/PaywallTapUITests`：开屏直达付费墙（`-uiTestPaywall`）→ 点 `paywall-buy` → 断言 15 秒内出现**任一**可观测反馈且 App 未崩。三选一都算通过：StoreKit 确认框 / 购买失败 alert / 付费墙自己关闭（购买成功会 dismiss）。
+
+**落点实测 `system-sign-in`**：模拟器无 ASC 账号，点了之后弹系统登录框。这顺带证实了一条环境事实——**`xcodebuild test` 走 TestAction，而 scheme 的 `storeKitConfiguration` 挂在 LaunchAction 上，不传给被测 App**，所以 app 进程里 `Product.products(for:)` 拿不到商品，付费墙落到 restore 分支（按钮文案是 "Unlock Deeplog Pro" 而非 "Unlock for $6.99"）。unit test 能读到商品，是因为它自己用 `SKTestSession` 显式加载了配置。
+
+由此：这条测试证明「按钮点得到、点了会进 StoreKit、有用户可见反馈、没崩」，**不证明买到**。真购买仍归下面的真机沙盒四项。购买按钮的文案会随 `store.product` 是否加载而变，所以 `PaywallView` 两个分支都挂了 `accessibilityIdentifier("paywall-buy")`，测试不依赖文案。
 
 ## 三-A、当前发布状态（2026-12-01 核实）
 
@@ -195,6 +203,10 @@ gh run view <run-id> --log-failed
 # 纯 Swift 测试
 swift run --package-path Packages/DeeplogCore CoreTests
 swift run --package-path Packages/DeeplogData DataTests
+# 付费墙点击 UI 测试（要模拟器；本机无 Xcode 就跑 CI 的 storekit-test job）
+xcodebuild test -project Deeplog.xcodeproj -scheme DeeplogApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -only-testing:DeeplogUITests/PaywallTapUITests
 # 工程生成（改 project.yml 后必跑）
 xcodegen generate --spec project.yml
 # 推送（网络不稳时）
