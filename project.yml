@@ -19,6 +19,7 @@ schemes:
       targets:
         DeeplogApp: all
         DeeplogUITests: [test]
+        DeeplogTests: [test]
     run:
       config: Debug
       # StoreKit 本地测试配置：模拟器即可验证购买/试用/恢复（无需 ASC 沙盒）
@@ -27,6 +28,7 @@ schemes:
       config: Debug
       targets:
         - DeeplogUITests
+        - DeeplogTests
 
 targets:
   DeeplogApp:
@@ -134,6 +136,26 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.uitests
         TEST_TARGET_NAME: DeeplogApp
         GENERATE_INFOPLIST_FILE: YES
+
+  # 付费链路单元测试（StoreKitTest）。与 UI 走查互补：这里断言状态机，
+  # UI 那边断言看得见的界面。.storekit 必须随 bundle 打包，
+  # 否则 SKTestSession(configurationFileNamed:) 找不到配置。
+  DeeplogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogTests
+      - path: Configuration.storekit
+        buildPhase: resources
+    dependencies:
+      - target: DeeplogApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeeplogApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeeplogApp"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 
 # NOTE: DeeplogWidget (app_extension) is generated here. CI installs the full
 # xcodegen via brew; only the old stripped 2.46 build on the original Mac

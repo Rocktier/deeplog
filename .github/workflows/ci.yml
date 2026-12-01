@@ -83,6 +83,52 @@ jobs:
           name: appstore-screenshots
           path: screenshots
 
+  storekit-test:
+    # 付费链路实跑：购买 / 恢复购买 / 试用到期。
+    # StoreKitTest 的本地 Configuration.storekit 让模拟器不需要 ASC 沙盒账号，
+    # 就能走通 StoreManager 里 StoreKit 2 的真实代码路径（product.purchase()、
+    # Transaction.currentEntitlements）。断言的是状态机，不是界面。
+    # 本机只有 Command Line Tools，所以这条只能在这里跑。
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        run: |
+          RUNTIME_ID=$(xcrun simctl list runtimes -j | jq -r '.runtimes | map(select(.identifier | test("SimRuntime[.]iOS-"))) | sort_by(.version) | last | .identifier')
+          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 Pro Max (" | sed 's/.*(//; s/)//')
+          # 兜底：runner 镜像换代后机型名可能变，取最后一个 iPhone 机型
+          [ -z "$DEVICE_TYPE" ] && DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.name | test("^iPhone"))] | last | .identifier')
+          echo "runtime=$RUNTIME_ID device=$DEVICE_TYPE"
+          UDID=$(xcrun simctl create "ci-storekit" "$DEVICE_TYPE" "$RUNTIME_ID")
+          xcrun simctl bootstatus "$UDID" -b
+          echo "SIM_NAME=ci-storekit" >> "$GITHUB_ENV"
+
+      - name: Run StoreKit entitlement tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -only-testing:DeeplogTests \
+            -resultBundlePath TestResults.xcresult \
+            | tail -80
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storekit-test-results
+          path: TestResults.xcresult
+          if-no-files-found: ignore
+
   widget-compile:
     # widget 扩展 target 在 1.1 被整块注释掉的（App ID 未注册 → archive 拿不到 profile），
     # 所以 Sources/DeeplogWidget 这批源码在 CI 里从未被编译过。
