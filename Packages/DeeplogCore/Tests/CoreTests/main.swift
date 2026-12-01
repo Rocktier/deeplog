@@ -177,4 +177,102 @@ do {
     )
 }
 
+// MARK: - Deep Mode 承诺：到点收尾与中断判定
+//
+// 这两条是 1.2 的地基：记录必须等于事实。
+// 到点不收尾 → 用户练 45 分钟放下手机，记录变成几小时；
+// 中断靠「练没练满」推断 → 与界面文案「离开 App 即中断」对不上。
+
+do {
+    print("[DeepMode]")
+
+    let start = Date(timeIntervalSince1970: 1_700_000_000)
+    let deep = PracticeSession(
+        projectId: UUID(),
+        startedAt: start,
+        accumulatedSeconds: 0,
+        lastResumedAt: start,
+        deepMode: true,
+        plannedMinutes: 45
+    )
+
+    let deadline = TimerEngine.deepModeDeadline(of: deep)
+    TestRunner.check(
+        deadline == start.addingTimeInterval(45 * 60),
+        "承诺结束时刻 = startedAt + plannedMinutes"
+    )
+
+    TestRunner.check(
+        TimerEngine.deepModeDeadline(
+            of: PracticeSession(projectId: UUID(), startedAt: start, deepMode: false)
+        ) == nil,
+        "普通会话没有承诺时刻"
+    )
+
+    // 未到点：不收尾
+    TestRunner.check(
+        TimerEngine.autoFinishDate(of: deep, at: start.addingTimeInterval(44 * 60)) == nil,
+        "承诺时刻之前不自动收尾"
+    )
+    // 刚过点：裁到承诺时刻，而不是「此刻」
+    TestRunner.check(
+        TimerEngine.autoFinishDate(of: deep, at: start.addingTimeInterval(46 * 60))
+            == start.addingTimeInterval(45 * 60),
+        "越过承诺时刻后按承诺时刻收尾（不记超时部分）"
+    )
+    // 隔天回来看：仍然只记 45 分钟
+    TestRunner.check(
+        TimerEngine.autoFinishDate(of: deep, at: start.addingTimeInterval(20 * 3600))
+            == start.addingTimeInterval(45 * 60),
+        "隔很久再回前台，收尾时刻仍是承诺时刻"
+    )
+    // 暂停后很晚才恢复：结束时刻不得早于运行段起点
+    var lateResume = deep
+    lateResume.lastResumedAt = start.addingTimeInterval(50 * 60)
+    TestRunner.check(
+        TimerEngine.autoFinishDate(of: lateResume, at: start.addingTimeInterval(55 * 60))
+            == start.addingTimeInterval(50 * 60),
+        "结束时刻不早于当前运行段起点（避免负时长）"
+    )
+
+    // 中断判定：事实字段优先
+    var leftApp = deep
+    leftApp.leftAppAt = start.addingTimeInterval(5 * 60)
+    leftApp.accumulatedSeconds = 45 * 60
+    TestRunner.check(
+        TimerEngine.isInterrupted(leftApp),
+        "练满承诺时长但中途离开过 App → 仍标记中断（与文案一致）"
+    )
+
+    var stayed = deep
+    stayed.accumulatedSeconds = 45 * 60
+    TestRunner.check(
+        !TimerEngine.isInterrupted(stayed),
+        "全程没离开且练满 → 不标记中断"
+    )
+
+    var endedEarly = deep
+    endedEarly.accumulatedSeconds = 10 * 60
+    TestRunner.check(
+        TimerEngine.isInterrupted(endedEarly),
+        "老数据无 leftAppAt 时退化为「没练满」推断"
+    )
+
+    TestRunner.check(
+        !TimerEngine.isInterrupted(
+            PracticeSession(projectId: UUID(), accumulatedSeconds: 60, deepMode: false)
+        ),
+        "普通会话永不标记中断"
+    )
+
+    // leftAppAt 的 Codable 往返（CloudKit 同步与跨进程传递都靠它）
+    do {
+        let data = try JSONEncoder().encode(leftApp)
+        let decoded = try JSONDecoder().decode(PracticeSession.self, from: data)
+        TestRunner.check(decoded.leftAppAt != nil, "leftAppAt Codable 往返")
+    } catch {
+        TestRunner.check(false, "leftAppAt 编解码抛错: \(error)")
+    }
+}
+
 TestRunner.finish()

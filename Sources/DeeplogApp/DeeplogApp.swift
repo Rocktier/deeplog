@@ -70,6 +70,21 @@ struct DeeplogApp: App {
                     break
                 }
             }
+            .onOpenURL { url in
+                handleDeepLink(url)
+            }
+        }
+    }
+
+    /// deeplog://start —— 桌面小组件的中尺寸「Start」按钮。
+    /// 把「解锁→找 App→进项目→点开始」四步压成一步。
+    private func handleDeepLink(_ url: URL) {
+        guard url.scheme == "deeplog", url.host == "start", let model = appModel else { return }
+        Task {
+            if model.runningSession == nil, let project = model.currentProject {
+                await model.startTimer(for: project)
+            }
+            model.wantsTimerPresented = true
         }
     }
 }

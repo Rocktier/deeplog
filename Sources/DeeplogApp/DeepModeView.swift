@@ -3,8 +3,9 @@ import SwiftUI
 import DeeplogUI
 
 /// Deep Mode 全屏：承诺时长倒计时环 + focus 行 + End early。
-/// 无暂停（R1Q5）；完成时刻 = 环收拢为 ✓ + 一行投入陈述 + 轻触觉（R1Q3，静音庆祝）。
-/// 中断 = 离开 App（scenePhase 处理），如实标注不惩罚。
+/// 无暂停（R1Q5）；到点由 AppModel 自动收尾（裁到承诺时刻），
+/// 界面随即切到 DeepModeCompletionView——完成态不再由本视图自己推断。
+/// 中断 = 离开 App（handleBackground 盖 leftAppAt 戳），如实标注不惩罚。
 struct DeepModeView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
@@ -12,7 +13,6 @@ struct DeepModeView: View {
     let session: PracticeSession
     var isPaused: Bool = false
 
-    @State private var completed = false
     @State private var showEndSheet = false
 
     private var plannedSeconds: Double {
@@ -41,15 +41,11 @@ struct DeepModeView: View {
 
             Spacer(minLength: 30)
 
-            if completed {
-                completionView
-            } else {
-                countdownView
-            }
+            countdownView
 
             Spacer()
 
-            if !completed {
+            VStack(spacing: 0) {
                 Button {
                     showEndSheet = true
                 } label: {
@@ -76,12 +72,6 @@ struct DeepModeView: View {
         .background(theme.background)
         .sheet(isPresented: $showEndSheet) {
             EndSheetView()
-        }
-        .onChange(of: remaining) { _, newValue in
-            if newValue <= 0 && !completed && !isPaused {
-                completed = true
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-            }
         }
     }
 
@@ -131,30 +121,104 @@ struct DeepModeView: View {
         }
     }
 
-    /// 完成态：✓ + 投入陈述 + Done（Ive/Rams：静音庆祝，无 confetti）。
-    private var completionView: some View {
-        VStack(spacing: 16) {
+    private var projectTitle: String {
+        app.projects.first { $0.id == session.projectId }?.title ?? ""
+    }
+}
+
+/// Deep Mode 完成态（到点自动收尾后由 TimerView 呈现）。
+/// ✓ + 投入陈述 + 中断如实标注 + Done。静音庆祝：无 confetti、无音效，只有一次轻触觉。
+struct DeepModeCompletionView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    let session: PracticeSession
+
+    @State private var ringDrawn = false
+
+    private var project: Project? {
+        app.projects.first { $0.id == session.projectId }
+    }
+
+    /// 记录下来的时长（到点收尾后等于承诺时长，提前结束则如实更短）。
+    private var minutes: Int {
+        max(1, Int((session.accumulatedSeconds / 60).rounded()))
+    }
+
+    private var interrupted: Bool {
+        TimerEngine.isInterrupted(session)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button {
+                    finish()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            Spacer(minLength: 20)
+
             ZStack {
                 Circle()
-                    .stroke(theme.accent.opacity(0.3), lineWidth: 10)
+                    .stroke(theme.accent.opacity(0.16), lineWidth: 12)
+                Circle()
+                    .trim(from: 0, to: ringDrawn ? 1 : 0)
+                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeOut(duration: 0.6), value: ringDrawn)
                 Image(systemName: "checkmark")
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(theme.accent)
             }
-            .frame(width: 140, height: 140)
+            .frame(width: 160, height: 160)
 
-            Text("\(session.plannedMinutes ?? 45) min invested")
+            Text("\(minutes) min invested")
                 .font(.title2.weight(.semibold))
-            if let focus = session.focus {
-                Text(focus)
+                .monospacedDigit()
+                .padding(.top, 28)
+
+            if let project {
+                Text(project.title)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+            }
+
+            if let focus = session.focus {
+                Text("Focus · \(focus)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.top, 10)
+            }
+
+            if interrupted {
+                Text("Interrupted · you left the app")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 10)
+            }
+
+            Spacer()
+
+            if let project {
+                Text("Total \(Format.hours(app.totalHours(of: project))) h in this project")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 18)
             }
 
             Button {
-                Task {
-                    await app.endTimer(note: nil)
-                }
+                finish()
             } label: {
                 Text("Done")
                     .font(.headline)
@@ -163,12 +227,25 @@ struct DeepModeView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
-            .padding(.top, 12)
+            .padding(.horizontal, 36)
+
+            Text("Saved to your record")
+                .font(.caption2)
+                .foregroundStyle(.secondary.opacity(0.6))
+                .padding(.top, 12)
+                .padding(.bottom, 28)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
+        .onAppear {
+            ringDrawn = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
 
-    private var projectTitle: String {
-        app.projects.first { $0.id == session.projectId }?.title ?? ""
+    private func finish() {
+        app.dismissCompletedDeepMode()
+        dismiss()
     }
 }
 
@@ -273,6 +350,11 @@ struct DeepModeSheet: View {
                 .padding(.vertical, 16)
         }
         .presentationDetents([.medium])
+        // 通知权限就在这个语境里问：用户此刻正准备一段承诺时长的专注，
+        // 「到点提醒」这句话才讲得通。权限被拒不影响计时。
+        .task {
+            await app.prepareDeepModeNotifications()
+        }
     }
 
     private func tierButton(_ label: String, minutes m: Int) -> some View {

@@ -18,6 +18,7 @@ final class ThemeController {
         lightTheme = Theme.resolved(d.string(forKey: "themeLight") ?? "green")
         darkTheme = Theme.resolved(d.string(forKey: "themeDark") ?? "midnight")
         followSystem = d.bool(forKey: "themeFollowSystem")
+        syncToWidget()
     }
 
     /// 按系统外观解析当前主题（followSystem 关闭时用 selected）。
@@ -35,10 +36,22 @@ final class ThemeController {
             darkTheme = theme
             UserDefaults.standard.set(theme.id, forKey: "themeDark")
         }
+        syncToWidget()
     }
 
     func setFollowSystem(_ on: Bool) {
         followSystem = on
         UserDefaults.standard.set(on, forKey: "themeFollowSystem")
+        syncToWidget()
+    }
+
+    /// 主题镜像到 App Group：桌面组件跑在扩展进程里，读不到 App 的 standard defaults。
+    /// 组件据此与 App 同色，而不是套一层无关的系统强调色。
+    private func syncToWidget() {
+        guard let shared = UserDefaults(suiteName: "group.com.rocktier.deeplog") else { return }
+        shared.set(selected.id, forKey: "widgetThemeSelected")
+        shared.set(lightTheme.id, forKey: "widgetThemeLight")
+        shared.set(darkTheme.id, forKey: "widgetThemeDark")
+        shared.set(followSystem, forKey: "widgetFollowSystem")
     }
 }

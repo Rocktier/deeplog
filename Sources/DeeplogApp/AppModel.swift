@@ -18,6 +18,9 @@ final class AppModel {
     private(set) var now: Date = Date()
     /// 最近一次持久化错误（视图据此弹提示）。nil = 一切正常。
     private(set) var lastError: String?
+    /// 刚完成的 Deep Mode（到点自动收尾后保留一次，供完成态界面展示）。
+    /// 只是展示状态，不参与统计；离开 App 或用户点 Done 时清空。
+    private(set) var justCompletedDeepMode: PracticeSession?
 
     /// 付费墙弹出语境（视图据此呈现 sheet）。enum + Identifiable 便于 sheet(item:)。
     enum PaywallContext: String, Identifiable {
@@ -27,6 +30,9 @@ final class AppModel {
         var id: String { rawValue }
     }
     var paywallContext: PaywallContext?
+    /// 外部入口（桌面小组件的「Start」深链）请求打开计时页。
+    /// HomeView 消费一次后置回 false，避免重复弹出。
+    var wantsTimerPresented = false
 
     // MARK: - Dependencies
 
@@ -37,6 +43,8 @@ final class AppModel {
     private var ticker: Task<Void, Never>?
     /// Deep Mode / 会话的锁屏与灵动岛（ActivityKit；增强能力，失败静默）。
     private let liveActivity = LiveActivityController()
+    /// Deep Mode 到点提醒（本地通知；权限被拒时静默跳过）。
+    private let notifier = DeepModeNotifier()
 
     init(
         projectRepository: any ProjectRepository,
@@ -55,7 +63,8 @@ final class AppModel {
 
     /// 启动 / 回到前台时调用：全量加载并刷新 now。
     /// 正在运行的会话（lastResumedAt != nil）无需特殊处理，
-    /// 展示层用新的 now 求值即自动还原真实时长（保持计时连续，不自动结束）。
+    /// 展示层用新的 now 求值即自动还原真实时长。
+    /// 但 Deep Mode 有承诺时刻：越过承诺时刻的会话在加载后立刻按承诺时刻收尾。
     func load() async {
         do {
             projects = try await projectRepository.allProjects()
@@ -64,20 +73,26 @@ final class AppModel {
             setLastError(error, context: "加载数据")
         }
         now = Date()
+        autoFinishDeepModeIfNeeded()
         syncTicker()
         updateWidgetSnapshot()
     }
 
     func handleForeground() {
         now = Date()
+        // 后台期间可能已越过承诺时刻（甚至进程被杀过）：回前台先收尾再刷新
+        autoFinishDeepModeIfNeeded()
         syncTicker()
     }
 
     func handleBackground() {
-        // 后台无 UI 可刷新，停掉 ticker；
-        // 计时本身靠绝对时间戳，回到前台自动还原。
+        // Deep Mode 运行中离开 App：记下事实（中断判定的依据）。计时本身继续走。
+        markLeftAppIfNeeded()
+        // 后台无 UI 可刷新，停掉 ticker；计时靠绝对时间戳，回前台自动还原。
         ticker?.cancel()
         ticker = nil
+        // 完成态只在本次前台生命周期内展示，离开后不再顶到计时页
+        justCompletedDeepMode = nil
     }
 
     // MARK: - Derived data
@@ -279,6 +294,7 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
+        notifier.cancel()
         liveActivity.start(
             projectTitle: project.title,
             focus: session.focus,
@@ -320,6 +336,10 @@ final class AppModel {
             plannedMinutes: minutes,
             startedAt: t
         )
+        // 到点提醒与到点收尾配套：数据不虚高（autoFinish），用户也知道该收手了
+        if let deadline = TimerEngine.deepModeDeadline(of: session) {
+            await notifier.schedule(projectTitle: project.title, minutes: minutes, at: deadline)
+        }
     }
 
     /// 暂停：运行段并入累计，会话保持打开（可恢复，未结束）。
@@ -336,7 +356,13 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
-        liveActivity.update(accumulatedSeconds: running.accumulatedSeconds, lastResumedAt: nil)
+        // 暂停后到点提醒会误导（表已经不走了），先撤；恢复时重排
+        notifier.cancel()
+        liveActivity.update(
+            accumulatedSeconds: running.accumulatedSeconds,
+            lastResumedAt: nil,
+            interrupted: TimerEngine.isInterrupted(running)
+        )
     }
 
     /// 恢复暂停中的会话（同项目的最近一个打开会话）。
@@ -368,8 +394,17 @@ final class AppModel {
                 plannedMinutes: open.plannedMinutes,
                 startedAt: open.startedAt,
                 accumulatedSeconds: open.accumulatedSeconds,
-                lastResumedAt: t
+                lastResumedAt: t,
+                interrupted: TimerEngine.isInterrupted(open)
             )
+            // Deep Mode 恢复：按承诺时刻重排到点提醒（已过期的会被守卫跳过）
+            if open.deepMode, let deadline = TimerEngine.deepModeDeadline(of: open) {
+                await notifier.schedule(
+                    projectTitle: project.title,
+                    minutes: open.plannedMinutes ?? 0,
+                    at: deadline
+                )
+            }
         }
     }
 
@@ -404,7 +439,13 @@ final class AppModel {
         now = t
         syncTicker()
         updateWidgetSnapshot()
-        liveActivity.end(finalSeconds: running.accumulatedSeconds)
+        notifier.cancel()
+        // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
+        liveActivity.end(
+            finalSeconds: running.accumulatedSeconds,
+            interrupted: TimerEngine.isInterrupted(running),
+            keepOnLockScreen: true
+        )
     }
 
     /// Discard（R2Q2）：运行中会话整条丢弃、不进统计；调用方先做系统级二次确认。
@@ -418,6 +459,8 @@ final class AppModel {
         sessions.removeAll { $0.id == running.id }
         syncTicker()
         updateWidgetSnapshot()
+        notifier.cancel()
+        // 丢掉的东西不该在锁屏留痕
         liveActivity.end(finalSeconds: 0)
     }
 
@@ -522,9 +565,69 @@ final class AppModel {
         updateWidgetSnapshot()
     }
 
+    // MARK: - Deep Mode 收尾与中断
+
+    /// 首次进 Deep Mode 前请求通知权限（不在 App 启动就弹）。
+    func prepareDeepModeNotifications() async {
+        await notifier.requestAuthorizationIfNeeded()
+    }
+
+    /// 用户看过完成态后清空（计时页 Done）。
+    func dismissCompletedDeepMode() {
+        justCompletedDeepMode = nil
+    }
+
+    /// Deep Mode 到点收尾：越过承诺时刻即按承诺时刻结束并落盘。
+    /// 裁掉超时部分——用户练完把手机放下，不该在统计里变成「练了一整天」。
+    private func autoFinishDeepModeIfNeeded() {
+        guard let running = runningSession,
+              let deadline = TimerEngine.autoFinishDate(of: running, at: now) else { return }
+        var finished = running
+        TimerEngine.end(&finished, at: deadline)
+        replace(finished)
+        justCompletedDeepMode = finished
+        ticker?.cancel()
+        ticker = nil
+        updateWidgetSnapshot()
+        notifier.cancel()
+        liveActivity.end(
+            finalSeconds: finished.accumulatedSeconds,
+            interrupted: TimerEngine.isInterrupted(finished),
+            keepOnLockScreen: true
+        )
+        persistInBackground(finished, context: "保存 Deep Mode")
+    }
+
+    /// 离开 App 时给运行中的 Deep Mode 盖中断戳（只记第一次）。
+    /// 计时继续走（无暂停是 Deep Mode 的卖点），中断是质量标记而非惩罚。
+    private func markLeftAppIfNeeded() {
+        guard var running = runningSession, running.deepMode, running.leftAppAt == nil else { return }
+        running.leftAppAt = Date()
+        replace(running)
+        liveActivity.update(
+            accumulatedSeconds: running.accumulatedSeconds,
+            lastResumedAt: running.lastResumedAt,
+            interrupted: true
+        )
+        persistInBackground(running, context: "标记中断")
+    }
+
+    /// 后台路径用：内存状态已更新，持久化异步补齐（系统给的收尾时间很短）。
+    private func persistInBackground(_ session: PracticeSession, context: String) {
+        let repository = sessionRepository
+        Task {
+            do {
+                try await repository.save(session: session)
+            } catch {
+                self.setLastError(error, context: context)
+            }
+        }
+    }
+
     // MARK: - Private
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。
+    /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作。
     private func syncTicker() {
         if runningSession != nil && ticker == nil {
             ticker = Task { [weak self] in
@@ -532,6 +635,7 @@ final class AppModel {
                     try? await Task.sleep(for: .seconds(1))
                     guard let self else { return }
                     self.now = Date()
+                    self.autoFinishDeepModeIfNeeded()
                 }
             }
         } else if runningSession == nil, let ticker {
@@ -585,11 +689,40 @@ final class AppModel {
             projectHours: totalHours(of: project),
             targetHours: project.targetHours,
             todayHours: todayHours(),
-            isRunning: runningSession != nil
+            isRunning: runningSession != nil,
+            weekHours: weekHoursSeries(),
+            recent: recentForWidget(),
+            totalHours: projects.reduce(0) { $0 + totalHours(of: $1) }
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: "widgetSnapshot")
             WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    /// 近 7 天每日小时数（旧 → 新）。复用热力图聚合，避免两处口径不一致。
+    private func weekHoursSeries() -> [Double] {
+        let map = Aggregation.heatmap(sessions: sessions, days: 7, calendar: .current, now: now)
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        return (0..<7).reversed().map { offset in
+            let day = cal.date(byAdding: .day, value: -offset, to: today)!
+            return (map[day] ?? 0) / 3600
+        }
+    }
+
+    /// 最近三条已结束记录（新 → 旧），给大尺寸组件用。
+    private func recentForWidget() -> [WidgetRecentSession] {
+        sessions
+            .filter { $0.endedAt != nil }
+            .prefix(3)
+            .map { session in
+                WidgetRecentSession(
+                    id: session.id,
+                    projectTitle: projects.first { $0.id == session.projectId }?.title ?? "",
+                    seconds: session.accumulatedSeconds,
+                    endedAt: session.endedAt ?? session.startedAt
+                )
+            }
     }
 }

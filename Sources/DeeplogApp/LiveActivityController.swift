@@ -27,7 +27,8 @@ final class LiveActivityController {
         plannedMinutes: Int?,
         startedAt: Date,
         accumulatedSeconds: TimeInterval = 0,
-        lastResumedAt: Date? = nil
+        lastResumedAt: Date? = nil,
+        interrupted: Bool = false
     ) {
         guard isEnabled else { return }
         end(finalSeconds: accumulatedSeconds)
@@ -41,7 +42,8 @@ final class LiveActivityController {
         )
         let state = DeeplogSessionAttributes.ContentState(
             accumulatedSeconds: accumulatedSeconds,
-            lastResumedAt: resumedAt
+            lastResumedAt: resumedAt,
+            interrupted: interrupted
         )
         do {
             activity = try Activity.request(
@@ -53,12 +55,13 @@ final class LiveActivityController {
         }
     }
 
-    /// 状态转移推送（暂停 / 恢复 / 焦点变化等）。
-    func update(accumulatedSeconds: TimeInterval, lastResumedAt: Date?) {
+    /// 状态转移推送（暂停 / 恢复 / 焦点变化 / 中断标记）。
+    func update(accumulatedSeconds: TimeInterval, lastResumedAt: Date?, interrupted: Bool = false) {
         guard let activity else { return }
         let state = DeeplogSessionAttributes.ContentState(
             accumulatedSeconds: accumulatedSeconds,
-            lastResumedAt: lastResumedAt
+            lastResumedAt: lastResumedAt,
+            interrupted: interrupted
         )
         let boxed = SendableActivity(value: activity)
         Task { @MainActor in
@@ -66,17 +69,22 @@ final class LiveActivityController {
         }
     }
 
-    /// 结束并立即从锁屏移除。
-    func end(finalSeconds: TimeInterval) {
+    /// 结束。
+    /// - keepOnLockScreen: true 时以 `.default` 收尾，锁屏留一张回顾卡
+    ///   （"45 min logged"）；false 时立刻移除（丢弃会话不该留痕）。
+    func end(finalSeconds: TimeInterval, interrupted: Bool = false, keepOnLockScreen: Bool = false) {
         guard let activity else { return }
         let state = DeeplogSessionAttributes.ContentState(
             accumulatedSeconds: finalSeconds,
-            lastResumedAt: nil
+            lastResumedAt: nil,
+            interrupted: interrupted,
+            finished: keepOnLockScreen
         )
         let boxed = SendableActivity(value: activity)
         self.activity = nil
+        let policy: ActivityUIDismissalPolicy = keepOnLockScreen ? .default : .immediate
         Task { @MainActor in
-            await boxed.value.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
+            await boxed.value.end(.init(state: state, staleDate: nil), dismissalPolicy: policy)
         }
     }
 }

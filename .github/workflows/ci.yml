@@ -82,3 +82,18 @@ jobs:
         with:
           name: appstore-screenshots
           path: screenshots
+
+  widget-compile:
+    # widget 扩展 target 在 1.1 被整块注释掉的（App ID 未注册 → archive 拿不到 profile），
+    # 所以 Sources/DeeplogWidget 这批源码在 CI 里从未被编译过。
+    # 1.2 的灵动岛与三尺寸桌面组件全在那里——这里单独编译扩展 target 兜住。
+    # 模拟器 + CODE_SIGNING_ALLOWED=NO，不需要任何 profile。
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Compile widget extension (simulator, no signing)
+        run: scripts/verify-widget-compile.sh

@@ -62,6 +62,20 @@ Phase 4（工程搭建 & 核心功能实现）— **complete ✅（13/13 Task �
 - [ ] 洞察图表深化（brief 第二阶段）
 - **Status:** in_progress
 
+### Phase 8: 1.2「在场感」（规划已出，见 `docs/plans/2026-12-01-deeplog-v1.2-experience-plan.md`）
+- [ ] **P0 数据可信**：Deep Mode 到点自动结束（现在只切完成态、会话不结束，记录会虚高）
+- [ ] **P0 数据可信**：`handleBackground()` 不写中断标记、`PracticeSession` 无中断字段——「离开即中断」文案承诺了但没实现
+- [ ] **P0 付费可用**：本地 StoreKit 配置走通购买/恢复/试用到期三条路径
+- [ ] **P0 发布**：确认 1.1 是手动还是自动发布（1.0 存量用户的 IAP 修复靠这一步）
+- [ ] **P1 恢复 Widget Extension**：注册 `com.rocktier.deeplog.widget` App ID → 取消 project.yml 注释 → **CI 加 appex 产物断言**（防第三次假绿）
+- [ ] **P1 Live Activity**：修 `Date()...end` 倒序必崩；minimal 补时间；compact 宽度自适应；结束态改 `.default` 留回顾卡
+- [ ] **P1 Widget 三尺寸**：中尺寸带「开始」按钮（四步压成一步）
+- [ ] **P1 到点通知**：本地通知 + 权限时机放在首次进 Deep Mode 前
+- [ ] **P2** 里程碑一行字 / 洞察深化 / 分享第二入口
+- [ ] **P3** Dynamic Type、空状态、长列表性能、触觉一致性
+- [ ] 三个待拍板项见规划文档第 8 节（离开后计时语义 / 到点是否定死 / 洞察是否进本版）
+- **Status:** planning
+
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）
 - [ ] 用户选择执行方式（本会话 subagent-driven / 新会话 executing-plans）

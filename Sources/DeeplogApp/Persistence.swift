@@ -87,6 +87,8 @@ final class SessionEntity {
     var focus: String?
     var deepMode: Bool = false
     var plannedMinutes: Int?
+    /// 本次会话首次离开 App 的时刻（1.2 新增，optional → 轻量迁移；老记录为 nil）。
+    var leftAppAt: Date?
     var createdAt: Date = Date()
 
     init(
@@ -100,6 +102,7 @@ final class SessionEntity {
         focus: String? = nil,
         deepMode: Bool = false,
         plannedMinutes: Int? = nil,
+        leftAppAt: Date? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -112,6 +115,7 @@ final class SessionEntity {
         self.focus = focus
         self.deepMode = deepMode
         self.plannedMinutes = plannedMinutes
+        self.leftAppAt = leftAppAt
         self.createdAt = createdAt
     }
 
@@ -127,6 +131,7 @@ final class SessionEntity {
             focus: model.focus,
             deepMode: model.deepMode,
             plannedMinutes: model.plannedMinutes,
+            leftAppAt: model.leftAppAt,
             createdAt: model.createdAt
         )
     }
@@ -143,6 +148,7 @@ final class SessionEntity {
             focus: focus,
             deepMode: deepMode,
             plannedMinutes: plannedMinutes,
+            leftAppAt: leftAppAt,
             createdAt: createdAt
         )
     }
@@ -157,6 +163,7 @@ final class SessionEntity {
         focus = s.focus
         deepMode = s.deepMode
         plannedMinutes = s.plannedMinutes
+        leftAppAt = s.leftAppAt
     }
 }
 

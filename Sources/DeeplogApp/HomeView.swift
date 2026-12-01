@@ -35,6 +35,13 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $timerPresented) {
             TimerView()
         }
+        // 小组件「Start」深链进来：会话已在 AppModel 起好，这里只负责把计时页顶上来
+        .onChange(of: app.wantsTimerPresented) { _, wants in
+            if wants {
+                timerPresented = true
+                app.wantsTimerPresented = false
+            }
+        }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }

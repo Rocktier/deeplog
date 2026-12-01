@@ -73,10 +73,10 @@ struct SessionRow: View {
         .padding(.vertical, 4)
     }
 
-    /// Deep Mode 未练满承诺时长 → 如实标注中断（R1Q4：灰色小字，无惩罚视觉）。
+    /// Deep Mode 中离开过 App → 如实标注中断（R1Q4：灰色小字，无惩罚视觉）。
+    /// 判定以事实字段 leftAppAt 为准（TimerEngine.isInterrupted）。
     private var isInterrupted: Bool {
-        guard session.deepMode, let planned = session.plannedMinutes else { return false }
-        return session.accumulatedSeconds < Double(planned) * 60 * 0.98
+        TimerEngine.isInterrupted(session)
     }
 }
 

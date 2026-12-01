@@ -57,6 +57,12 @@ targets:
         # Deep Mode / 会话的锁屏与灵动岛（ActivityKit）
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: false
+        # 桌面组件「Start」一键开练：deeplog://start
+        CFBundleURLTypes:
+          - CFBundleURLName: com.rocktier.deeplog
+            CFBundleURLSchemes: [deeplog]
+        # 版本号在发版时统一改（1.1 审核期间保持 1.1，
+        # 否则 1.1 被拒后补传的 build 会落到 1.2 版本上）
         CFBundleShortVersionString: "1.1"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
@@ -90,6 +96,7 @@ targets:
 # [1.1 disabled]     dependencies:
 # [1.1 disabled]       - package: DeeplogCore
 # [1.1 disabled]       - package: DeeplogData
+# [1.1 disabled]       - package: DeeplogUI
 # [1.1 disabled]     info:
 # [1.1 disabled]       path: Sources/DeeplogWidget/Info.plist
 # [1.1 disabled]       properties:

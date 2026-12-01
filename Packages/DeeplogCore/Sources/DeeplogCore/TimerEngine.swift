@@ -36,4 +36,33 @@ public enum TimerEngine {
     ) -> [UUID: TimeInterval] {
         Dictionary(uniqueKeysWithValues: sessions.map { ($0.id, totalSeconds(of: $0, at: now)) })
     }
+
+    // MARK: - Deep Mode 承诺
+
+    /// Deep Mode 的承诺结束时刻（startedAt + plannedMinutes）。
+    /// 用墙上时钟而不是累计秒数：承诺是「从几点练到几点」，和暂停无关。
+    /// 非 Deep Mode 或时长非法时返回 nil。
+    public static func deepModeDeadline(of session: PracticeSession) -> Date? {
+        guard session.deepMode, let minutes = session.plannedMinutes, minutes > 0 else { return nil }
+        return session.startedAt.addingTimeInterval(TimeInterval(minutes) * 60)
+    }
+
+    /// 到点收尾时刻：now 已越过承诺时刻则返回承诺时刻，否则 nil。
+    /// 调用方据此以「承诺时刻」结束会话——超时部分不记，避免用户放下手机后数字虚高。
+    public static func autoFinishDate(of session: PracticeSession, at now: Date) -> Date? {
+        guard let deadline = deepModeDeadline(of: session) else { return nil }
+        guard now >= deadline else { return nil }
+        // 承诺时刻可能早于当前运行段起点（例如中途暂停后很晚才恢复）：
+        // 结束时刻不能早于运行段起点，否则会算出负时长。
+        return max(deadline, session.lastResumedAt ?? deadline)
+    }
+
+    /// 中断判定：Deep Mode 中曾离开过 App，即视为中断。
+    /// 事实字段 leftAppAt 优先；老数据没有该字段时，退化为「没练满承诺时长」的近似推断。
+    public static func isInterrupted(_ session: PracticeSession) -> Bool {
+        guard session.deepMode else { return false }
+        if session.leftAppAt != nil { return true }
+        guard let planned = session.plannedMinutes, planned > 0 else { return false }
+        return session.accumulatedSeconds < Double(planned) * 60 * 0.98
+    }
 }

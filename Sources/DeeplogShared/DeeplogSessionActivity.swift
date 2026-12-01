@@ -11,11 +11,19 @@ public struct DeeplogSessionAttributes: ActivityAttributes, Sendable {
         public var lastResumedAt: Date?
         /// Deep Mode：是否已中断（离开 App）。
         public var interrupted: Bool
+        /// 会话已结束（锁屏停留一张回顾卡，而不是瞬间消失）。
+        public var finished: Bool
 
-        public init(accumulatedSeconds: TimeInterval, lastResumedAt: Date?, interrupted: Bool = false) {
+        public init(
+            accumulatedSeconds: TimeInterval,
+            lastResumedAt: Date?,
+            interrupted: Bool = false,
+            finished: Bool = false
+        ) {
             self.accumulatedSeconds = accumulatedSeconds
             self.lastResumedAt = lastResumedAt
             self.interrupted = interrupted
+            self.finished = finished
         }
     }
 

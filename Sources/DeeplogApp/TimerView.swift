@@ -32,6 +32,10 @@ struct TimerView: View {
                 } else {
                     content(open, isPaused: true)
                 }
+            } else if let completed = app.justCompletedDeepMode {
+                // Deep Mode 到点已自动收尾（数据已按承诺时刻落盘）：
+                // 停留展示完成态，等用户 Done，而不是把人踢回 Home
+                DeepModeCompletionView(session: completed)
             } else if posterData != nil {
                 // 会话已保存：停留展示海报分享（不立刻踢回 Home）
                 Color.clear

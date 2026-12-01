@@ -1,6 +1,7 @@
 import ActivityKit
 import SwiftUI
 import WidgetKit
+import DeeplogUI
 
 /// Widget 扩展入口：桌面小组件 + Deep Mode / 会话 Live Activity（锁屏与灵动岛）。
 @main
@@ -12,26 +13,33 @@ struct DeeplogWidgetBundle: WidgetBundle {
 }
 
 /// Deep Mode Live Activity：
-/// 普通会话显示正计时（自动走秒）；Deep Mode 显示承诺倒计时，中断态如实标记。
+/// 普通会话显示正计时（自动走秒）；Deep Mode 显示承诺倒计时，中断态如实标记；
+/// 结束后锁屏停留一张回顾卡（`.default` 收尾），不是瞬间消失。
 struct DeeplogSessionActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DeeplogSessionAttributes.self) { context in
-            // 锁屏 / 灵动岛展开视图
-            LockedView(attributes: context.attributes, state: context.state)
-                .activityBackgroundTint(Color.black.opacity(0.35))
-        } dynamicIsland: { context in
-            DynamicIsland {
+            // 锁屏视图
+            LockedView(
+                attributes: context.attributes,
+                state: context.state,
+                theme: WidgetTheme.resolved(for: .dark)
+            )
+            .activityBackgroundTint(Color.black.opacity(0.55))
+            .activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { context -> DynamicIsland in
+            let theme = WidgetTheme.resolved(for: .dark)
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: context.attributes.deepMode ? "brain.head.profile" : "figure.run")
+                    Image(systemName: self.iconName(context.attributes, finished: context.state.finished))
                         .font(.title2)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(theme.accent)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
                         Text(context.attributes.projectTitle)
                             .font(.headline)
                             .lineLimit(1)
-                        if let focus = context.attributes.focus, !focus.isEmpty {
+                        if let focus = context.attributes.focus, !focus.isEmpty, !context.state.finished {
                             Text(focus)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -45,41 +53,68 @@ struct DeeplogSessionActivityWidget: Widget {
                         .multilineTextAlignment(.trailing)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if context.attributes.deepMode {
-                        Text(context.state.interrupted
-                             ? "Interrupted — recorded as it happened"
-                             : "Deep Mode · no pause")
+                    // 普通会话没什么可说的，只在 Deep Mode / 完成态补一行
+                    if context.attributes.deepMode || context.state.finished {
+                        Text(self.statusLine(context))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                 }
             } compactLeading: {
-                Image(systemName: context.attributes.deepMode ? "brain.head.profile" : "figure.run")
-                    .foregroundStyle(.blue)
+                Image(systemName: self.iconName(context.attributes, finished: context.state.finished))
+                    .foregroundStyle(theme.accent)
             } compactTrailing: {
                 timerText(context)
                     .font(.caption2.monospacedDigit())
-                    .frame(maxWidth: 44)
+                    .multilineTextAlignment(.trailing)
             } minimal: {
-                Image(systemName: context.attributes.deepMode ? "brain.head.profile" : "figure.run")
-                    .foregroundStyle(.blue)
+                // 最小态：时间比图标有用——这是唯一能看到进度的位置
+                timerText(context)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(theme.accent)
             }
         }
     }
 
-    /// 自动走秒的计时文本：
-    /// Deep Mode = 承诺倒计时（resumedAt + 剩余）；普通会话 = 正计时。
-    private func timerText(_ context: ActivityViewContext<DeeplogSessionAttributes>) -> Text {
-        let state = context.state
-        if state.lastResumedAt == nil {
-            return clockText(state.accumulatedSeconds)
-        } else if context.attributes.deepMode, let minutes = context.attributes.plannedMinutes {
-            let end = state.lastResumedAt!.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
-            return Text(timerInterval: Date()...end, countsDown: true)
-        } else {
-            return Text(timerInterval: state.lastResumedAt!...Date(), countsDown: false)
-        }
+    private func iconName(_ attributes: DeeplogSessionAttributes, finished: Bool) -> String {
+        if finished { return "checkmark.circle.fill" }
+        return attributes.deepMode ? "brain.head.profile" : "figure.run"
     }
+
+    /// 状态行：完成 > 中断 > 承诺说明。
+    private func statusLine(_ context: ActivityViewContext<DeeplogSessionAttributes>) -> String {
+        let state = context.state
+        if state.finished { return "Saved to your record" }
+        guard context.attributes.deepMode else { return "Running" }
+        if state.interrupted { return "Interrupted · you left the app" }
+        let minutes = context.attributes.plannedMinutes ?? 0
+        return "Deep Mode · \(minutes) min commitment"
+    }
+}
+
+/// 自动走秒的计时文本：
+/// - 已结束：静态总时长（回顾卡）
+/// - Deep Mode：承诺倒计时（resumedAt + 剩余）
+/// - 普通会话：正计时
+///
+/// ⚠️ 区间必须保证 lowerBound <= upperBound。扩展拿到的 state 可能已经过期
+/// （例如承诺时刻已过、或系统延迟渲染），`Date()...end` 一旦倒序就是
+/// `Fatal error: Range requires lowerBound <= upperBound`——挂的是扩展进程，
+/// 灵动岛和锁屏卡片会当场消失。所以两个方向都要钳制。
+private func timerText(_ context: ActivityViewContext<DeeplogSessionAttributes>) -> Text {
+    let state = context.state
+    let now = Date()
+    if state.finished {
+        return clockText(state.accumulatedSeconds)
+    }
+    guard let resumed = state.lastResumedAt else {
+        return clockText(state.accumulatedSeconds)
+    }
+    if context.attributes.deepMode, let minutes = context.attributes.plannedMinutes {
+        let end = resumed.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
+        return Text(timerInterval: now...max(end, now), countsDown: true)
+    }
+    return Text(timerInterval: min(resumed, now)...now, countsDown: false)
 }
 
 /// Widget 扩展内不可用 App 主 target 的 Format；最小复刻。
@@ -98,44 +133,62 @@ private func clockText(_ seconds: TimeInterval) -> Text {
 private struct LockedView: View {
     let attributes: DeeplogSessionAttributes
     let state: DeeplogSessionAttributes.ContentState
+    let theme: Theme
+
+    private var icon: String {
+        if state.finished { return "checkmark.circle.fill" }
+        return attributes.deepMode ? "brain.head.profile" : "figure.run"
+    }
+
+    private var subtitle: String {
+        if state.finished { return "Saved to your record" }
+        if attributes.deepMode {
+            if state.interrupted { return "Interrupted · you left the app" }
+            return "Deep Mode · \(attributes.plannedMinutes ?? 0) min"
+        }
+        return state.lastResumedAt == nil ? "Paused" : "Running"
+    }
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: attributes.deepMode ? "brain.head.profile" : "figure.run")
+            Image(systemName: icon)
                 .font(.title)
-                .foregroundStyle(.blue)
+                .foregroundStyle(theme.accent)
+
             VStack(alignment: .leading, spacing: 3) {
                 Text(attributes.projectTitle)
                     .font(.headline)
                     .lineLimit(1)
-                if let focus = attributes.focus, !focus.isEmpty {
+                if let focus = attributes.focus, !focus.isEmpty, !state.finished {
                     Text(focus)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                if attributes.deepMode {
-                    Text(state.interrupted ? "Interrupted" : "Deep Mode · \(attributes.plannedMinutes ?? 0) min")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 3) {
-                if state.lastResumedAt == nil {
-                    clockText(state.accumulatedSeconds)
-                        .font(.title3.monospacedDigit())
-                } else if attributes.deepMode, let minutes = attributes.plannedMinutes {
-                    let end = state.lastResumedAt!.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
-                    Text(timerInterval: Date()...end, countsDown: true)
-                        .font(.title3.monospacedDigit())
-                } else {
-                    Text(timerInterval: state.lastResumedAt!...Date(), countsDown: false)
-                        .font(.title3.monospacedDigit())
-                }
-                Text(state.lastResumedAt == nil ? "Paused" : "Running")
+                Text(subtitle)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            VStack(alignment: .trailing, spacing: 3) {
+                if state.finished {
+                    clockText(state.accumulatedSeconds)
+                        .font(.title3.monospacedDigit())
+                } else if let resumed = state.lastResumedAt {
+                    if attributes.deepMode, let minutes = attributes.plannedMinutes {
+                        let end = resumed.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
+                        Text(timerInterval: Date()...max(end, Date()), countsDown: true)
+                            .font(.title3.monospacedDigit())
+                    } else {
+                        Text(timerInterval: min(resumed, Date())...Date(), countsDown: false)
+                            .font(.title3.monospacedDigit())
+                    }
+                } else {
+                    clockText(state.accumulatedSeconds)
+                        .font(.title3.monospacedDigit())
+                }
             }
         }
         .padding(16)
