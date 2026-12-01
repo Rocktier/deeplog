@@ -1,7 +1,19 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-01 上午（1.1 + IAP 已提审，等待审核）。git HEAD：`b10e6ed` 及之后。
+> 更新于 2026-12-01 中午（1.1 + IAP 仍在审核中；1.2 第一批代码已落）。
+
+## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
+
+规划见 `docs/plans/2026-12-01-deeplog-v1.2-experience-plan.md`（第 10 节有实施记录与偏差说明）。已落码：
+
+- **P0 数据可信**：`PracticeSession.leftAppAt`（事实字段）+ `TimerEngine.deepModeDeadline/autoFinishDate/isInterrupted` + `AppModel.autoFinishDeepModeIfNeeded`（ticker / 前台 / 启动三处收尾，裁到承诺时刻）。Deep Mode 到点**真的会结束会话**了，不再靠界面推断。
+- **P0 中断**：`handleBackground()` 写 `leftAppAt`，「离开 App 即中断」终于与文案一致；老数据退化为「没练满」兜底。
+- **完成态**：`DeepModeCompletionView`，由 `AppModel.justCompletedDeepMode` 驱动（会话已落盘，界面只负责展示）。
+- **P1**：到点本地通知 `DeepModeNotifier`（权限在 Deep Mode 配置 sheet 里问）；Live Activity 修 `Date()...end` 倒序必崩 + 四态打磨；桌面组件三尺寸；组件跟随 App 主题（主题镜像到 App Group）；`deeplog://start` 深链。
+- **CI**：新增 `widget-compile` job（`scripts/verify-widget-compile.sh`），把注释掉的 widget target 还原、编 App scheme、**断言 `PlugIns/DeeplogWidget.appex` 存在**。这是第三次防假绿的底线。
+
+**仍卡外部条件**：① `com.rocktier.deeplog.widget` App ID 需账号注册，否则 1.2 的 archive 出不来（widget target 仍在 project.yml 里注释着）；② 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；③ 1.1 是手动还是自动发布尚未核对。
 
 ## 三-A、当前发布状态（2026-12-01 核实）
 
