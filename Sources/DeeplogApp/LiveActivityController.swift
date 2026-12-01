@@ -54,7 +54,7 @@ final class LiveActivityController {
             accumulatedSeconds: accumulatedSeconds,
             lastResumedAt: lastResumedAt
         )
-        Task {
+        Task { @MainActor in
             await activity.update(.init(state: state, staleDate: nil))
         }
     }
@@ -66,7 +66,7 @@ final class LiveActivityController {
             accumulatedSeconds: finalSeconds,
             lastResumedAt: nil
         )
-        Task {
+        Task { @MainActor in
             await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
         }
         self.activity = nil
