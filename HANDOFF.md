@@ -45,13 +45,13 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 - **两条新走查**：`14-large-text-timer`（AX3 布局）、`15-completion` / `16-completion-share`（完成态与海报）。后者用 `-uiTestCompletion` 造一次已到点的 Deep Mode 并走**真实**收尾路径，断言 `milestone-line` 真的出现。
 - **截图抓出的三个真 bug（已修 `49749ee`）**：海报日期永远印 "TODAY"（三处调用点都传 `dayStamp(Date(), now: Date())`）→ 新增 `Format.posterStamp`；"0.4 h" → 不足 1 小时按分钟；进度条与引文撞在一起。另有一个被证据否掉的假问题：09 图分布末行像是被 tab 栏压住，加 09b 滚到底截图后确认完整可见，**没改 padding**。
 
-**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）——**IAP 已在线上 APPROVED，这四项现在真能验了，只缺设备**；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**；④ 海报字体与行距只能靠截图粗验，真机上的实际观感仍要看一眼。
+**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验——**判定层已用注入全部机器化（13 条 / 0 skip），缺的只剩「StoreKit 真给不给」这一层**，IAP 已在线上 APPROVED，只缺设备；③ 桌面组件三尺寸已用 `ImageRenderer` 出图存档，**但灵动岛、真机桌面合成（圆角/壁纸/系统尺寸微调）仍未验**；④ 海报字体与行距只能靠截图粗验，真机上的实际观感仍要看一眼。
 
 > 无真机期间的推进原则：把验收清单里**可判定的**条目翻成机器断言（纯函数已测；待补 `AppModel` 落盘裁剪、限制文案与 `PlanLimits` 一致），渲染与触觉留空等设备。不要为了「有进度」去改不可验的 UI 细节。
 
 ### 三-0-A、付费墙与付费链路（2026-12-01）
 
-- 单元测试（`DeeplogTests/StoreKitEntitlementTests`）：5 通过 / 3 skip，卡 `SKTestSession.buyProduct` 的 `notEntitled`（FB23566876，真机已修）。
+- 单元测试（`DeeplogTests/StoreKitEntitlementTests`）：**13 通过 / 0 skip**（2026-12-02 起；此前是 5 通过 / 3 skip）。判定层已全部机器化，原因与边界见下节。
 - UI 测试（`DeeplogUITests/PaywallTapUITests`）：点 `paywall-buy`，15 秒内任一反馈即通过，落点 `system-sign-in`。
 - 真机沙盒必验四项：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化。
 
@@ -67,16 +67,26 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 
 ⚠️ **保存 App Group 有个坑**：点主表单 `Save` 后会弹 `Modify App Capabilities` 二次确认，必须再点 `Confirm` 才真正提交（`PATCH /services-account/v1/bundleIds/{id}` 200）。只点 Save 就刷新页面，会看到 `Enabled App Groups (0)`，白忙一场。
 
-### 付费链路验证现状（2026-12-01，CI run `46592824448`）
+### 付费链路验证现状（2026-12-01 起，2026-12-02 更新；CI run `46901780257`）
 
-新增 `DeeplogTests`（unit-test，host = DeeplogApp）+ CI `storekit-test` job，用 `StoreKitTest.SKTestSession` 跑本地 `Configuration.storekit`，不需要 ASC 沙盒账号。
+新增 `DeeplogTests`（unit-test，host = DeeplogApp）+ CI `storekit-test` job，跑本地 `Configuration.storekit`，不需要 ASC 沙盒账号。
 
-- ✅ **已验证**（模拟器）：产品加载与价格（$6.99 / NonConsumable）、新装 trialing、第 3 天边界、4 天 expired、无交易 + 过期时锁定
-- ⚠️ **待真机**（3 条 skipped）：购买后解锁、重启保持、重装靠 `currentEntitlements` 恢复
-  - 阻塞原因：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `StoreKitError.notEntitled`。产品加载用例是通过的，说明 `.storekit` 配置生效，卡的是「程序化造交易」。
-  - 查证：Apple 论坛 thread 836842 + 反馈 **FB23566876**，Apple 工程师确认在 iOS 26.6 **真机**修复、模拟器仍坏。**不是我们的代码问题**，所以没改期望值去迁就，改成 `XCTSkip` 明确标「未验」。
-  - 真机沙盒必验清单：① 付费墙购买成功并解锁 ② 卸载重装后「恢复购买」解锁 ③ 试用 3 天到期后重新拦住 ④ 退款后 entitlement 变化
+- ✅ **判定层已全部机器断言**（13 条 / 0 skip）：产品加载与价格（$6.99 / NonConsumable）、新装 trialing、第 3 天边界、4 天 expired、有交易即解锁、别的商品不解锁、冷启动保持、清空本地后靠交易恢复（等价卸载重装）、无交易 + 过期时锁定、退款后撤销、已撤销记录不解锁、试用期内退款回 trialing、1.0 遗留标记仍解锁
+- ⚠️ **真机沙盒仍必验四项**：上面验的是「我们怎么判」，没验「StoreKit 在真实环境下会不会把这些记录交给我们」。① 付费墙购买成功并解锁 ② 卸载重装后「恢复购买」解锁 ③ 试用 3 天到期后重新拦住 ④ 退款后 entitlement 变化
+
+**为什么改成注入（`EntitlementSource`）**：`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `StoreKitError.notEntitled`（Apple 论坛 thread 836842 / FB23566876，工程师确认 iOS 26.6 真机修复）。2026-12-02 又试了一条退路——在 UI 测试进程里建 session、让 App 自己发起 `purchase()`——同样不行，`allTransactions()` 报 `SKInternalErrorDomain Code=3`（run `46840776658`）。**iOS 26 模拟器的 StoreKit 测试子系统整体不可用**，买不了也读不了。造交易做不到，但判定逻辑不该跟着不能测，所以把来源抽成 `EntitlementSource`，生产走 StoreKit，测试注入固定快照。
+
+**顺带修掉一个真 bug**：`purchase()` 曾把「已购」写进 `UserDefaults["proUnlocked"]`，而 `refreshEntitlement()` 拿它当兜底——退款后 `currentEntitlements` 空了、本地标记还在，**用户退款了还能继续用**。现在 `purchase()` 成功后改为 `await refreshEntitlement()`，`state` 只有一个真值来源；`proUnlocked` 降级为 1.0 遗留**只读**标记（老用户不受影响）。注意这个 bug 注入测试抓不到（测试不调 `purchase()`），防护靠代码里那条注释与本记录。
+
 - 另一个坑：`product.purchase()` 在单元测试里会等系统确认 sheet（`disableDialogs` 在 Xcode 26 上没抑制住），挂到 2 分钟超时。所以测试只断言自己的判定逻辑，不驱动 Apple 的 UI；购买弹框那条路要么走 UI 测试，要么真机。
+
+### 组件三尺寸渲染（2026-12-02）
+
+widget 视图（`WidgetEntryView` + Small/Medium/Large/WeekBars/WidgetProgressBar/EmptyWidgetView + `SimpleEntry` + `WidgetTheme`）从 `Sources/DeeplogWidget` 搬到 `Sources/DeeplogShared`——那个目录 App 与扩展都编译，App target 有了同一份代码，`DeeplogTests` 才能 `@testable import DeeplogApp` 拿到它。
+
+`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG，断言尺寸正确且字节数 > 3KB（空白画布只有几百字节），两张图存进 xcresult attachment。**验的是布局能出图，不是桌面合成**——圆角裁切、壁纸、iOS 的尺寸微调仍要真机。
+
+两个 API 事实（踩过）：`EnvironmentValues.widgetFamily` 和 `.colorScheme` 都是只读的，测试里 `.environment(\.widgetFamily, …)` 编译不过（要 `WritableKeyPath`），所以 `WidgetEntryView` 加了 `familyOverride` / `schemeOverride` 两个显式参数，生产留 nil 走环境。
 
 ### 付费墙点击链路（UI，2026-12-01 加，CI run `46602699276`）
 

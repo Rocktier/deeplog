@@ -65,7 +65,7 @@ Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 �
 ### Phase 8: 1.2「在场感」（规划见 `docs/plans/2026-12-01-deeplog-v1.2-experience-plan.md`）
 - [x] **P0 数据可信**：Deep Mode 到点自动结束（`TimerEngine.autoFinishDate` + ticker/前台/启动三处收尾，裁到承诺时刻）
 - [x] **P0 数据可信**：`PracticeSession.leftAppAt` 落地，「离开即中断」文案与代码一致（老数据退化为「没练满」兜底）
-- [x] **P0 付费可用（模拟器已跑）**：新增 `DeeplogTests` + CI `storekit-test` job。5 条通过（产品加载/试用三态/无交易锁定），3 条 skipped（购买后解锁、重启保持、重装恢复）—— `SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（Apple FB23566876，真机已修），留给真机沙盒
+- [x] **P0 付费可用（判定层已全绿）**：`DeeplogTests` + CI `storekit-test` job，**13 条通过 / 0 skip**（CI `46901780257`）。`SKTestSession.buyProduct` 在 iOS 26 模拟器抛 `notEntitled`（FB23566876），退到 UI 测试进程也报 `SKInternalErrorDomain Code=3`——整个模拟器 StoreKit 测试子系统不可用。改为把来源抽成 `EntitlementSource` 注入，购买解锁/重装恢复/退款撤销/撤销记录/遗留标记全部机器断言。**仍要真机验「StoreKit 真给不给」这一层**
 - [x] **P0 付费可用（UI 点击）**：`PaywallTapUITests` 开屏直达付费墙（`-uiTestPaywall`）→ 点 `paywall-buy` → 15 秒内任一可观测反馈且不崩即通过；实测落点 `system-sign-in`，1 passed / 24.3s（CI `46602699276`）。**只证明点击链路，不证明买到**——`xcodebuild test` 走 TestAction，scheme 的 StoreKit 配置挂在 LaunchAction 上不传给 App，商品读不到
 - [x] **P0 发布**：1.1 发布方式已核对 = 自动发布（`AFTER_APPROVAL`）+ 立即全量 + 保留评分，过审后无需手动操作
 - [x] **P1 恢复 Widget Extension**：`com.rocktier.deeplog.widget` 已注册（portal id `46ZR6XDJ79`）+ App Group `group.com.rocktier.deeplog` 已分配 → `project.yml` 取消注释、App target 补 embed 依赖、scheme 补 widget → `archive-check` run `46611311999` 验通签名链路（扩展 profile 的 `application-groups` 对上）
@@ -79,10 +79,11 @@ Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 �
 - [x] **P2 分享第二入口**：完成态 `completion-share` → SharePosterSheet，Done 仍是唯一主行动；里程碑只作 sheet 内说明，不画进图片
 - [x] **P3 Dynamic Type**：`ImmersiveRing` 直径随字号缩放并封顶 340；倒计时/时钟 `@ScaledMetric` + 封顶 + `minimumScaleFactor`；`LargeTextLayoutUITests` 断言控制区不出屏
 - [x] **P3 一年数据性能**：2920 条会话跑齐一屏聚合 = 47 ms（阈值 1 s，防 O(n²)）
+- [x] **P3 组件三尺寸出图**：widget 视图搬到 `Sources/DeeplogShared`（App 与扩展同编译），`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG 并存 attachment，断言尺寸与非空白；空数据态另测一条。**验布局，不验桌面合成**
 - [ ] **P3 触觉语义统一**：手感断言不了，留 1.3
 - [ ] **P3 主题切换零闪烁**：要眼睛看，留 1.3
 - [ ] 三个待拍板项见规划文档第 8 节（暂按「乙：继续走 + 标记中断」实现）
-- **Status:** P0/P1/P2 全部完成，P3 只做能验的两项；剩下的全是真机才能验的
+- **Status:** P0/P1/P2 全部完成，P3 三项能机器验的已做（Dynamic Type / 性能 / 三尺寸出图）；剩下的全是真机才能验的那一层
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）

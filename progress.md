@@ -543,13 +543,17 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 | 2026-12-01 14:10 | storekit 测试首次跑 23 分钟不结束 | 1（取消） | `product.purchase()` 等系统确认框，`disableDialogs` 在 Xcode 26 未抑制 → 改测判定逻辑，不驱动 Apple UI |
 | 2026-12-01 14:35 | `SKTestSession.buyProduct` 抛 `notEntitled` | 2 | 非代码问题：Apple FB23566876，iOS 26 模拟器 bug，真机 26.6 已修 → 三条改 XCTSkip 标「待真机」 |
 | 2026-12-01 16:50 | App Group 勾完点 Save 显示 `(1)`，刷新变回 `(0)` | 3（以为没保存，重走了两遍） | Save 之后还有 `Modify App Capabilities` 二次确认，必须点 `Confirm` 才发 `PATCH /bundleIds/{id}`。只点 Save 是纯前端状态。定位手段：注入 fetch/XHR 拦截看请求列表，发现 Save 阶段 0 请求 |
+| 2026-12-02 16:40 | 想用 UI 测试进程的 `SKTestSession` 绕开 `buyProduct` | 1（一次 CI，12 分钟） | App 是自己发起了 purchase，但 `allTransactions()` 报 `SKInternalErrorDomain Code=3`，一笔交易都读不到。**iOS 26 模拟器整个 StoreKit 测试子系统不可用**，不是单条 API 的问题。改注入 `EntitlementSource` |
+| 2026-12-02 22:00 | 渲染测试里 `.environment(\.widgetFamily, …)` 编译不过 | 1 | `EnvironmentValues.widgetFamily` / `.colorScheme` 都是 `get` only，要求 `WritableKeyPath`。改成视图显式参数 `familyOverride` / `schemeOverride` |
+| 2026-12-02 22:15 | `makeManager(records:)` 报 incorrect argument label | 1 | 定义写的是 `with records:`，external label 就是 `with`；同批 `NSLock.lock()` 被 Swift 6 标为 noasync，async 上下文禁用 → 桩改用 actor |
+| 2026-12-02 22:05 | `storekit-test` job 排队 15 分钟后 cancelled | 1 | macOS runner 供应紧张，job 在队列里被清掉（steps=0）。**重跑单个 job** 即可；同时把两处 step 超时放宽到 25/20 分钟 |
 
 ## 5-Question Reboot Check
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `9021479` |
-| Where am I going? | 1.2 收口（剩下的只有真机才能验的四项）→ 决定是否发 1.2 → 1.3 做触觉语义与主题零闪烁 |
+| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `0ed3a0b`，CI run `46901780257` 全绿（单元 13 + 渲染 2 + UI 1，0 skip） |
+| Where am I going? | 1.2 收口（只剩真机才能验的那层）→ 准备 1.2 发版（版本号 / release notes / 提审清单）→ 1.3 做触觉语义与主题零闪烁 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
 | What have I done? | 1.1+IAP 提审成功；P0 数据可信与 P1 在场感落码；CI 加 appex 断言防第四次假绿 |
