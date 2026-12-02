@@ -84,7 +84,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     /// ① 有有效交易 → 解锁。
     @MainActor
     func testActivePurchaseUnlocks() async {
-        let manager = await makeManager(with: .purchased)
+        let manager = await makeManager(with: [.pro])
 
         XCTAssertTrue(isPurchased(manager), "有交易应为 purchased，实际 \(manager.state)")
         XCTAssertTrue(manager.isUnlocked)
@@ -114,7 +114,7 @@ final class StoreKitEntitlementTests: XCTestCase {
             "这条不应依赖 1.0 遗留标记"
         )
 
-        let reinstalled = await makeManager(with: .purchased)
+        let reinstalled = await makeManager(with: [.pro])
 
         XCTAssertTrue(
             isPurchased(reinstalled),
@@ -125,10 +125,10 @@ final class StoreKitEntitlementTests: XCTestCase {
     /// 冷启动两次，结果必须一致（不能靠内存里残留的状态）。
     @MainActor
     func testPurchaseSurvivesRelaunch() async {
-        let first = await makeManager(with: .purchased)
+        let first = await makeManager(with: [.pro])
         XCTAssertTrue(isPurchased(first))
 
-        let second = await makeManager(with: .purchased)
+        let second = await makeManager(with: [.pro])
         XCTAssertTrue(isPurchased(second), "重启后应仍为 purchased，实际 \(second.state)")
     }
 
@@ -151,6 +151,10 @@ final class StoreKitEntitlementTests: XCTestCase {
     /// 导致交易被撤掉后本地标记仍在，用户退款了还能继续用。
     @MainActor
     func testRefundClearsUnlock() async {
+        // 试用必须已经过期，否则退款后回落的是 trialing，isUnlocked 仍为 true，
+        // 这条就验不出「撤销」了。
+        UserDefaults.standard.set(Date().addingTimeInterval(-10 * 86_400), forKey: trialKey)
+
         let source = StubEntitlementSource([.pro])
         let manager = StoreManager(entitlements: source)
         await manager.configure()
@@ -166,11 +170,14 @@ final class StoreKitEntitlementTests: XCTestCase {
     /// 撤销位被显式置上时，同样不能算已购——即使记录还留在列表里。
     @MainActor
     func testRevokedRecordDoesNotUnlock() async {
+        UserDefaults.standard.set(Date().addingTimeInterval(-10 * 86_400), forKey: trialKey)
+
         let manager = await makeManager(records: [
             EntitlementRecord(productID: StoreManager.productID, isRevoked: true)
         ])
 
-        XCTAssertFalse(manager.isUnlocked, "已撤销的交易不该解锁，实际 \(manager.state)")
+        XCTAssertFalse(isPurchased(manager), "已撤销的交易不该算已购，实际 \(manager.state)")
+        XCTAssertFalse(manager.isUnlocked, "试用也过期了，应彻底锁住")
     }
 
     /// 退款时如果试用期还没过，应退回 trialing，而不是直接锁死。
@@ -264,10 +271,6 @@ private final class StubEntitlementSource: EntitlementSource, @unchecked Sendabl
         defer { lock.unlock() }
         records = newRecords
     }
-}
-
-private extension Array where Element == EntitlementRecord {
-    static var purchased: [EntitlementRecord] { [.pro] }
 }
 
 private extension EntitlementRecord {
