@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-02 17:20（**1.1 已上架、IAP 已 APPROVED**；1.2 代码侧完成：P0/P1/P2 + P3 两项，CI 全绿）。git HEAD：`49749ee` 及之后。
+> 更新于 2026-12-02 17:20（**1.1 已上架、IAP 已 APPROVED**；1.2 代码侧完成：P0/P1/P2 + P3 两项，CI 全绿）。git HEAD：`9021479` 及之后。
 
 ## 零、当前线上状态（2026-12-02）
 
@@ -37,7 +37,10 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 - **里程碑一句话**：`Milestone.crossed` 跨 10/25/50/100/250/500/1000/2500/5000 报一次；手动与自动两条收尾都判定；累计用「结束后 − 本次时长」反推，不另存历史数（独立存储的累计迟早和会话表对不上）。
 - **洞察长期视角**：练习天数、本月至今 vs 上月**同期**（不是同号日期，否则拿半个月比整月会得出「在退步」的假结论）、分布行补绝对小时数、全空时不再画零值仪表盘。
 - **完成态分享**：`completion-share` → `SharePosterSheet`；里程碑只作 sheet 内说明，**不画进图片**。
-- **大字号**：`ImmersiveRing`（`@ScaledMetric` 封顶 340）+ 倒计时/时钟 `@ScaledMetric` + `minimumScaleFactor`，不再写死 280/56/48。`LargeTextLayoutUITests` 断言控制区不出屏。
+- **大字号**：`ImmersiveRing`（`@ScaledMetric` 封顶 340）+ 倒计时/时钟 `@ScaledMetric` + `minimumScaleFactor`，不再写死 280/56/48。
+  **覆盖要挂在呈现侧**：`.dynamicTypeSize` 挂在 WindowGroup 根上穿不过 `fullScreenCover`，
+  挂在 TimerView 自己的 body 上又读不到它自身的 `@Environment`/`@ScaledMetric`；
+  正确位置是 HomeView 的 `fullScreenCover` 里、TimerView 外面（连试三处，靠量字高判定）。
 - **性能**：2920 条会话一屏聚合 47 ms（阈值 1 s，防 O(n²)）。
 - **两条新走查**：`14-large-text-timer`（AX3 布局）、`15-completion` / `16-completion-share`（完成态与海报）。后者用 `-uiTestCompletion` 造一次已到点的 Deep Mode 并走**真实**收尾路径，断言 `milestone-line` 真的出现。
 - **截图抓出的三个真 bug（已修 `49749ee`）**：海报日期永远印 "TODAY"（三处调用点都传 `dayStamp(Date(), now: Date())`）→ 新增 `Format.posterStamp`；"0.4 h" → 不足 1 小时按分钟；进度条与引文撞在一起。另有一个被证据否掉的假问题：09 图分布末行像是被 tab 栏压住，加 09b 滚到底截图后确认完整可见，**没改 padding**。

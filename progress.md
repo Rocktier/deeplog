@@ -152,9 +152,19 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
   看着像坏了。根子是同一个 `PosterView` 被两种语义共用——项目详情页传的是**累计**
   时长（比目标有意义），结束/完成态传的是**这一次**的时长（比项目总目标毫无意义）。
   会话海报改为不传目标，不画进度条；`EndedPosterData` 去掉该字段。
-- **大字号进计时页自动弹键盘**：截图 14 实锤，AX3 下键盘吃掉半屏，环与控制区被压到
-  上半屏，"Deep Mode"入口贴着键盘边。自动聚焦是默认字号下的规则，AX 档跳过，
-  并给 `LargeTextLayoutUITests` 加断言（等 2 秒后键盘不应存在，截图挪到断言之后）。
+- **大字号截图根本不是大字号（本轮最值钱的一条）**：「14-large-text-timer 里环和倒计时
+  不会崩」此前是**假绿**。像素量出来的证据：`00:04` 的字形高度在普通版与"大字号"版
+  里都是 104px（48pt），而 Home 那两版标题是 23px → 29px。也就是说根的
+  `.dynamicTypeSize` 在 tab 内容里生效、却穿不过 `fullScreenCover` 的呈现边界。
+  连试三个位置才对：WindowGroup 根（穿不过边界）→ TimerView 自己的 body
+  （`.modifier()` 只作用于 body 内容，`@Environment`/`@ScaledMetric` 读父链，读不到）
+  → **挂在呈现侧**（HomeView 的 `fullScreenCover` 里、TimerView 外面）。
+- **AX3 下真的跑起来之后又两处**：环里 "running · since 6:5…" 被环内径挤成省略号
+  （这行全部信息就是那个时间，改成允许折行）；"End session" 在胶囊里折成两行，
+  把 Pause / End 拉成一高一低（改单行 + `minimumScaleFactor(0.7)`）。
+- **大字号自动弹键盘**：AX 档键盘吃掉半屏，环与控制区被压到上半屏。自动聚焦是默认
+  字号下的规则，AX 档跳过，并给 `LargeTextLayoutUITests` 加断言（等 2 秒后键盘
+  不应存在，截图挪到断言之后拍稳定态）。
 - **一个被证据否掉的「问题」**：09 图里分布末行像是被浮动 tab 栏压住，
   但那根本没滚到底。新增 09b（滚到底）后确认末行完整可见，**不需要改 padding**。
   先取证再动手，省掉一次错误修复。
@@ -505,7 +515,7 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 ## Test Results
 
-最近一次全量验证：CI run `46809379531`（2026-12-02，commit `f7e4e66`，四个 job 全绿，含完成态走查 15/16）+ archive-check run `46611311999`
+最近一次全量验证：CI run `46829870142`（2026-12-02，commit `9021479`，四个 job 全绿，含完成态与 AX3 大字号走查）+ archive-check run `46611311999`
 
 | Test | Input | Expected | Actual | Status |
 |------|-------|----------|--------|--------|
@@ -538,7 +548,7 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `49749ee` |
+| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `9021479` |
 | Where am I going? | 1.2 收口（剩下的只有真机才能验的四项）→ 决定是否发 1.2 → 1.3 做触觉语义与主题零闪烁 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
