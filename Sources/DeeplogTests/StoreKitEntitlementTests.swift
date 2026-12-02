@@ -94,7 +94,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     /// 卖的是别的东西，不能顺手把 Deeplog Pro 也解锁了。
     @MainActor
     func testOtherProductDoesNotUnlock() async {
-        let manager = await makeManager(records: [
+        let manager = await makeManager(with: [
             EntitlementRecord(productID: "com.rocktier.deeplog.somethingelse")
         ])
 
@@ -138,7 +138,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     func testNoStoreRecordsFallsBackToTrialLogic() async {
         UserDefaults.standard.set(Date().addingTimeInterval(-10 * 86_400), forKey: trialKey)
 
-        let manager = await makeManager(records: [])
+        let manager = await makeManager(with: [])
 
         XCTAssertFalse(manager.isUnlocked, "无交易且试用过期应保持锁定，实际 \(manager.state)")
         XCTAssertTrue(isExpired(manager))
@@ -160,7 +160,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         await manager.configure()
         XCTAssertTrue(isPurchased(manager), "退款前应为 purchased")
 
-        source.set([])          // 退款后 StoreKit 不再返回这条交易
+        await source.set([])          // 退款后 StoreKit 不再返回这条交易
         await manager.refreshEntitlement()
 
         XCTAssertFalse(manager.isUnlocked, "退款后必须撤销解锁，实际 \(manager.state)")
@@ -172,7 +172,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     func testRevokedRecordDoesNotUnlock() async {
         UserDefaults.standard.set(Date().addingTimeInterval(-10 * 86_400), forKey: trialKey)
 
-        let manager = await makeManager(records: [
+        let manager = await makeManager(with: [
             EntitlementRecord(productID: StoreManager.productID, isRevoked: true)
         ])
 
@@ -187,7 +187,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         let manager = StoreManager(entitlements: source)
         await manager.configure()
 
-        source.set([])
+        await source.set([])
         await manager.refreshEntitlement()
 
         XCTAssertTrue(isTrialing(manager), "试用期内退款应回到 trialing，实际 \(manager.state)")
@@ -203,7 +203,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: legacyUnlockKey)
         UserDefaults.standard.set(Date().addingTimeInterval(-30 * 86_400), forKey: trialKey)
 
-        let manager = await makeManager(records: [])
+        let manager = await makeManager(with: [])
 
         XCTAssertTrue(isPurchased(manager), "1.0 遗留标记应继续解锁，实际 \(manager.state)")
     }
@@ -219,7 +219,7 @@ final class StoreKitEntitlementTests: XCTestCase {
 
     @MainActor
     private func makeManager() async -> StoreManager {
-        await makeManager(records: [])
+        await makeManager(with: [])
     }
 
     @MainActor
@@ -250,10 +250,10 @@ final class StoreKitEntitlementTests: XCTestCase {
 // MARK: - 测试用的交易源
 
 /// 可以中途改返回值的交易源，用来模拟「退款那一刻」。
-/// `@unchecked Sendable` 是必要的：`EntitlementSource` 要跨隔离域传，
-/// 内部可变状态由 NSLock 兜住。
-private final class StubEntitlementSource: EntitlementSource, @unchecked Sendable {
-    private let lock = NSLock()
+///
+/// 用 actor 而不是 `class + NSLock`：Swift 6 里 `NSLock.lock()` 标了 noasync，
+/// 在 async 方法里直接调不过编译。actor 天然 Sendable，也不需要 @unchecked。
+private actor StubEntitlementSource: EntitlementSource {
     private var records: [EntitlementRecord]
 
     init(_ records: [EntitlementRecord] = []) {
@@ -261,14 +261,10 @@ private final class StubEntitlementSource: EntitlementSource, @unchecked Sendabl
     }
 
     func currentEntitlements() async -> [EntitlementRecord] {
-        lock.lock()
-        defer { lock.unlock() }
-        return records
+        records
     }
 
     func set(_ newRecords: [EntitlementRecord]) {
-        lock.lock()
-        defer { lock.unlock() }
         records = newRecords
     }
 }
