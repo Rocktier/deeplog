@@ -61,7 +61,7 @@ struct TimerView: View {
                 hours: data.hours,
                 targetHours: data.targetHours,
                 focusLine: data.focusLine,
-                dateText: Format.dayStamp(Date(), now: Date()),
+                dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine
             )
         }

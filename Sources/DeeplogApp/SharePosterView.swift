@@ -14,6 +14,18 @@ struct PosterView: View {
     let focusLine: String?
     let dateText: String
 
+    /// 不足 1 小时按分钟显示。
+    /// "0.4 h" 是把秒折算成小时再四舍五入的产物：数字很精确，意思很含糊——
+    /// 分享出去别人还得自己心算 0.4×60。25 分钟就说 25 分钟。
+    private var bigValue: String {
+        guard hours < 1 else { return Format.hours(hours) }
+        return "\(max(1, Int((hours * 60).rounded())))"
+    }
+
+    private var bigUnit: String {
+        hours < 1 ? "min" : "h"
+    }
+
     var body: some View {
         ZStack {
             theme.background
@@ -29,10 +41,13 @@ struct PosterView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("\(Format.hours(hours)) h")
+                    Text(bigValue)
                         .font(.system(size: 120, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(theme.foreground)
+                    Text(bigUnit)
+                        .font(.system(size: 40, weight: .semibold))
+                        .foregroundStyle(theme.foreground.opacity(0.75))
                     if let target = targetHours, target > 0 {
                         Text("of \(Int(target)) h")
                             .font(.system(size: 34, weight: .medium))
@@ -46,16 +61,20 @@ struct PosterView: View {
                                 .fill(theme.foreground.opacity(0.15))
                             Capsule()
                                 .fill(theme.accent)
-                                .frame(width: geo.size.width * min(1, hours / target))
+                                .frame(width: max(0, geo.size.width * min(1, hours / target)))
                         }
                     }
                     .frame(height: 14)
+                    // 海报是给人看的，不是给人量的：0.4% 的填充在这张图里只是
+                    // 贴边的一条细线，和引文的字头还会撞在一起。留出呼吸。
+                    .padding(.top, 10)
                 }
                 if let focusLine, !focusLine.isEmpty {
                     Text("“\(focusLine)”")
                         .font(.system(size: 30, weight: .medium).italic())
                         .foregroundStyle(theme.foreground.opacity(0.75))
                         .lineLimit(2)
+                        .padding(.top, 30)
                 }
                 Spacer(minLength: 40)
                 Rectangle()

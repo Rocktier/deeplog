@@ -45,4 +45,16 @@ enum Format {
         df.dateFormat = "MMM d"
         return df.string(from: date)
     }
+
+    /// 分享海报上的日期：**绝对日期，不用 "Today"**。
+    ///
+    /// 海报是要被分享出去的图片，会脱离拍摄当天独立存在。之前三处调用点都传
+    /// `dayStamp(Date(), now: Date())`，对一张刚生成的海报永远返回 "Today"——
+    /// 一周后别人看到"TODAY"这张图，无从知道是哪天。时间线需要相对时间，
+    /// 沉淀下来的记录需要绝对时间，两者不该共用一个格式器。
+    static func posterStamp(_ date: Date) -> String {
+        let df = DateFormatter()
+        df.dateFormat = "MMM d, yyyy"
+        return df.string(from: date)
+    }
 }

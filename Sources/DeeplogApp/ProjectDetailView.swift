@@ -85,7 +85,7 @@ struct ProjectDetailView: View {
                 hours: app.totalHours(of: project),
                 targetHours: project.targetHours,
                 focusLine: posterFocusLine,
-                dateText: Format.dayStamp(Date(), now: Date())
+                dateText: Format.posterStamp(Date())
             )
         }
         .sheet(isPresented: $showEdit) {
