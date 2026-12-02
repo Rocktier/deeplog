@@ -3,6 +3,7 @@ import UIKit
 import WidgetKit
 import XCTest
 
+import DeeplogData
 @testable import DeeplogApp
 
 /// 三尺寸桌面组件的渲染兜底。
