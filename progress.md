@@ -547,13 +547,14 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 | 2026-12-02 22:00 | 渲染测试里 `.environment(\.widgetFamily, …)` 编译不过 | 1 | `EnvironmentValues.widgetFamily` / `.colorScheme` 都是 `get` only，要求 `WritableKeyPath`。改成视图显式参数 `familyOverride` / `schemeOverride` |
 | 2026-12-02 22:15 | `makeManager(records:)` 报 incorrect argument label | 1 | 定义写的是 `with records:`，external label 就是 `with`；同批 `NSLock.lock()` 被 Swift 6 标为 noasync，async 上下文禁用 → 桩改用 actor |
 | 2026-12-02 22:05 | `storekit-test` job 排队 15 分钟后 cancelled | 1 | macOS runner 供应紧张，job 在队列里被清掉（steps=0）。**重跑单个 job** 即可；同时把两处 step 超时放宽到 25/20 分钟 |
-| 2026-12-02 23:08 | 三张组件渲染图导出来几乎全白，只有 Start 按钮看得见 | 1（图导出来才发现） | **第五次假绿，而且是纯靠人眼才发现的**。默认主题 midnight 是深底 + 近白字，组件靠 `.containerBackground` 上色，那个修饰符只在真实宿主生效；测试垫了 `Color.white`，等于白字压白底。图片 12KB 起，`png.count > 3000` 的断言一直绿。修法：①垫 `theme.background` ②补 16pt 宿主默认 content margins ③新增 `luminanceSpread` 断言（采样 64×64 算最亮减最暗，同色≈0、深底浅字≈0.9，取 0.5 分界）。教训：**字节数只能证明"有东西"，证明不了"看得见"** |
+| 2026-12-02 23:08 | 三张组件渲染图导出来几乎全白，只有 Start 按钮看得见 | 1（图导出来才发现） | **第五次假绿，而且是纯靠人眼才发现的**。默认主题 midnight 是深底 + 近白字，组件靠 `.containerBackground` 上色，那个修饰符只在真实宿主生效；测试垫了 `Color.white`，等于白字压白底。图片 12KB 起，`png.count > 3000` 的断言一直绿。修法：①垫 `theme.background` ②补 16pt 宿主默认 content margins ③新增 `luminanceSpread` 断言（采样算最亮减最暗，同色≈0、深底浅字≈0.9）。教训：**字节数只能证明"有东西"，证明不了"看得见"** |
+| 2026-12-02 23:49 | `testEmptyStateRenders` 跨度 0.318 < 0.5 被判「文字和背景同色」 | 1 | 判据本身的缺陷，不是图的问题。缩到 64×64 时空态只有一个小图标一行小字，压完图标只剩三四个像素，蓝色被背景平均掉。改成按宽高比缩到最长边 320，阈值放到 0.25。**本地用 CoreGraphics 跑同一段逻辑双向验证**：修好后 0.824/0.989/0.999/1.000，白字白底 0.215/0.219/**0.985**/0.220——中号那张因为黑字 Start 按钮逃过了判据，盲区写进注释了 |
 
 ## 5-Question Reboot Check
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `0ed3a0b`，CI run `46901780257` 全绿（单元 13 + 渲染 2 + UI 1，0 skip） |
+| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `87491e0`，CI run `46919795891` 全绿（单元 13 + 渲染 2 + UI 1，0 skip）。**组件三尺寸已出图并肉眼确认**（`docs/widget-renders/round2/`） |
 | Where am I going? | 1.2 收口（只剩真机才能验的那层）→ 准备 1.2 发版（版本号 / release notes / 提审清单）→ 1.3 做触觉语义与主题零闪烁 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |

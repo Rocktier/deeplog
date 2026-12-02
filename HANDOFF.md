@@ -45,7 +45,7 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 - **两条新走查**：`14-large-text-timer`（AX3 布局）、`15-completion` / `16-completion-share`（完成态与海报）。后者用 `-uiTestCompletion` 造一次已到点的 Deep Mode 并走**真实**收尾路径，断言 `milestone-line` 真的出现。
 - **截图抓出的三个真 bug（已修 `49749ee`）**：海报日期永远印 "TODAY"（三处调用点都传 `dayStamp(Date(), now: Date())`）→ 新增 `Format.posterStamp`；"0.4 h" → 不足 1 小时按分钟；进度条与引文撞在一起。另有一个被证据否掉的假问题：09 图分布末行像是被 tab 栏压住，加 09b 滚到底截图后确认完整可见，**没改 padding**。
 
-**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验——**判定层已用注入全部机器化（13 条 / 0 skip），缺的只剩「StoreKit 真给不给」这一层**，IAP 已在线上 APPROVED，只缺设备；③ 桌面组件三尺寸已用 `ImageRenderer` 出图存档，**但灵动岛、真机桌面合成（圆角/壁纸/系统尺寸微调）仍未验**；④ 海报字体与行距只能靠截图粗验，真机上的实际观感仍要看一眼。
+**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验——**判定层已用注入全部机器化（13 条 / 0 skip），缺的只剩「StoreKit 真给不给」这一层**，IAP 已在线上 APPROVED，只缺设备；③ 桌面组件三尺寸已用 `ImageRenderer` 出图并逐张看过（`docs/widget-renders/round2/`），**但灵动岛、真机桌面合成（圆角/壁纸/系统尺寸微调）仍未验**；④ 海报字体与行距只能靠截图粗验，真机上的实际观感仍要看一眼。
 
 > 无真机期间的推进原则：把验收清单里**可判定的**条目翻成机器断言（纯函数已测；待补 `AppModel` 落盘裁剪、限制文案与 `PlanLimits` 一致），渲染与触觉留空等设备。不要为了「有进度」去改不可验的 UI 细节。
 
@@ -84,7 +84,13 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 
 widget 视图（`WidgetEntryView` + Small/Medium/Large/WeekBars/WidgetProgressBar/EmptyWidgetView + `SimpleEntry` + `WidgetTheme`）从 `Sources/DeeplogWidget` 搬到 `Sources/DeeplogShared`——那个目录 App 与扩展都编译，App target 有了同一份代码，`DeeplogTests` 才能 `@testable import DeeplogApp` 拿到它。
 
-`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG，断言尺寸正确且字节数 > 3KB（空白画布只有几百字节），两张图存进 xcresult attachment。**验的是布局能出图，不是桌面合成**——圆角裁切、壁纸、iOS 的尺寸微调仍要真机。
+`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG，断言尺寸正确、字节数 > 3KB、明暗跨度 > 0.25（防「字和背景同色」），四张图存进 xcresult attachment，由 `scripts/export-widget-pngs.sh` 导出成 `widget-renders` artifact。
+
+**图确实看过了**（`docs/widget-renders/round2/`，深色 midnight 主题）：小号标题/时长/进度条层级清楚，中号七天气泡 + Start 胶囊正常，大号环、三行统计、RECENT 三条、底部柱状图齐全，空态虚线圆 + 引导语居中。**验的是布局能出图且读得出来，不是桌面合成**——圆角裁切、壁纸、iOS 的尺寸微调、灵动岛仍要真机。
+
+渲染测试必须模拟宿主的两个行为，否则出图是假象（第五次假绿踩在这里）：①`.containerBackground` 只在真实宿主生效，测试要自己垫 `theme.background`——早先垫纯白，等于白字压白底，三张图几乎全白而 CI 一直是绿的；②宿主会给内容加约 16pt 默认 content margins，不补会看到文字顶边被裁，像布局溢出其实真机不会。
+
+判据的盲区要记住：明暗跨度只防「整片同色」。白字白底那版的中号图有黑字 Start 按钮，跨度 0.985 照样能过。所以出图后人得看一眼，别只看绿色对勾。
 
 两个 API 事实（踩过）：`EnvironmentValues.widgetFamily` 和 `.colorScheme` 都是只读的，测试里 `.environment(\.widgetFamily, …)` 编译不过（要 `WritableKeyPath`），所以 `WidgetEntryView` 加了 `familyOverride` / `schemeOverride` 两个显式参数，生产留 nil 走环境。
 

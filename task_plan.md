@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 在场感 / P2 全部 / P3 两项（大字号、性能）已落码，CI 全绿（含完成态与海报走查）。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**。剩下只有真机才能验：沙盒四项 + 灵动岛/组件渲染
+Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 在场感 / P2 全部 / P3 两项（大字号、性能）已落码，CI 全绿（含完成态与海报走查）。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**。组件三尺寸已出图并肉眼确认。剩下只有真机才能验：沙盒四项 + 灵动岛/桌面合成
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -79,7 +79,7 @@ Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 �
 - [x] **P2 分享第二入口**：完成态 `completion-share` → SharePosterSheet，Done 仍是唯一主行动；里程碑只作 sheet 内说明，不画进图片
 - [x] **P3 Dynamic Type**：`ImmersiveRing` 直径随字号缩放并封顶 340；倒计时/时钟 `@ScaledMetric` + 封顶 + `minimumScaleFactor`；`LargeTextLayoutUITests` 断言控制区不出屏
 - [x] **P3 一年数据性能**：2920 条会话跑齐一屏聚合 = 47 ms（阈值 1 s，防 O(n²)）
-- [x] **P3 组件三尺寸出图**：widget 视图搬到 `Sources/DeeplogShared`（App 与扩展同编译），`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG 并存 attachment，断言尺寸与非空白；空数据态另测一条。**验布局，不验桌面合成**
+- [x] **P3 组件三尺寸出图**：widget 视图搬到 `Sources/DeeplogShared`（App 与扩展同编译），`WidgetLayoutRenderTests` 用 `ImageRenderer` 按 170×170 / 364×170 / 364×382 渲 PNG 并存 attachment，断言尺寸 / 非空白 / 明暗跨度；空数据态另测一条。图由 `scripts/export-widget-pngs.sh` 导出成 `widget-renders` artifact 并逐张看过（`docs/widget-renders/round2/`）。**验布局，不验桌面合成与灵动岛**
 - [ ] **P3 触觉语义统一**：手感断言不了，留 1.3
 - [ ] **P3 主题切换零闪烁**：要眼睛看，留 1.3
 - [ ] 三个待拍板项见规划文档第 8 节（暂按「乙：继续走 + 标记中断」实现）
