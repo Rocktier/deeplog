@@ -167,6 +167,25 @@ jobs:
             -resultBundlePath PaywallTap.xcresult \
             2>&1 | tee paywall-tap.log | tail -60
 
+      - name: Run purchase / reinstall / refund flow UI test
+        # ① 购买解锁 ② 卸载重装恢复 ④ 退款撤销。
+        # 不在测试进程里调 buyProduct（那条在 iOS 26 模拟器上 notEntitled），
+        # 而是建 SKTestSession 起本地 StoreKit 环境，让 App 自己走 product.purchase()，
+        # 测试进程回头读 allTransactions() 验「真的买到了」。判定口径见用例头注。
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -only-testing:DeeplogUITests/StoreFlowUITests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 240 \
+            -maximum-test-execution-time-allowance 300 \
+            -resultBundlePath StoreFlow.xcresult \
+            2>&1 | tee store-flow.log | tail -80
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -175,8 +194,10 @@ jobs:
           path: |
             TestResults.xcresult
             PaywallTap.xcresult
+            StoreFlow.xcresult
             storekit-test.log
             paywall-tap.log
+            store-flow.log
           if-no-files-found: ignore
 
   widget-compile:

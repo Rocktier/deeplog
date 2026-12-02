@@ -11,6 +11,17 @@ final class StoreManager {
         case trialing
         case expired
         case purchased
+
+        /// UI 测试探针用的稳定字面量。**改字符串等于改断言**，
+        /// 关联断言在 Sources/DeeplogUITests/StoreFlowUITests.swift。
+        var probeName: String {
+            switch self {
+            case .unknown: return "unknown"
+            case .trialing: return "trialing"
+            case .expired: return "expired"
+            case .purchased: return "purchased"
+            }
+        }
     }
 
     static let productID = "com.rocktier.deeplog.pro"
@@ -20,7 +31,9 @@ final class StoreManager {
     private(set) var lastError: String?
 
     private let trialKey = "firstLaunchDate"
-    private let unlockKey = "proUnlocked"
+    /// 1.0 遗留的本地解锁标记。**只读不写**，见 `refreshEntitlement()` 里的说明。
+    /// key 字面量必须保持 `proUnlocked`，改名就读不到老用户的既有数据了。
+    private let legacyUnlockKey = "proUnlocked"
 
     var isUnlocked: Bool { state == .purchased || state == .trialing }
 
@@ -33,6 +46,12 @@ final class StoreManager {
     }
 
     func configure() async {
+        // CI 付费链路验证用：把本地状态清干净，模拟「一次全新安装」。
+        // 必须在读 trialKey 之前，否则清完立刻又被写回。
+        if ProcessInfo.processInfo.arguments.contains("-uiTestResetStore") {
+            UserDefaults.standard.removeObject(forKey: trialKey)
+            UserDefaults.standard.removeObject(forKey: legacyUnlockKey)
+        }
         do {
             product = try await Product.products(for: [Self.productID]).first
         } catch {
@@ -65,7 +84,11 @@ final class StoreManager {
                 purchased = true
             }
         }
-        if UserDefaults.standard.bool(forKey: unlockKey) {
+        // 1.0 遗留标记只读：那批用户装的是没有可用 IAP 的版本，App Store 侧
+        // 查不到交易，只能靠这个本地标记兜住。但**绝不能在 purchase() 里写它**——
+        // 写了就等于把「已购」永久刻在本地，退款（revocationDate 置位、
+        // currentEntitlements 变空）也撤不回来。1.1 起新购买一律以 StoreKit 为准。
+        if UserDefaults.standard.bool(forKey: legacyUnlockKey) {
             purchased = true
         }
         if purchased {
@@ -86,8 +109,9 @@ final class StoreManager {
         switch result {
         case .success(let verification):
             if case .verified(let transaction) = verification {
-                UserDefaults.standard.set(true, forKey: unlockKey)
                 await transaction.finish()
+                // 只从当前交易断言一次，不写本地标记：交易本身就是账本，
+                // 写本地标记会让退款/撤销永远同步不过来。
                 state = .purchased
             }
         case .userCancelled, .pending:

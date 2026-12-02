@@ -19,6 +19,10 @@ struct DeeplogApp: App {
     /// CI 完成态走查用：造一次已到点的 Deep Mode，让真实的收尾路径产出完成态。
     /// 完成态里的里程碑一行字与分享入口是 1.2 新增的界面，没有真机就只能靠它看。
     private let uiTestCompletion = ProcessInfo.processInfo.arguments.contains("-uiTestCompletion")
+    /// CI 付费链路验证用：把 entitlement 状态暴露成一个可查的静态文本。
+    /// 没有真机，`proUnlocked` / `currentEntitlements` 的结果只能靠它观测——
+    /// 否则「解锁了没有」在 UI 层没有任何可见差异（付费墙关掉就什么都看不出来）。
+    private let uiTestEntitlementProbe = ProcessInfo.processInfo.arguments.contains("-uiTestEntitlementProbe")
 
     var body: some Scene {
         WindowGroup {
@@ -39,6 +43,16 @@ struct DeeplogApp: App {
                                 // 与 ContentView 同款对齐：sheet 不在 ContentView 子树内
                                 .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
                                 .preferredColorScheme(themeController.followSystem ? nil : (theme.appearance == .dark ? .dark : .light))
+                        }
+                        // 仅供 CI 断言 entitlement，视觉上不可见（opacity 0.01）。
+                        // 不用 .hidden()：那样会从可访问性树里消失，XCUI 就查不到了。
+                        .overlay(alignment: .topLeading) {
+                            if uiTestEntitlementProbe {
+                                Text(store.state.probeName)
+                                    .font(.system(size: 8))
+                                    .opacity(0.01)
+                                    .accessibilityIdentifier("entitlement-state")
+                            }
                         }
                 } else {
                     Text("Deeplog")

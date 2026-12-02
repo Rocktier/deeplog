@@ -130,8 +130,13 @@ targets:
     platform: iOS
     sources:
       - path: Sources/DeeplogUITests
+      # SKTestSession(configurationFileNamed:) 从**测试进程自己的 bundle** 找配置，
+      # 所以 .storekit 必须随 UI 测试 bundle 打包，光挂在 App 上不够。
+      - path: Configuration.storekit
+        buildPhase: resources
     dependencies:
       - target: DeeplogApp
+      - sdk: StoreKitTest.framework
     settings:
       base:
         SWIFT_VERSION: 6.0
