@@ -14,9 +14,9 @@ Deeplog - Practice Timer
 Willpower. Practice. Progress.
 ```
 
-## Promotional Text（≈105/170）
+## Promotional Text（≈131/170）
 ```
-A quiet timer for deliberate practice. Start a session, stay with the work, and watch the hours compound.
+A quiet timer for deliberate practice. Now on your Home Screen — see today's hours and start a session without opening the app.
 ```
 
 ## Description
@@ -68,7 +68,60 @@ Sessions live on your device and in your private iCloud. We collect nothing: no 
 practice,timer,willpower,discipline,focus,habits,tracker,deliberate,consistency,mastery
 ```
 
-## What's New（1.0）
+## What's New
+
+### 1.2（待提交）
+
+**en-US**
+```
+Widgets, on your Home Screen.
+• Small, medium, large — today's hours, a seven-day bar, your progress ring
+• Tap Start from the widget to begin without opening the app
+• Follows your app theme
+
+Milestones, one line.
+Cross 10, 25, 50, 100 hours — and up — and a single line says so. No confetti.
+
+Sharper insights.
+Days practiced, this month against the same stretch of last month, absolute hours per project.
+
+A poster you can share.
+The completion screen makes one now.
+
+Live Activity fixes.
+Countdowns no longer crash when time runs out, and the ended state leaves a card to look back at.
+
+Larger text works.
+The clock and rings scale with your system text size, capped so nothing pushes off screen.
+```
+
+**zh-Hans**（ASC 里若已有简中本地化就填这段）
+```
+桌面组件
+· 小 / 中 / 大三种尺寸：今日时长、七日柱状、进度环
+· 组件上直接点 Start，不用先打开 App
+· 跟随 App 主题
+
+里程碑一行字
+跨过 10、25、50、100 小时……只告诉你一句，没有彩带。
+
+洞察更实
+练习天数、本月至今对比上月同期、每个项目的绝对小时数。
+
+可分享的海报
+完成页可以直接生成一张。
+
+灵动岛修复
+倒计时走完不再闪退，结束态留一张回顾卡。
+
+大字号可用
+时钟与进度环跟随系统字号，放大到刚好不出屏为止。
+```
+
+> 1.2 的 What's New 只写用户能感知的变化。退款后解锁撤销、明暗跨度判据、
+> 组件渲染测试这些都不写——用户看不懂，也不是卖点。
+
+### 1.0
 ```
 Initial release.
 ```
