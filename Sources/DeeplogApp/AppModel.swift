@@ -21,6 +21,9 @@ final class AppModel {
     /// 刚完成的 Deep Mode（到点自动收尾后保留一次，供完成态界面展示）。
     /// 只是展示状态，不参与统计；离开 App 或用户点 Done 时清空。
     private(set) var justCompletedDeepMode: PracticeSession?
+    /// 刚跨过的里程碑（10 / 25 / 50 / 100… 小时）。
+    /// 同样只是一次性展示状态：出现一次、不沉淀成成就墙。开始下一次会话即清空。
+    private(set) var justReachedMilestone: MilestoneHit?
 
     /// 付费墙弹出语境（视图据此呈现 sheet）。enum + Identifiable 便于 sheet(item:)。
     enum PaywallContext: String, Identifiable {
@@ -186,6 +189,26 @@ final class AppModel {
         ).count
     }
 
+    /// 最近 `days` 天里有投入的自然日数（账本口径：只数天数，不要求连续，不显示断签）。
+    func practicedDays(inLast days: Int) -> Int {
+        Aggregation.practicedDays(
+            sessions: sessions,
+            days: days,
+            calendar: .current,
+            now: now
+        )
+    }
+
+    /// 本月至今 vs 上月同期（同期 = 同样的已过去时长，不是同一天号）。
+    func monthToDate() -> MonthComparison {
+        Aggregation.monthToDate(sessions: sessions, calendar: .current, now: now)
+    }
+
+    /// 各项目累计小时数，给分布行显示绝对值。
+    func hoursByProject() -> [UUID: Double] {
+        Aggregation.hoursByProject(sessions: sessions, at: now)
+    }
+
     /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
     /// 今天没练不打断（从昨天起算），永不「断签羞辱」。
     func streakDays(for project: Project) -> Int {
@@ -292,6 +315,8 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
+        // 新的一次练习开始：上一条里程碑陈述已经过期
+        justReachedMilestone = nil
         syncTicker()
         updateWidgetSnapshot()
         notifier.cancel()
@@ -327,6 +352,7 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
+        justReachedMilestone = nil
         syncTicker()
         updateWidgetSnapshot()
         liveActivity.start(
@@ -440,6 +466,7 @@ final class AppModel {
         syncTicker()
         updateWidgetSnapshot()
         notifier.cancel()
+        detectMilestone(for: running)
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
             finalSeconds: running.accumulatedSeconds,
@@ -575,6 +602,7 @@ final class AppModel {
     /// 用户看过完成态后清空（计时页 Done）。
     func dismissCompletedDeepMode() {
         justCompletedDeepMode = nil
+        justReachedMilestone = nil
     }
 
     /// Deep Mode 到点收尾：越过承诺时刻即按承诺时刻结束并落盘。
@@ -586,6 +614,7 @@ final class AppModel {
         TimerEngine.end(&finished, at: deadline)
         replace(finished)
         justCompletedDeepMode = finished
+        detectMilestone(for: finished)
         ticker?.cancel()
         ticker = nil
         updateWidgetSnapshot()
@@ -625,6 +654,30 @@ final class AppModel {
     }
 
     // MARK: - Private
+
+    /// 判定这次收尾是否跨过里程碑。
+    ///
+    /// 做法是用「结束后的项目累计」减去「本次会话时长」反推结束前累计，
+    /// 而不是单独维护一个历史累计数——历史累计一旦独立存储，就会和会话表对不上，
+    /// 而「记录说真话」是这款产品的前提。会话被编辑改小、被删除，这里自然跟着变。
+    private func detectMilestone(for session: PracticeSession) {
+        let endedAt = session.endedAt ?? now
+        let hoursAfter = sessions
+            .filter { $0.projectId == session.projectId }
+            .reduce(0.0) { $0 + TimerEngine.totalSeconds(of: $1, at: endedAt) } / 3600
+        let sessionHours = TimerEngine.totalSeconds(of: session, at: endedAt) / 3600
+        let hoursBefore = max(0, hoursAfter - sessionHours)
+
+        guard let hours = Milestone.crossed(
+            previousHours: hoursBefore,
+            currentHours: hoursAfter
+        ) else { return }
+
+        justReachedMilestone = MilestoneHit(
+            hours: hours,
+            projectTitle: projects.first { $0.id == session.projectId }?.title ?? ""
+        )
+    }
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。
     /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作。
@@ -725,4 +778,14 @@ final class AppModel {
                 )
             }
     }
+}
+
+/// 一次里程碑达成。只承载「一句话陈述」所需的两样东西：
+/// 到达的小时数，以及是哪个项目——文案本身交给 `Milestone.line(for:)`。
+struct MilestoneHit: Identifiable {
+    let id = UUID()
+    let hours: Double
+    let projectTitle: String
+
+    var line: String { Milestone.line(for: hours) }
 }

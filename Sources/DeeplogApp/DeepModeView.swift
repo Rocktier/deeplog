@@ -15,6 +15,9 @@ struct DeepModeView: View {
 
     @State private var showEndSheet = false
 
+    /// 倒计时数字随 Dynamic Type 放大，但封顶：再大就装不进环里了。
+    @ScaledMetric(relativeTo: .largeTitle) private var countdownSize: CGFloat = 56
+
     private var plannedSeconds: Double {
         Double(session.plannedMinutes ?? 45) * 60
     }
@@ -78,25 +81,20 @@ struct DeepModeView: View {
     /// 倒计时态：进度环（elapsed/planned）+ 剩余时间 + focus 行。
     private var countdownView: some View {
         VStack(spacing: 0) {
-            ZStack {
-                Circle()
-                    .stroke(theme.accent.opacity(0.16), lineWidth: 12)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut, value: progress)
+            ImmersiveRing(accent: theme.accent, progress: progress) {
                 VStack(spacing: 8) {
                     Text(Format.countdown(remaining))
-                        .font(.system(size: 56, weight: .semibold))
+                        .font(.system(size: min(countdownSize, 72), weight: .semibold))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     Text(projectTitle)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 .padding(28)
             }
-            .frame(width: 280, height: 280)
             .padding(.top, 20)
 
             if let focus = session.focus {
@@ -136,6 +134,7 @@ struct DeepModeCompletionView: View {
     let session: PracticeSession
 
     @State private var ringDrawn = false
+    @State private var posterData: EndedPosterData?
 
     private var project: Project? {
         app.projects.first { $0.id == session.projectId }
@@ -212,14 +211,43 @@ struct DeepModeCompletionView: View {
                     .padding(.top, 10)
             }
 
+            if let milestone = app.justReachedMilestone {
+                Text(milestone.line)
+                    .font(.footnote)
+                    .foregroundStyle(theme.foreground.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("milestone-line")
+            }
+
             Spacer()
 
             if let project {
                 Text("Total \(Format.hours(app.totalHours(of: project))) h in this project")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .padding(.bottom, 18)
             }
+
+            // 练完那一刻分享欲最强：入口放在这里，而不是只留在详情页工具栏。
+            // 安静的次要按钮——Done 仍然是唯一的主行动。
+            Button {
+                posterData = EndedPosterData(
+                    projectTitle: project?.title ?? "",
+                    hours: Double(minutes) / 60,
+                    targetHours: project?.targetHours,
+                    focusLine: session.focus,
+                    milestoneLine: app.justReachedMilestone?.line
+                )
+            } label: {
+                Label("Share this session", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.weight(.medium))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.accent)
+            .padding(.top, 14)
+            .padding(.bottom, 18)
+            .accessibilityIdentifier("completion-share")
 
             Button {
                 finish()
@@ -244,6 +272,17 @@ struct DeepModeCompletionView: View {
         .onAppear {
             ringDrawn = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
+            SharePosterSheet(
+                theme: theme,
+                title: data.projectTitle,
+                hours: data.hours,
+                targetHours: data.targetHours,
+                focusLine: data.focusLine,
+                dateText: Format.dayStamp(Date(), now: Date()),
+                milestoneLine: data.milestoneLine
+            )
         }
     }
 

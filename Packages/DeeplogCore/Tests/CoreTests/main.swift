@@ -275,4 +275,199 @@ do {
     }
 }
 
+// MARK: - Milestone
+
+do {
+    print("[Milestone]")
+
+    TestRunner.check(
+        Milestone.crossed(previousHours: 9.5, currentHours: 10.2) == 10,
+        "跨过 10 小时阈值报一次"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 10.1, currentHours: 10.5) == nil,
+        "已过阈值不再重复报"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 9, currentHours: 55) == 50,
+        "一次跨两档取较高那档（只弹一条）"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 99, currentHours: 100) == 100,
+        "恰好停在阈值上也算跨过"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 100, currentHours: 100) == nil,
+        "时长没变不报（区间为空）"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 50, currentHours: 20) == nil,
+        "编辑会话把累计改小不算达成"
+    )
+    TestRunner.check(
+        Milestone.crossed(previousHours: 0, currentHours: 0) == nil,
+        "零时长不报"
+    )
+    TestRunner.check(
+        Milestone.thresholds == Milestone.thresholds.sorted(),
+        "阈值表有序（二分/取最高都依赖它）"
+    )
+
+    let hundred = Milestone.line(for: 100)
+    TestRunner.check(
+        hundred.contains("body of work") && hundred.contains("streak"),
+        "100 小时文案点出「不是连续天数，是作品」"
+    )
+    let thousand = Milestone.line(for: 1000)
+    TestRunner.check(
+        thousand.hasPrefix(Int(1000).formatted()),
+        "1000 小时按当前 locale 分组（1,000 而不是 1000）"
+    )
+    TestRunner.check(
+        !Milestone.line(for: 10).isEmpty,
+        "10 小时也有文案"
+    )
+    TestRunner.check(
+        !Milestone.line(for: 999).isEmpty,
+        "全区间都有文案（不落空字符串）"
+    )
+}
+
+// MARK: - Aggregation（长期视角）
+
+do {
+    print("[Aggregation·长期视角]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    func date(_ iso: String) -> Date {
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        return formatter.date(from: iso)!
+    }
+
+    let now = date("2026-12-15T12:00:00Z")
+    let projectA = UUID()
+    let projectB = UUID()
+
+    // 各项目小时数：占比之外还要拿绝对数
+    let perProject = [
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-10T08:00:00Z"),
+            endedAt: date("2026-12-10T10:00:00Z"), accumulatedSeconds: 7200
+        ),
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-11T08:00:00Z"),
+            endedAt: date("2026-12-11T09:00:00Z"), accumulatedSeconds: 3600
+        ),
+        PracticeSession(
+            projectId: projectB, startedAt: date("2026-12-12T08:00:00Z"),
+            endedAt: date("2026-12-12T08:30:00Z"), accumulatedSeconds: 1800
+        )
+    ]
+    let hoursByProject = Aggregation.hoursByProject(sessions: perProject, at: now)
+    TestRunner.check(
+        TestRunner.almostEqual(hoursByProject[projectA] ?? 0, 3.0),
+        "项目 A 累计 3 小时（多会话累加）"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(hoursByProject[projectB] ?? 0, 0.5),
+        "项目 B 累计 0.5 小时"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(hoursByProject.values.reduce(0, +), 3.5),
+        "小时数合计 3.5（3 + 0.5），没有把时长重复算进别的项目"
+    )
+
+    // 近一年有多少天在练：只数天数，不要求连续
+    let daySessions = [
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-01T08:00:00Z"),
+            endedAt: date("2026-12-01T09:00:00Z"), accumulatedSeconds: 3600
+        ),
+        // 同一天两次，只算一天
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-01T18:00:00Z"),
+            endedAt: date("2026-12-01T19:00:00Z"), accumulatedSeconds: 3600
+        ),
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-05T08:00:00Z"),
+            endedAt: date("2026-12-05T09:00:00Z"), accumulatedSeconds: 3600
+        ),
+        // 不足 1 分钟不计
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-06T08:00:00Z"),
+            endedAt: date("2026-12-06T08:00:40Z"), accumulatedSeconds: 40
+        ),
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-14T08:00:00Z"),
+            endedAt: date("2026-12-14T09:00:00Z"), accumulatedSeconds: 3600
+        ),
+        // 窗口外（超过一年）
+        PracticeSession(
+            projectId: projectA, startedAt: date("2025-11-01T08:00:00Z"),
+            endedAt: date("2025-11-01T09:00:00Z"), accumulatedSeconds: 3600
+        )
+    ]
+    TestRunner.check(
+        Aggregation.practicedDays(
+            sessions: daySessions, days: 365, calendar: utc, now: now
+        ) == 3,
+        "近一年练习天数：同一天去重、40 秒不计、窗外不计 → 3 天"
+    )
+    TestRunner.check(
+        Aggregation.practicedDays(
+            sessions: daySessions, days: 7, calendar: utc, now: now
+        ) == 1,
+        "7 天窗口（12-09 起）只剩 12-14 那天"
+    )
+    TestRunner.check(
+        Aggregation.practicedDays(
+            sessions: [], days: 365, calendar: utc, now: now
+        ) == 0,
+        "没有会话时返回 0，不是 1"
+    )
+    TestRunner.check(
+        Aggregation.practicedDays(
+            sessions: daySessions, days: 0, calendar: utc, now: now
+        ) == 0,
+        "窗口为 0 时返回 0（不上溢）"
+    )
+
+    // 本月至今 vs 上月同期
+    let monthSessions = [
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-12-10T08:00:00Z"),
+            endedAt: date("2026-12-10T09:00:00Z"), accumulatedSeconds: 3600
+        ),
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-11-10T08:00:00Z"),
+            endedAt: date("2026-11-10T10:00:00Z"), accumulatedSeconds: 7200
+        ),
+        // 上月同期之后（11-20），不该出现在同期对比里
+        PracticeSession(
+            projectId: projectA, startedAt: date("2026-11-20T08:00:00Z"),
+            endedAt: date("2026-11-20T09:00:00Z"), accumulatedSeconds: 3600
+        )
+    ]
+    let comparison = Aggregation.monthToDate(sessions: monthSessions, calendar: utc, now: now)
+    TestRunner.check(
+        TestRunner.almostEqual(comparison.thisMonth, 1.0),
+        "本月至今 1 小时"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(comparison.lastMonth, 2.0),
+        "上月同期 2 小时（11-20 那次不算）"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(comparison.delta, -1.0),
+        "差值带符号：比上月同期少 1 小时"
+    )
+    TestRunner.check(
+        Aggregation.monthToDate(sessions: [], calendar: utc, now: now).delta == 0,
+        "没有数据时差值为 0（不显示假增长）"
+    )
+}
+
 TestRunner.finish()

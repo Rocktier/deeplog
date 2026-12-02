@@ -17,6 +17,9 @@ struct TimerView: View {
     @State private var posterData: EndedPosterData?
     @FocusState private var focusFieldFocused: Bool
 
+    /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 48
+
     var body: some View {
         Group {
             if let session = app.runningSession {
@@ -58,7 +61,8 @@ struct TimerView: View {
                 hours: data.hours,
                 targetHours: data.targetHours,
                 focusLine: data.focusLine,
-                dateText: Format.dayStamp(Date(), now: Date())
+                dateText: Format.dayStamp(Date(), now: Date()),
+                milestoneLine: data.milestoneLine
             )
         }
         .sheet(isPresented: $showDeepModeSheet) {
@@ -93,20 +97,20 @@ struct TimerView: View {
             Spacer(minLength: 24)
 
             // 沉浸环：运行段无固定比例，只画轨道；Deep Mode 走 DeepModeView 的倒计时环
-            ZStack {
-                Circle()
-                    .stroke(theme.accent.opacity(isPaused ? 0.12 : 0.18), lineWidth: 12)
+            ImmersiveRing(accent: theme.accent, trackOpacity: isPaused ? 0.12 : 0.18) {
                 VStack(spacing: 6) {
                     Text(Format.clock(elapsed))
-                        .font(.system(size: 48, weight: .semibold))
+                        .font(.system(size: min(clockSize, 64), weight: .semibold))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     Text(isPaused ? "paused" : "running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 .padding(28)
             }
-            .frame(width: 280, height: 280)
 
             Text("Today \(Format.hours(app.todayHours())) h · Total \(Format.hours(project.map { app.totalHours(of: $0) } ?? 0)) h")
                 .font(.caption)
@@ -214,6 +218,8 @@ struct EndedPosterData: Identifiable {
     let hours: Double
     let targetHours: Double?
     let focusLine: String?
+    /// 本次恰好跨过里程碑时的一句话（否则 nil）。
+    var milestoneLine: String? = nil
 }
 
 /// End 确认 sheet（R1Q1）：时长回顾 + 反思备注 + Save / Discard（二次确认，R2Q2）。
@@ -249,8 +255,10 @@ struct EndSheetView: View {
                 let project = app.projects.first { $0.id == session.projectId }
                 VStack(spacing: 6) {
                     Text("\(Format.clock(revealDuration ? session.accumulatedSeconds : 0)) · \(project?.title ?? "")")
-                        .font(.system(size: 32, weight: .semibold))
+                        .font(.system(.title, design: .default, weight: .semibold))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .contentTransition(.numericText())
                     Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
@@ -296,7 +304,8 @@ struct EndSheetView: View {
                             projectTitle: project?.title ?? "",
                             hours: finalHours,
                             targetHours: project?.targetHours,
-                            focusLine: focusLine
+                            focusLine: focusLine,
+                            milestoneLine: app.justReachedMilestone?.line
                         ))
                         dismiss()
                     }

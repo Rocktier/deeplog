@@ -89,6 +89,10 @@ struct SharePosterSheet: View {
     let targetHours: Double?
     let focusLine: String?
     let dateText: String
+    /// 里程碑一句话（跨过 10/25/50/100… 小时时才有）。
+    /// 只显示在 sheet 里、**不画进海报图片**——分享出去的是这次练习，
+    /// 不是一张成就证书。
+    var milestoneLine: String? = nil
 
     @State private var posterImage: UIImage?
     @State private var saveState: SaveState = .idle
@@ -108,6 +112,16 @@ struct SharePosterSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: 18))
                             .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
                             .accessibilityLabel("Practice poster preview")
+
+                        if let milestoneLine {
+                            Text(milestoneLine)
+                                .font(.footnote)
+                                .foregroundStyle(theme.foreground.opacity(0.75))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                                .accessibilityIdentifier("milestone-line")
+                        }
+
                         HStack(spacing: 16) {
                             if let image = posterImage {
                                 ShareLink(

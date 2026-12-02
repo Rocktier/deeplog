@@ -17,6 +17,23 @@ struct DeeplogApp: App {
     /// CI 付费墙点击测试用：开屏直达付费墙（见 .task 里的说明）
     private let uiTestPaywall = ProcessInfo.processInfo.arguments.contains("-uiTestPaywall")
 
+    /// CI 大字号走查用：`-uiTestDynamicType accessibility3`。
+    ///
+    /// 不用 `-UIPreferredContentSizeCategoryName` 那类未文档化启动参数——它能生效
+    /// 与否取决于系统版本，而「大字号布局没坏」这件事必须可复现，否则截图绿了也不可信。
+    private var uiTestDynamicType: DynamicTypeSize? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-uiTestDynamicType"),
+              args.indices.contains(index + 1) else { return nil }
+        switch args[index + 1].lowercased() {
+        case "xxxl": return .xxxLarge
+        case "accessibility1": return .accessibility1
+        case "accessibility3": return .accessibility3
+        case "accessibility5": return .accessibility5
+        default: return nil
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -41,6 +58,7 @@ struct DeeplogApp: App {
                     Text("Deeplog")
                 }
             }
+            .modifier(DynamicTypeOverride(size: uiTestDynamicType))
             .task {
                 if appModel == nil {
                     let repository = SwiftDataRepository(modelContainer: container)
@@ -99,6 +117,20 @@ struct DeeplogApp: App {
                 await model.startTimer(for: project)
             }
             model.wantsTimerPresented = true
+        }
+    }
+}
+
+/// 只在 CI 显式传参时覆盖 Dynamic Type；生产路径一律走用户系统设置。
+/// 不能无条件 `.dynamicTypeSize(.large)`——那会把用户调大的字号压回去。
+private struct DynamicTypeOverride: ViewModifier {
+    let size: DynamicTypeSize?
+
+    func body(content: Content) -> some View {
+        if let size {
+            content.dynamicTypeSize(size)
+        } else {
+            content
         }
     }
 }

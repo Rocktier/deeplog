@@ -68,6 +68,7 @@ jobs:
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,name=$SIM_NAME" \
             -only-testing:DeeplogUITests/DeeplogScreenshotUITests \
+            -only-testing:DeeplogUITests/LargeTextLayoutUITests \
             | tail -40
 
       - name: Collect screenshots

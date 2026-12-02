@@ -1,4 +1,5 @@
 import DeeplogCore
+import DeeplogData
 import SwiftUI
 import DeeplogUI
 import Charts
@@ -10,29 +11,64 @@ struct InsightsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                totalSection
-                heatmapSection
-                trendSection
-                monthlySection
-                distributionSection
+            if app.sessions.isEmpty {
+                emptyState
+            } else {
+                VStack(alignment: .leading, spacing: 28) {
+                    totalSection
+                    heatmapSection
+                    trendSection
+                    monthlySection
+                    distributionSection
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
         }
         .background(theme.background)
         .navigationTitle("Insights")
     }
 
+    /// 全空时不做零值仪表盘：一张全是 0 的图表比没有图表更让人失去信心。
+    /// 只给一句说明「这里将来会有什么」，不催、不引导注册。
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Text("Nothing recorded yet")
+                .font(.subheadline.weight(.medium))
+            Text("Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 40)
+        .padding(.top, 80)
+    }
+
     // MARK: ① 总时长 + 活跃天数
 
     private var totalSection: some View {
-        HStack(spacing: 0) {
-            StatBlock(value: "\(Format.hours(totalAll)) h", label: "Total invested")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            StatBlock(value: "\(app.activeDays())", label: "Active days")
-                .frame(maxWidth: .infinity, alignment: .trailing)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 0) {
+                StatBlock(value: "\(Format.hours(totalAll)) h", label: "Total invested")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                StatBlock(value: "\(app.activeDays())", label: "Active days")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            // 账本口径的一句话：这一年（免费版是这 30 天）有多少天真的坐下来练了。
+            // 只给天数，不换算成连续、不提醒断签。
+            Text(yearDayLine)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
+    }
+
+    /// 免费版只有 30 天的日历粒度，所以窗口跟着权限走，不假装能看到一整年。
+    private var yearDayLine: String {
+        let window = app.isUnlocked ? 365 : (PlanLimits.free.heatmapDays ?? 30)
+        let days = app.practicedDays(inLast: window)
+        let span = window == 365 ? "the last 365 days" : "the last \(window) days"
+        return "Practiced on \(days) of \(span)."
     }
 
     // MARK: ② 热力图（免费 30 天 / 付费可切 365）
@@ -82,7 +118,24 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader("LAST 12 MONTHS")
             MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent)
+            if monthlyBars.contains(where: { $0.hours > 0 }) {
+                Text(monthToDateLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
+    }
+
+    /// 「本月至今 vs 上月同期」一行。
+    /// 明确写「same point last month」——拿半个月去比整月会得出「在退步」的假结论，
+    /// 而这款产品的前提是记录不说谎。
+    private var monthToDateLine: String {
+        let comparison = app.monthToDate()
+        let delta = comparison.delta
+        let sign = delta >= 0 ? "+" : "−"
+        let amount = Format.hours(abs(delta))
+        let trend = abs(delta) < 0.05 ? "level with" : "\(sign)\(amount) h vs"
+        return "This month \(Format.hours(comparison.thisMonth)) h · \(trend) the same point last month"
     }
 
     // MARK: ④ 项目分布
@@ -123,14 +176,20 @@ struct InsightsView: View {
         }
     }
 
-    private var segments: [(title: String, share: Double, color: Color)] {
+    private var segments: [(title: String, share: Double, hours: Double, color: Color)] {
         let dist = app.distribution()
+        let hours = app.hoursByProject()
         return app.activeProjects
-            .compactMap { project -> (String, Double, Color)? in
+            .compactMap { project -> (title: String, share: Double, hours: Double, color: Color)? in
                 guard let share = dist[project.id], share > 0 else { return nil }
-                return (project.title, share, ProjectAccent.resolved(project.accentKey).color)
+                return (
+                    title: project.title,
+                    share: share,
+                    hours: hours[project.id] ?? 0,
+                    color: ProjectAccent.resolved(project.accentKey).color
+                )
             }
-            .sorted { $0.1 > $1.1 }
+            .sorted { $0.share > $1.share }
     }
 
     private var monthlyBars: [(label: String, hours: Double)] {

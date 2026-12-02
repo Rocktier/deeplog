@@ -2,6 +2,55 @@ import DeeplogCore
 import SwiftUI
 import DeeplogUI
 
+// MARK: - 沉浸环（倒计时 / 自由计时共用）
+
+/// 计时页的大环。
+///
+/// 直径跟 Dynamic Type 缩放，但**封顶**：字号放大到 AX 档时，环继续等比放大
+/// 只会把下面的按钮顶出屏幕——那不是无障碍，那是另一个问题。
+/// 环里的数字交给调用方，各自用 `@ScaledMetric` 控制并配 `minimumScaleFactor`。
+struct ImmersiveRing<Content: View>: View {
+    let accent: Color
+    let trackOpacity: Double
+    /// nil = 只画轨道（自由计时没有固定比例）；有值则画进度弧。
+    let progress: Double?
+    let content: Content
+
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 280
+
+    init(
+        accent: Color,
+        trackOpacity: Double = 0.18,
+        progress: Double? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.accent = accent
+        self.trackOpacity = trackOpacity
+        self.progress = progress
+        self.content = content()
+    }
+
+    private var diameter: CGFloat { min(scaledSize, 340) }
+    private var lineWidth: CGFloat { 12 }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(accent.opacity(trackOpacity), lineWidth: lineWidth)
+            if let progress {
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeInOut, value: progress)
+            }
+            content
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 // MARK: - 统计行（今日 / 本周 两等分栏，栏内居中 —— R1 定稿）
 
 struct StatsRow: View {
@@ -83,7 +132,8 @@ struct SessionRow: View {
 // MARK: - 项目分布条（Insights）
 
 struct DistributionBar: View {
-    let segments: [(title: String, share: Double, color: Color)]
+    /// hours 是绝对时长：占比只说「相对」，用户真正想比的是「我在这件事上花了多少」。
+    let segments: [(title: String, share: Double, hours: Double, color: Color)]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -102,9 +152,13 @@ struct DistributionBar: View {
                     Circle().fill(segments[i].color).frame(width: 8, height: 8)
                     Text(segments[i].title).font(.caption)
                     Spacer()
-                    Text("\(Int((segments[i].share * 100).rounded()))%")
+                    Text("\(Format.hours(segments[i].hours)) h")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
+                    Text("\(Int((segments[i].share * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary.opacity(0.6))
+                        .frame(minWidth: 34, alignment: .trailing)
                 }
             }
         }
