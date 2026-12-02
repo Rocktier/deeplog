@@ -169,6 +169,21 @@ jobs:
             -resultBundlePath PaywallTap.xcresult \
             2>&1 | tee paywall-tap.log | tail -60
 
+      - name: Export widget renders
+        # 组件三尺寸的 PNG 是 XCTAttachment，躺在 xcresult 里。导出来才能真看。
+        # always()：测试红了更需要看图判断是布局问题还是断言问题。
+        if: always()
+        run: scripts/export-widget-pngs.sh TestResults.xcresult widget-pngs
+
+      - name: Upload widget renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-renders
+          path: widget-pngs
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
