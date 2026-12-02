@@ -131,7 +131,9 @@ jobs:
           echo "SIM_NAME=ci-storekit" >> "$GITHUB_ENV"
 
       - name: Run StoreKit entitlement tests
-        timeout-minutes: 15
+        # 25 而不是 15：1.2 之后这里多了三尺寸组件的 ImageRenderer 渲染，
+        # 编译 + 出图比纯逻辑用例慢；15 分钟只剩两分钟余量，容易误杀。
+        timeout-minutes: 25
         run: |
           set -o pipefail
           # 断言的是 StoreManager 的判定逻辑（交易→解锁 / 无交易+过期→锁定 / 重装恢复），
@@ -153,7 +155,7 @@ jobs:
         # 不去点 StoreKit 确认框里的确认，也不断言「买到了」——那一步没有沙盒账号
         # 会挂住（run 46588348498 实测），归真机沙盒验。判定口径见
         # Sources/DeeplogUITests/PaywallTapUITests.swift 的头注。
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: |
           set -o pipefail
           xcodebuild test \

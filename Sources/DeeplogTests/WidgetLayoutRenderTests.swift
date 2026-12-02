@@ -72,9 +72,11 @@ final class WidgetLayoutRenderTests: XCTestCase {
         size: CGSize,
         snapshot: WidgetSnapshot? = .preview
     ) throws -> UIImage {
-        let content = WidgetEntryView(entry: SimpleEntry(date: Date(), snapshot: snapshot))
-            .environment(\.widgetFamily, family)
-            .environment(\.colorScheme, .light)
+        let content = WidgetEntryView(
+            entry: SimpleEntry(date: Date(), snapshot: snapshot),
+            familyOverride: family,
+            schemeOverride: .light
+        )
             .frame(width: size.width, height: size.height)
             // containerBackground 只在真实组件宿主里生效，脱离宿主渲出来是透明的，
             // 垫一层白底才看得出内容。

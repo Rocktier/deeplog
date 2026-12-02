@@ -19,10 +19,29 @@ struct SimpleEntry: TimelineEntry {
 // MARK: - 入口视图
 
 struct WidgetEntryView: View {
-    @Environment(\.widgetFamily) private var family
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetFamily) private var environmentFamily
+    @Environment(\.colorScheme) private var environmentScheme
 
     let entry: SimpleEntry
+
+    /// 只有渲染测试会传这两个值。`EnvironmentValues.widgetFamily` / `.colorScheme`
+    /// 都是只读的（`get` only），没法用 `.environment(\.widgetFamily, ...)` 覆盖，
+    /// 所以尺寸和配色必须能从外面显式给。生产路径留 nil，走环境。
+    var familyOverride: WidgetFamily?
+    var schemeOverride: ColorScheme?
+
+    init(
+        entry: SimpleEntry,
+        familyOverride: WidgetFamily? = nil,
+        schemeOverride: ColorScheme? = nil
+    ) {
+        self.entry = entry
+        self.familyOverride = familyOverride
+        self.schemeOverride = schemeOverride
+    }
+
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
+    private var scheme: ColorScheme { schemeOverride ?? environmentScheme }
 
     private var theme: Theme { WidgetTheme.resolved(for: scheme) }
 
