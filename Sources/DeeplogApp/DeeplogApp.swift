@@ -19,9 +19,9 @@ struct DeeplogApp: App {
     /// CI 完成态走查用：造一次已到点的 Deep Mode，让真实的收尾路径产出完成态。
     /// 完成态里的里程碑一行字与分享入口是 1.2 新增的界面，没有真机就只能靠它看。
     private let uiTestCompletion = ProcessInfo.processInfo.arguments.contains("-uiTestCompletion")
-    /// CI 付费链路验证用：把 entitlement 状态暴露成一个可查的静态文本。
-    /// 没有真机，`proUnlocked` / `currentEntitlements` 的结果只能靠它观测——
-    /// 否则「解锁了没有」在 UI 层没有任何可见差异（付费墙关掉就什么都看不出来）。
+    /// 调试与真机验证用：把 entitlement 状态暴露成一个可查的静态文本。
+    /// 没有真机时，`currentEntitlements` 的结果在界面上看不到任何差异
+    /// （付费墙关掉就什么都没了），有了这个探针才能断言「到底解锁没解锁」。
     private let uiTestEntitlementProbe = ProcessInfo.processInfo.arguments.contains("-uiTestEntitlementProbe")
 
     var body: some Scene {

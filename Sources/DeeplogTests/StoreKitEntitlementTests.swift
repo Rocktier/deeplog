@@ -4,52 +4,45 @@ import XCTest
 
 @testable import DeeplogApp
 
-/// Deeplog Pro 的引号 ID。写成文件级常量，避免从 nonisolated 上下文
-/// 访问 `StoreManager`（@MainActor）的静态成员。
-private let deeplogProID = "com.rocktier.deeplog.pro"
-
-/// 付费链路实跑：模拟器 + `SKTestSession` 本地 StoreKit 配置，不需要 ASC 沙盒账号。
+/// Deeplog Pro 的 entitlement 判定。
 ///
-/// **测的是我们自己的判定逻辑，不是 Apple 的弹框。** 断言「有一笔既有交易时
-/// 状态应该是 purchased」「没有交易且试用过期时应该锁回去」，而不是去点系统购买确认框。
+/// **测的是我们怎么判，不是 StoreKit 怎么给。** 交易由 `EntitlementSource` 注入，
+/// 所以「有交易 / 没交易 / 交易被撤销」三种输入都能在模拟器上跑起来。
 ///
-/// 为什么不直接调 `product.purchase()`：2026-12-01 首次 CI 实测（run 46588348498），
-/// `disableDialogs = true` 在 Xcode 26 上没抑制住 purchase 的确认 sheet，
-/// 测试挂到 2 分钟超时。那个 sheet 是 Apple 的 UI，用它来判定「付费链路是否可用」
-/// 既脆又慢；`AppStore.sync()` 同理（无账号模拟器可能弹登录框）。
-/// 这两个方法留给真机沙盒验证，1.1 过审后做。
+/// 为什么不走真购买：iOS 26 模拟器的 StoreKit 测试子系统整体不可用。
+/// 2026-12-01 起多次实测——`SKTestSession.buyProduct` 抛
+/// `StoreKitError.notEntitled`（Apple FB23566876，工程师确认 iOS 26.6 真机修复），
+/// 退到 UI 测试进程里建 session 也无解：`allTransactions()` 报
+/// `SKInternalErrorDomain Code=3`（CI run 46840776658）。
+/// 造交易这一步在 CI 上做不到，跟我们的代码无关，不该拖住判定逻辑的验证。
 ///
-/// 并发注记：类本身不标 `@MainActor`（`XCTestCase.setUp()` 是 nonisolated，
-/// 整体标注会撞「override 的 actor isolation 不一致」）。SKTestSession 一律在方法内
-/// 用完即弃，不存成属性——它是非 Sendable，跨隔离域传递会触发 Swift 6 的 sending 检查。
+/// 真机沙盒要补的是另一件事：StoreKit 在真实环境下会不会把这些记录交给我们。
+/// 两者互补，缺一不可。
 final class StoreKitEntitlementTests: XCTestCase {
 
     private let trialKey = "firstLaunchDate"
-    private let unlockKey = "proUnlocked"
+    private let legacyUnlockKey = "proUnlocked"
 
     override func setUpWithError() throws {
         try super.setUpWithError()
         resetLocalState()
-        // 每个用例从「没买过、没装过」开始
-        let session = try SKTestSession(configurationFileNamed: "Configuration")
-        session.resetToDefaultState()
-        session.clearTransactions()
     }
 
     override func tearDownWithError() throws {
-        let session = try? SKTestSession(configurationFileNamed: "Configuration")
-        session?.clearTransactions()
         resetLocalState()
         try super.tearDownWithError()
     }
 
     // MARK: - 本地配置
 
+    /// 这条必须走真实 StoreKit：验的是 Configuration.storekit 里的商品能被读到，
+    /// 读不到就说明打包或配置出了问题（付费墙会退化成没有价格的按钮）。
     @MainActor
     func testLocalConfigurationExposesProduct() async throws {
-        let manager = await makeManager()
-        let product = try XCTUnwrap(manager.product, "配置里没读到 \(deeplogProID)")
-        XCTAssertEqual(product.id, deeplogProID)
+        let manager = StoreManager()
+        await manager.configure()
+        let product = try XCTUnwrap(manager.product, "配置里没读到 com.rocktier.deeplog.pro")
+        XCTAssertEqual(product.id, StoreManager.productID)
         XCTAssertEqual(product.type, .nonConsumable)
         XCTAssertTrue(
             product.displayPrice.contains("6.99"),
@@ -69,7 +62,6 @@ final class StoreKitEntitlementTests: XCTestCase {
 
     @MainActor
     func testTrialExpiresAfterThreeDays() async {
-        // 模拟「装了 4 天没买」：首启日期回拨，其余条件不变
         UserDefaults.standard.set(Date().addingTimeInterval(-4 * 86_400), forKey: trialKey)
 
         let manager = await makeManager()
@@ -87,103 +79,142 @@ final class StoreKitEntitlementTests: XCTestCase {
         XCTAssertEqual(manager.trialDaysLeft, 1, "剩 0.5 天时整天数应为 1")
     }
 
-    // MARK: - 购买后的解锁（用预置交易代替点确认框）
+    // MARK: - 购买解锁
 
+    /// ① 有有效交易 → 解锁。
     @MainActor
-    func testExistingPurchaseUnlocks() async throws {
-        try await Self.seedPurchase()
+    func testActivePurchaseUnlocks() async {
+        let manager = await makeManager(with: .purchased)
 
-        let manager = await makeManager()
-
-        XCTAssertTrue(isPurchased(manager), "有既有交易应为 purchased，实际 \(manager.state)")
+        XCTAssertTrue(isPurchased(manager), "有交易应为 purchased，实际 \(manager.state)")
         XCTAssertTrue(manager.isUnlocked)
         XCTAssertNil(manager.trialDaysLeft, "已购买不应再显示试用剩余天数")
     }
 
+    /// 卖的是别的东西，不能顺手把 Deeplog Pro 也解锁了。
     @MainActor
-    func testExistingPurchaseSurvivesRelaunch() async throws {
-        try await Self.seedPurchase()
+    func testOtherProductDoesNotUnlock() async {
+        let manager = await makeManager(records: [
+            EntitlementRecord(productID: "com.rocktier.deeplog.somethingelse")
+        ])
 
-        // 两次冷启动，第二次不再有任何内存状态
-        let first = await makeManager()
-        XCTAssertTrue(isPurchased(first))
-
-        let second = await makeManager()
-        XCTAssertTrue(
-            isPurchased(second),
-            "重启后应仍为 purchased，实际 \(second.state)"
-        )
+        XCTAssertFalse(isPurchased(manager), "别的商品不该解锁 Pro，实际 \(manager.state)")
     }
 
-    /// 重装：端内标记全清，只剩 App Store 侧的交易。
-    /// 这条是 1.0 那批用户的真实处境——他们装了没 IAP 的版本，1.1 修好后
-    /// 只要 App Store 侧有交易，重装/升级都该自动解锁。
-    @MainActor
-    func testReinstallRecoversPurchase() async throws {
-        try await Self.seedPurchase()
-        resetLocalState()
+    // MARK: - 重装 / 冷启动
 
-        let reinstalled = await makeManager()
+    /// ② 卸载重装：本地什么都能丢，只要 App Store 侧还有交易，就该自动解锁。
+    /// 这条同时锁住一个设计约束——entitlement 不许在本地留副本，
+    /// 所以每次新建 manager 都等于一次全新安装。
+    @MainActor
+    func testReinstallRecoversPurchaseFromStore() async {
+        resetLocalState()
+        XCTAssertFalse(
+            UserDefaults.standard.bool(forKey: legacyUnlockKey),
+            "这条不应依赖 1.0 遗留标记"
+        )
+
+        let reinstalled = await makeManager(with: .purchased)
 
         XCTAssertTrue(
             isPurchased(reinstalled),
-            "重装后应靠 currentEntitlements 恢复解锁，实际 \(reinstalled.state)"
-        )
-        XCTAssertTrue(
-            UserDefaults.standard.bool(forKey: unlockKey) == false,
-            "这条用例不应依赖本地兜底标记，靠的必须是 StoreKit 交易"
+            "重装后应靠交易恢复解锁，实际 \(reinstalled.state)"
         )
     }
 
+    /// 冷启动两次，结果必须一致（不能靠内存里残留的状态）。
     @MainActor
-    func testNoTransactionWithExpiredTrialStaysLocked() async {
-        // setUp 已清空交易，这里让试用也过期
+    func testPurchaseSurvivesRelaunch() async {
+        let first = await makeManager(with: .purchased)
+        XCTAssertTrue(isPurchased(first))
+
+        let second = await makeManager(with: .purchased)
+        XCTAssertTrue(isPurchased(second), "重启后应仍为 purchased，实际 \(second.state)")
+    }
+
+    /// 重装后如果 App Store 侧也没有交易，就该老实退回去——不能因为
+    /// 「以前解锁过」而一直解锁。这是上面那条的反面，防的是过度兜底。
+    @MainActor
+    func testNoStoreRecordsFallsBackToTrialLogic() async {
         UserDefaults.standard.set(Date().addingTimeInterval(-10 * 86_400), forKey: trialKey)
 
-        let manager = await makeManager()
+        let manager = await makeManager(records: [])
 
-        XCTAssertFalse(manager.isUnlocked, "无交易且试用过期时应保持锁定，实际 \(manager.state)")
+        XCTAssertFalse(manager.isUnlocked, "无交易且试用过期应保持锁定，实际 \(manager.state)")
         XCTAssertTrue(isExpired(manager))
+    }
+
+    // MARK: - 退款
+
+    /// ④ 退款：`currentEntitlements` 里那条记录消失，解锁必须跟着撤销。
+    /// 这条是 1.1 的真 bug——`purchase()` 曾把「已购」写进 UserDefaults，
+    /// 导致交易被撤掉后本地标记仍在，用户退款了还能继续用。
+    @MainActor
+    func testRefundClearsUnlock() async {
+        let source = StubEntitlementSource([.pro])
+        let manager = StoreManager(entitlements: source)
+        await manager.configure()
+        XCTAssertTrue(isPurchased(manager), "退款前应为 purchased")
+
+        source.set([])          // 退款后 StoreKit 不再返回这条交易
+        await manager.refreshEntitlement()
+
+        XCTAssertFalse(manager.isUnlocked, "退款后必须撤销解锁，实际 \(manager.state)")
+        XCTAssertTrue(isExpired(manager), "试用已过期，退款后应落到 expired")
+    }
+
+    /// 撤销位被显式置上时，同样不能算已购——即使记录还留在列表里。
+    @MainActor
+    func testRevokedRecordDoesNotUnlock() async {
+        let manager = await makeManager(records: [
+            EntitlementRecord(productID: StoreManager.productID, isRevoked: true)
+        ])
+
+        XCTAssertFalse(manager.isUnlocked, "已撤销的交易不该解锁，实际 \(manager.state)")
+    }
+
+    /// 退款时如果试用期还没过，应退回 trialing，而不是直接锁死。
+    @MainActor
+    func testRefundDuringTrialReturnsToTrialing() async {
+        let source = StubEntitlementSource([.pro])
+        let manager = StoreManager(entitlements: source)
+        await manager.configure()
+
+        source.set([])
+        await manager.refreshEntitlement()
+
+        XCTAssertTrue(isTrialing(manager), "试用期内退款应回到 trialing，实际 \(manager.state)")
+        XCTAssertTrue(manager.isUnlocked, "试用还没结束，仍应放行")
+    }
+
+    // MARK: - 1.0 遗留
+
+    /// 1.0 那批用户装的是没有可用 IAP 的版本，App Store 侧查不到交易，
+    /// 只认本地标记。这条防的是「1.1 上线把老用户锁在门外」。
+    @MainActor
+    func testLegacyUnlockFlagStillUnlocks() async {
+        UserDefaults.standard.set(true, forKey: legacyUnlockKey)
+        UserDefaults.standard.set(Date().addingTimeInterval(-30 * 86_400), forKey: trialKey)
+
+        let manager = await makeManager(records: [])
+
+        XCTAssertTrue(isPurchased(manager), "1.0 遗留标记应继续解锁，实际 \(manager.state)")
     }
 
     // MARK: - Helpers
 
-    /// 预置一笔购买。放在 nonisolated static 方法里：SKTestSession 非 Sendable，
-    /// 这样它整条生命周期都在同一个隔离域内，不会触发 sending 检查。
-    ///
-    /// ⚠️ 已知工具链缺陷（2026-12-01 实测）：`SKTestSession.buyProduct` 在
-    /// Xcode 26 / iOS 26 模拟器上抛 `StoreKitError.notEntitled`。Apple 论坛
-    /// thread 836842 与反馈 FB23566876 记录同一问题，工程师确认在 iOS 26.6
-    /// **真机**上修复、模拟器仍不行。产品加载正常（那条用例通过），说明
-    /// `.storekit` 配置本身没问题，卡的是「程序化造一笔交易」这一步。
-    ///
-    /// 所以这里抛 XCTSkip 而不是硬失败：这两条是「未验」，不是「通过」，
-    /// 也不是「坏了」。真机沙盒是它们的正解，见 HANDOFF 待验项。
-    private static func seedPurchase() async throws {
-        let session = try SKTestSession(configurationFileNamed: "Configuration")
-        session.resetToDefaultState()
-        session.clearTransactions()
-        session.disableDialogs = true
-        session.askToBuyEnabled = false
-        do {
-            _ = try await session.buyProduct(identifier: deeplogProID)
-        } catch {
-            throw XCTSkip(
-                "模拟器无法程序化造交易（SKTestSession.buyProduct 抛 \(error)，"
-                + "Apple FB23566876，真机 iOS 26.6 已修）。留待真机沙盒验证。"
-            )
-        }
-    }
-
-    /// 每次调用对应一次冷启动。
     @MainActor
-    private func makeManager() async -> StoreManager {
-        let manager = StoreManager()
+    private func makeManager(with records: [EntitlementRecord]) async -> StoreManager {
+        let manager = StoreManager(entitlements: StubEntitlementSource(records))
         await manager.configure()
         return manager
     }
 
-    /// 无关联值枚举的比较写成模式匹配，免得为了 `==` 给产品代码加 Equatable。
+    @MainActor
+    private func makeManager() async -> StoreManager {
+        await makeManager(records: [])
+    }
+
     @MainActor
     private func isTrialing(_ m: StoreManager) -> Bool {
         if case .trialing = m.state { return true }
@@ -205,6 +236,42 @@ final class StoreKitEntitlementTests: XCTestCase {
     private func resetLocalState() {
         let d = UserDefaults.standard
         d.removeObject(forKey: trialKey)
-        d.removeObject(forKey: unlockKey)
+        d.removeObject(forKey: legacyUnlockKey)
+    }
+}
+
+// MARK: - 测试用的交易源
+
+/// 可以中途改返回值的交易源，用来模拟「退款那一刻」。
+/// `@unchecked Sendable` 是必要的：`EntitlementSource` 要跨隔离域传，
+/// 内部可变状态由 NSLock 兜住。
+private final class StubEntitlementSource: EntitlementSource, @unchecked Sendable {
+    private let lock = NSLock()
+    private var records: [EntitlementRecord]
+
+    init(_ records: [EntitlementRecord] = []) {
+        self.records = records
+    }
+
+    func currentEntitlements() async -> [EntitlementRecord] {
+        lock.lock()
+        defer { lock.unlock() }
+        return records
+    }
+
+    func set(_ newRecords: [EntitlementRecord]) {
+        lock.lock()
+        defer { lock.unlock() }
+        records = newRecords
+    }
+}
+
+private extension Array where Element == EntitlementRecord {
+    static var purchased: [EntitlementRecord] { [.pro] }
+}
+
+private extension EntitlementRecord {
+    static var pro: EntitlementRecord {
+        EntitlementRecord(productID: "com.rocktier.deeplog.pro")
     }
 }
