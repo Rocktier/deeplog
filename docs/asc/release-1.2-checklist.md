@@ -16,7 +16,7 @@
 | 组件渲染图 | `docs/widget-renders/round2/` 四张已肉眼确认 | ✅ |
 | Widget 签名链路 | `archive-check` 验过扩展 profile 带 `application-groups` | ✅ |
 | IAP | `com.rocktier.deeplog.pro` 已 `APPROVED`，随版本自动关联 | ✅ |
-| 截图中含组件 | `docs/asc/screenshots/12-widgets.png` 已生成 | ✅ 见阶段 2 |
+| 截图中含组件 | `docs/asc/screenshots/12-widgets-annotated-demo.png` 示范完成 | ⏳ 全套 10 张待做 |
 
 改版本号之后要跑一次 CI 再上传——`project.yml` 变了，必须确认 XcodeGen 仍能生成且编译通过。
 
@@ -49,7 +49,30 @@ gh workflow run release.yml -f build_number=5
 4. **截图**：见下方缺口
 5. **审核备注**：1.1 那段仍适用，建议补一句组件说明（见下）
 
-### 截图：已定方案 B（渲染图合成）
+### 截图：方案已改为「全套带注释宣传图」（2026-12-03 用户拍板）
+
+> **状态：只完成 1 张组件示范，其余 10 张待做。** 明天接着做，见下方待办。
+>
+> 原方案 B（一张纯组件展示图 + 11 张裸截图）已废弃。用户判断带注释的宣传图更吸引人，
+> 也是 App Store 效率类应用的主流做法（Notion / Things / Bear 都是）。全套 11 张都改成
+> 真实界面 + 注释引线 + 特性文案。
+
+**合规红线（必须守住）**：
+
+- **底图必须真实**——ImageRenderer 渲的组件图、CI 跑的模拟器截图都算；不能手画界面
+- **注释、标题、引线、高亮属于营销包装，允许**——Apple 不限制
+- **不能画 App 里不存在的界面，不能用注释暗示不存在的功能**——这是被拒的通常原因
+
+示范图 `docs/asc/screenshots/12-widgets-annotated-demo.png`（1320×2868）由
+`scripts/compose-annotated-shot.swift` 生成，四句注释（Today's hours / Start a session /
+Progress ring / Recent sessions）全是 1.2 真有的功能。第一版注释压在组件上，已改成全放外侧。
+
+**明天待办**：
+
+1. 等 `46933384742` 的 `screenshots` job 跑完，下载 `appstore-screenshots` artifact（当前代码真迹）
+2. 逐张写特性文案与引线位置，复用 `compose-annotated-shot.swift` 的绘制函数
+3. 逐张看图走查：无遮挡、无裁切、文字可读、注释不暗示不存在的功能
+4. 全套完成再上传 ASC
 
 1.2 的主打是组件，但现有 11 张截图全是 App 内界面，**没有一张能看到组件**。审核员和用户都看不出这个版本新增了什么。
 
