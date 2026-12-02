@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码；付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；widget target 已放开、archive 验签通过；P2/P3 待做。1.1 + IAP 在审（自动发布）
+Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码；付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；widget target 已放开、archive 验签通过；P2/P3 待做。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**
 
 ## Governing Skills（本项目遵循的工作流）
 

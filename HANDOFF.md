@@ -1,7 +1,25 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-01 17:05（1.1 + IAP 仍在审核；1.2 第一批已落码；widget target 已放开，archive 链路已验）。git HEAD：`9e66905` 及之后。
+> 更新于 2026-12-02 10:50（**1.1 已上架、IAP 已 APPROVED**；1.2 第一批已落码；widget target 已放开，archive 链路已验）。git HEAD：`31f89f8` 及之后。
+
+## 零、当前线上状态（2026-12-02）
+
+| 项目 | 状态 |
+|---|---|
+| App 版本 1.1 | `READY_FOR_SALE`，2026-12-01T17:38:30Z（北京 12-02 01:38）上线，美区 `itunes lookup` 已返回 `version 1.1` |
+| IAP `com.rocktier.deeplog.pro` | `APPROVED`（非消耗型，$6.99） |
+| 上线方式 | `releaseType=AFTER_APPROVAL`，过审即上架，无需手动操作 |
+| 1.2 | 第一批已落码未发版；widget target 已放开，archive 验签通过 |
+
+**查状态的正确姿势（不用登录 ASC）**：
+
+```bash
+ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
+# 或 gh workflow run asc-status.yml --repo Rocktier/deeplog
+```
+
+网页端登录态一天就掉，这条走 ASC API，只读，不产生构建记录。
 
 ## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
 
@@ -14,7 +32,9 @@
 - **CI**：`widget-compile` job（`scripts/verify-widget-compile.sh`）编 App scheme 并**断言 `PlugIns/DeeplogWidget.appex` 存在**；另有 `archive-check` job 验签名链路（见三-0-B）。
 - **完成态视觉**：对勾从 44pt SF Symbol 换成 `CheckmarkShape`（Path，160 画布，笔画 12 与环等宽，占内径约一半）。改字号无效——symbol 的笔画宽度固定，放大后仍只有环一半粗。对勾在环 0.6s 画完后（delay 0.42s）淡入。设计稿 1:1 复用同一组坐标，见 `docs/design/2026-12-01-checkmark-before-after.png`。
 
-**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**。
+**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）——**IAP 已在线上 APPROVED，这四项现在真能验了，只缺设备**；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**。
+
+> 无真机期间的推进原则：把验收清单里**可判定的**条目翻成机器断言（纯函数已测；待补 `AppModel` 落盘裁剪、限制文案与 `PlanLimits` 一致），渲染与触觉留空等设备。不要为了「有进度」去改不可验的 UI 细节。
 
 ### 三-0-A、付费墙与付费链路（2026-12-01）
 

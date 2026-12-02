@@ -1,5 +1,27 @@
 # Progress Log
 
+## Session: 2026-12-02（1.1 过审上线 · IAP APPROVED）
+
+### 1.1 已上架，IAP 已 APPROVED（P0 商业风险解除）
+- ASC API（run `46797204400`）：
+  - `1.1 | IOS | READY_FOR_SALE | releaseType=AFTER_APPROVAL`
+  - `com.rocktier.deeplog.pro | NON_CONSUMABLE | APPROVED`
+  - build 4 为 1.1 所用，`VALID`
+- 公开商店核对（`itunes.apple.com/lookup?bundleId=com.rocktier.deeplog&country=us`）：
+  `version 1.1`，`currentVersionReleaseDate 2026-12-01T17:38:30Z`（北京时间 12-02 01:38 上线）。
+  美区免费下载，`minimumOsVersion 17.0`。
+- 结论：1.0 存量用户「能用、付钱无效」的状态结束；付费墙的购买路径在线上首次真正可用。
+  `AFTER_APPROVAL` 确认生效——过审即上架，中间没有人需要点发布。
+
+### 新增 `scripts/asc_status.py` + `asc-status.yml`（查状态不用登 ASC）
+- 动因：ASC 网页登录态一天就掉（当天再开直接 `authResult=FAILED`），查一次结果要重登 + 2FA。
+- 实现：用已有 `.p8` 签 ES256 JWT → 只读查版本 / 构建 / 内购。openssl 只负责签名，
+  DER（`SEQUENCE{r,s}`）转 JOSE 的 raw `R||S` 自己转，**已用 `openssl dgst -verify` 回验 `Verified OK`**。
+- 坑：私钥实际在 `~/.appstoreconnect/private_keys/`（`xcrun altool` 约定），
+  不是之前记的 `~/private_keys`（那目录已不存在）。脚本按三个候选目录依次找。
+- 坑：workflow 的 `run: |` 里写 heredoc，收尾符只要带缩进就永远不闭合（bash 要求行内只有 `PY`）。
+  改成独立脚本文件，顺带本地可跑。
+
 ## Session: 2026-12-01（1.1 + IAP 提审 → 1.2 首批落码 → 对勾返工）
 
 ### 1.1 + IAP 提审成功（10:47，提交记录 2 个项目）
@@ -91,9 +113,13 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
   这条补的是 `widget-compile` 的盲区——那边 `CODE_SIGNING_ALLOWED=NO`，验不到 profile。
 
 ### 待办（外部条件卡住）
-- 1.1 手动/自动发布：**已核对为自动发布，无需手动操作**（2026-12-01）
+- ~~1.1 手动/自动发布核对~~：自动发布，且已于 2026-12-02 01:38 上线（`READY_FOR_SALE`）
+- ~~IAP 进审~~：`com.rocktier.deeplog.pro` 已 `APPROVED`
 - 真机沙盒必验：① 购买成功并解锁 ② 卸载重装「恢复购买」 ③ 试用 3 天到期重新拦住 ④ 退款后 entitlement 变化
 - 真机装包后验灵动岛与三尺寸桌面组件的实际渲染（编译与嵌入已在 CI 验过，渲染没有）
+- **无真机期间怎么推进**：把「真机验收清单」里可判定的条目翻成机器断言
+  （纯函数已测 → 补 `AppModel` 落盘裁剪、限制文案与 `PlanLimits` 一致），
+  渲染类只能等设备；详见 `Deeplog-Next-Steps-Audit.md` 与 HANDOFF 的待验清单
 
 ## Session: 2026-11-29/30（收尾 · 🎉 1.0 已提交审核）
 
