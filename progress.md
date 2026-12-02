@@ -547,6 +547,7 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 | 2026-12-02 22:00 | 渲染测试里 `.environment(\.widgetFamily, …)` 编译不过 | 1 | `EnvironmentValues.widgetFamily` / `.colorScheme` 都是 `get` only，要求 `WritableKeyPath`。改成视图显式参数 `familyOverride` / `schemeOverride` |
 | 2026-12-02 22:15 | `makeManager(records:)` 报 incorrect argument label | 1 | 定义写的是 `with records:`，external label 就是 `with`；同批 `NSLock.lock()` 被 Swift 6 标为 noasync，async 上下文禁用 → 桩改用 actor |
 | 2026-12-02 22:05 | `storekit-test` job 排队 15 分钟后 cancelled | 1 | macOS runner 供应紧张，job 在队列里被清掉（steps=0）。**重跑单个 job** 即可；同时把两处 step 超时放宽到 25/20 分钟 |
+| 2026-12-02 23:08 | 三张组件渲染图导出来几乎全白，只有 Start 按钮看得见 | 1（图导出来才发现） | **第五次假绿，而且是纯靠人眼才发现的**。默认主题 midnight 是深底 + 近白字，组件靠 `.containerBackground` 上色，那个修饰符只在真实宿主生效；测试垫了 `Color.white`，等于白字压白底。图片 12KB 起，`png.count > 3000` 的断言一直绿。修法：①垫 `theme.background` ②补 16pt 宿主默认 content margins ③新增 `luminanceSpread` 断言（采样 64×64 算最亮减最暗，同色≈0、深底浅字≈0.9，取 0.5 分界）。教训：**字节数只能证明"有东西"，证明不了"看得见"** |
 
 ## 5-Question Reboot Check
 

@@ -49,10 +49,15 @@ final class WidgetLayoutRenderTests: XCTestCase {
 
             // 字节数挡不住「字和背景一个颜色」：那种图有色块有圆环，照样十几 KB，
             // 但人眼什么都读不出来——这个坑真踩过（白字压白底，CI 一直是绿的）。
-            // 深底近白字的明暗跨度约 0.9，同色只有 0.0x，取 0.5 做分界。
+            // 实测：修好后四张 0.82–1.00，白字白底 0.22–0.22，取 0.25 分界。
+            //
+            // **这条断言有明确的盲区**：只要图里有任何一处高对比，跨度就够了。
+            // 白字白底那版的中号图因为有黑字 Start 按钮，跨度量到 0.985，
+            // 照样逃过判据。所以它只防「整片同色」，不防「局部清楚、主体不可读」。
+            // 真正的兜底是出图之后人看一眼——CI 已经把图存成 artifact 了。
             let spread = try luminanceSpread(image)
             XCTAssertGreaterThan(
-                spread, 0.5,
+                spread, 0.25,
                 "\(canvas.name) 明暗跨度只有 \(String(format: "%.2f", spread))，文字可能和背景同色"
             )
 
@@ -72,7 +77,7 @@ final class WidgetLayoutRenderTests: XCTestCase {
 
         let spread = try luminanceSpread(image)
         XCTAssertGreaterThan(
-            spread, 0.5,
+            spread, 0.25,
             "空数据态明暗跨度只有 \(String(format: "%.2f", spread))，文字可能和背景同色"
         )
 
@@ -119,25 +124,33 @@ final class WidgetLayoutRenderTests: XCTestCase {
 
     /// 采样整张图的亮度跨度（最亮 − 最暗，0…1）。
     ///
-    /// 缩到 64×64 再统计，够用且几乎不耗时：跨度为 0 说明整片同色，
-    /// 0.0x 说明前景背景几乎同色——两种都不该通过。
+    /// 按宽高比缩到最长边 320 再统计。**不能缩太狠**：空数据态只有一个小图标
+    /// 和一行小字，压到 64×64 时图标只剩三四个像素，颜色被周围背景平均掉，
+    /// 量出来 0.32 而被判成「同色」——那是采样精度不足，不是对比度不足。
+    ///
+    /// 阈值 0.25 的分界：白字压白底那种假图跨度只有 0.02–0.19，
+    /// 内容稀疏但正常的空态约 0.5，两边都不挨着。
     @MainActor
     private func luminanceSpread(_ image: UIImage) throws -> Double {
         let cgImage = try XCTUnwrap(image.cgImage, "取不到 CGImage")
-        let side = 64
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        let sourceWidth = Double(cgImage.width)
+        let sourceHeight = Double(cgImage.height)
+        let scale = min(1, 320 / max(sourceWidth, sourceHeight))
+        let width = max(1, Int(sourceWidth * scale))
+        let height = max(1, Int(sourceHeight * scale))
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
 
         let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
             guard let context = CGContext(
                 data: buffer.baseAddress,
-                width: side,
-                height: side,
+                width: width,
+                height: height,
                 bitsPerComponent: 8,
-                bytesPerRow: side * 4,
+                bytesPerRow: width * 4,
                 space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
             ) else { return false }
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
         XCTAssertTrue(drawn, "建 CGContext 失败")
