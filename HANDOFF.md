@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-02 10:50（**1.1 已上架、IAP 已 APPROVED**；1.2 第一批已落码；widget target 已放开，archive 链路已验）。git HEAD：`31f89f8` 及之后。
+> 更新于 2026-12-02 17:20（**1.1 已上架、IAP 已 APPROVED**；1.2 代码侧完成：P0/P1/P2 + P3 两项，CI 全绿）。git HEAD：`49749ee` 及之后。
 
 ## 零、当前线上状态（2026-12-02）
 
@@ -32,7 +32,17 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 - **CI**：`widget-compile` job（`scripts/verify-widget-compile.sh`）编 App scheme 并**断言 `PlugIns/DeeplogWidget.appex` 存在**；另有 `archive-check` job 验签名链路（见三-0-B）。
 - **完成态视觉**：对勾从 44pt SF Symbol 换成 `CheckmarkShape`（Path，160 画布，笔画 12 与环等宽，占内径约一半）。改字号无效——symbol 的笔画宽度固定，放大后仍只有环一半粗。对勾在环 0.6s 画完后（delay 0.42s）淡入。设计稿 1:1 复用同一组坐标，见 `docs/design/2026-12-01-checkmark-before-after.png`。
 
-**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）——**IAP 已在线上 APPROVED，这四项现在真能验了，只缺设备**；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**。
+### 三-0-C、1.2 第二批（P2 全部 + P3 两项，2026-12-02，commit `48d7ddd`…`49749ee`）
+
+- **里程碑一句话**：`Milestone.crossed` 跨 10/25/50/100/250/500/1000/2500/5000 报一次；手动与自动两条收尾都判定；累计用「结束后 − 本次时长」反推，不另存历史数（独立存储的累计迟早和会话表对不上）。
+- **洞察长期视角**：练习天数、本月至今 vs 上月**同期**（不是同号日期，否则拿半个月比整月会得出「在退步」的假结论）、分布行补绝对小时数、全空时不再画零值仪表盘。
+- **完成态分享**：`completion-share` → `SharePosterSheet`；里程碑只作 sheet 内说明，**不画进图片**。
+- **大字号**：`ImmersiveRing`（`@ScaledMetric` 封顶 340）+ 倒计时/时钟 `@ScaledMetric` + `minimumScaleFactor`，不再写死 280/56/48。`LargeTextLayoutUITests` 断言控制区不出屏。
+- **性能**：2920 条会话一屏聚合 47 ms（阈值 1 s，防 O(n²)）。
+- **两条新走查**：`14-large-text-timer`（AX3 布局）、`15-completion` / `16-completion-share`（完成态与海报）。后者用 `-uiTestCompletion` 造一次已到点的 Deep Mode 并走**真实**收尾路径，断言 `milestone-line` 真的出现。
+- **截图抓出的三个真 bug（已修 `49749ee`）**：海报日期永远印 "TODAY"（三处调用点都传 `dayStamp(Date(), now: Date())`）→ 新增 `Format.posterStamp`；"0.4 h" → 不足 1 小时按分钟；进度条与引文撞在一起。另有一个被证据否掉的假问题：09 图分布末行像是被 tab 栏压住，加 09b 滚到底截图后确认完整可见，**没改 padding**。
+
+**仍卡外部条件**：① 本机只有 Command Line Tools，没有 iOS SDK/模拟器，付费链路与通知只能 CI 或真机验；② 真机沙盒四项未验（见三-0-A）——**IAP 已在线上 APPROVED，这四项现在真能验了，只缺设备**；③ widget 的 archive 链路已在 CI 验通，但**真机装包后灵动岛/桌面组件的实际渲染未验**；④ 海报字体与行距只能靠截图粗验，真机上的实际观感仍要看一眼。
 
 > 无真机期间的推进原则：把验收清单里**可判定的**条目翻成机器断言（纯函数已测；待补 `AppModel` 落盘裁剪、限制文案与 `PlanLimits` 一致），渲染与触觉留空等设备。不要为了「有进度」去改不可验的 UI 细节。
 

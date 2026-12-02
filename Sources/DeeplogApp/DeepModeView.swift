@@ -235,7 +235,6 @@ struct DeepModeCompletionView: View {
                 posterData = EndedPosterData(
                     projectTitle: project?.title ?? "",
                     hours: Double(minutes) / 60,
-                    targetHours: project?.targetHours,
                     focusLine: session.focus,
                     milestoneLine: app.justReachedMilestone?.line
                 )
@@ -278,7 +277,7 @@ struct DeepModeCompletionView: View {
                 theme: theme,
                 title: data.projectTitle,
                 hours: data.hours,
-                targetHours: data.targetHours,
+                targetHours: nil,
                 focusLine: data.focusLine,
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine

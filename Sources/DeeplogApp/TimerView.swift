@@ -59,7 +59,10 @@ struct TimerView: View {
                 theme: theme,
                 title: data.projectTitle,
                 hours: data.hours,
-                targetHours: data.targetHours,
+                // 会话海报不传项目目标：拿「这一次 25 分钟」去比「项目 100 小时目标」，
+                // 进度条永远是 0.4% 那么一小截，看的人只会以为你在原地踏步。
+                // 目标是项目级概念，只有项目详情页那张海报拿总时长比才有意义。
+                targetHours: nil,
                 focusLine: data.focusLine,
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine
@@ -216,7 +219,6 @@ struct EndedPosterData: Identifiable {
     let id = UUID()
     let projectTitle: String
     let hours: Double
-    let targetHours: Double?
     let focusLine: String?
     /// 本次恰好跨过里程碑时的一句话（否则 nil）。
     var milestoneLine: String? = nil
@@ -303,7 +305,6 @@ struct EndSheetView: View {
                         onSaved?(EndedPosterData(
                             projectTitle: project?.title ?? "",
                             hours: finalHours,
-                            targetHours: project?.targetHours,
                             focusLine: focusLine,
                             milestoneLine: app.justReachedMilestone?.line
                         ))

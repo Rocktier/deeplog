@@ -112,6 +112,46 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
   profile 的 `application-groups` = `[group.com.rocktier.deeplog]`。
   这条补的是 `widget-compile` 的盲区——那边 `CODE_SIGNING_ALLOWED=NO`，验不到 profile。
 
+### 1.2 第二批（P2 全部 + P3 两项）落码，CI 全绿
+规划取舍：P2（里程碑、洞察长期视角、完成态分享）全进 1.2，能靠单测与截图验；
+P3 只进能验的两项（大字号、性能），触觉语义与主题切换零闪烁留 1.3——
+验不了的东西放进发版等于埋雷。
+
+- **里程碑一句话**（`Packages/DeeplogCore/Sources/DeeplogCore/Milestone.swift`）
+  - 阈值 10/25/50/100/250/500/1000/2500/5000，`crossed(previousHours:currentHours:)`
+    只在**跨过**时报一次；一次跨两档取较高那档；时长为 0 或累计被改小一律 nil。
+  - `AppModel.detectMilestone` 用「结束后的项目累计 − 本次时长」反推结束前累计，
+    不另存历史累计数——独立存储的累计迟早和会话表对不上，而「记录说真话」是产品前提。
+  - 手动收尾与 Deep Mode 自动收尾**两条路径都判定**（任何一条漏掉都会让里程碑时有时无）。
+- **洞察长期视角**：`Aggregation.practicedDays`（同日去重、<1 分钟不计、窗外不计）、
+  `monthToDate`（本月至今 vs 上月**同期**，同样的已过时长，不是同号日期）、
+  `hoursByProject`（分布行补绝对小时数）。
+  **为什么坚持同期**：拿半个月比整月会得出「在退步」的假结论。
+- **完成态分享入口**：复用 `SharePosterSheet`，Done 仍是唯一主行动。
+- **大字号**：新增 `ImmersiveRing`（直径 `@ScaledMetric` 并封顶 340），
+  倒计时/时钟 `@ScaledMetric` + 封顶 + `minimumScaleFactor`，不再写死 280/56/48。
+- **性能**：2920 条会话（一年 × 每天 8 段）跑齐 Insights 一屏的全部聚合，本机 47 ms，
+  阈值 1 s。不是为了测极限，是防有人写出 O(n²)。
+- **新增两条 CI 走查**
+  - `LargeTextLayoutUITests`：`-uiTestDynamicType accessibility3` 驱动（不用
+    `-UIPreferredContentSizeCategoryName` 这类未文档化启动参数），断言控制区没被顶出屏幕。
+  - `testCaptureCompletionScreen`：`-uiTestCompletion` → 造一次已到点的 Deep Mode →
+    走**真实**收尾路径 → 完成态与海报各出一张图。断言 `milestone-line` 出现
+    （证明真跨过 25 h，不是渲染了行空文案），以及海报 sheet 里也有这行字。
+- **CoreTests 61 passed / 0 failed**（本轮新增 24 条：跨档边界、同日去重、同期对比、性能）
+
+### 加了截图才发现的问题（15/16 两张图直接看出来的）
+- **海报日期永远印 "TODAY"**：三个调用点都传 `dayStamp(Date(), now: Date())`，
+  对刚生成的海报必然返回 "Today"。海报会脱离当天传播，一周后别人无从知道是哪天。
+  新增 `Format.posterStamp` → `DEC 2, 2026`。时间线要相对时间，沉淀记录要绝对时间。
+- **"0.4 h"**：25 分钟折成小时再四舍五入。数字精确、意思含糊，看的人还得心算。
+  不足 1 小时改按分钟显示，单位字号同时降下来（否则 "25 min" 在 120pt 下顶到右边）。
+- **进度条与引文撞在一起**：`VStack(spacing: 0)`，14pt 胶囊底边直接贴上引文字头。
+  补上边距 10 / 30。0.4% 的填充保持原样——那是诚实的比例。
+- **一个被证据否掉的「问题」**：09 图里分布末行像是被浮动 tab 栏压住，
+  但那根本没滚到底。新增 09b（滚到底）后确认末行完整可见，**不需要改 padding**。
+  先取证再动手，省掉一次错误修复。
+
 ### 待办（外部条件卡住）
 - ~~1.1 手动/自动发布核对~~：自动发布，且已于 2026-12-02 01:38 上线（`READY_FOR_SALE`）
 - ~~IAP 进审~~：`com.rocktier.deeplog.pro` 已 `APPROVED`
@@ -458,7 +498,7 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 
 ## Test Results
 
-最近一次全量验证：CI run `46609992467`（2026-12-01 16:43，commit `cbdf6bc`）+ archive-check run `46611311999`
+最近一次全量验证：CI run `46809379531`（2026-12-02，commit `f7e4e66`，四个 job 全绿，含完成态走查 15/16）+ archive-check run `46611311999`
 
 | Test | Input | Expected | Actual | Status |
 |------|-------|----------|--------|--------|
@@ -491,8 +531,8 @@ iOS 编译只能靠 CI；Core/Data 包可 `swift run` 本地跑；语法用 `swi
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2「在场感」）：P0/P1 已落码，widget target 已放开并验通 archive；1.1 + IAP 在审。HEAD `9e66905` |
-| Where am I going? | 等 1.1 过审（自动发布）→ 真机验沙盒四项与灵动岛渲染 → 1.2 补 P2/P3 → 出 1.2 包 |
+| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `49749ee` |
+| Where am I going? | 1.2 收口（剩下的只有真机才能验的四项）→ 决定是否发 1.2 → 1.3 做触觉语义与主题零闪烁 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
 | What have I done? | 1.1+IAP 提审成功；P0 数据可信与 P1 在场感落码；CI 加 appex 断言防第四次假绿 |

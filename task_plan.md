@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场感已落码；付费链路模拟器侧跑通（单元 5 通过 / 3 待真机 + UI 点击 1 通过）；widget target 已放开、archive 验签通过；P2/P3 待做。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**
+Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 在场感 / P2 全部 / P3 两项（大字号、性能）已落码，CI 全绿（含完成态与海报走查）。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**。剩下只有真机才能验：沙盒四项 + 灵动岛/组件渲染
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -74,10 +74,15 @@ Phase 8（1.2「在场感」）— **进行中**：P0 数据可信 + P1 在场�
 - [x] **P1 Widget 三尺寸**：小=今日 / 中=今日+7 天柱+Start 深链 / 大=进度环+最近三条+7 天条；组件跟随 App 主题
 - [x] **P1 到点通知**：`DeepModeNotifier`，权限在 Deep Mode 配置 sheet 里问
 - [x] **P1 完成态视觉**：对勾改 `CheckmarkShape`（Path，笔画 12 与环等宽，占内径约一半）+ 环画完后淡入；设计稿 1:1 复用同一组坐标
-- [ ] **P2** 里程碑一行字 / 洞察深化 / 分享第二入口
-- [ ] **P3** Dynamic Type、空状态、长列表性能、触觉一致性
+- [x] **P2 里程碑一行字**：`Milestone.crossed` 跨档判定（10/25/50/100/250/500/1000/2500/5000），手动收尾与自动收尾两条路径都判定；累计用「结束后 − 本次时长」反推，不另存历史数
+- [x] **P2 洞察深化**：近 N 天练习天数（同日去重/不足 1 分钟不计/窗外不计）、本月至今 vs 上月**同期**、分布行补绝对小时数、空状态不再画零值仪表盘
+- [x] **P2 分享第二入口**：完成态 `completion-share` → SharePosterSheet，Done 仍是唯一主行动；里程碑只作 sheet 内说明，不画进图片
+- [x] **P3 Dynamic Type**：`ImmersiveRing` 直径随字号缩放并封顶 340；倒计时/时钟 `@ScaledMetric` + 封顶 + `minimumScaleFactor`；`LargeTextLayoutUITests` 断言控制区不出屏
+- [x] **P3 一年数据性能**：2920 条会话跑齐一屏聚合 = 47 ms（阈值 1 s，防 O(n²)）
+- [ ] **P3 触觉语义统一**：手感断言不了，留 1.3
+- [ ] **P3 主题切换零闪烁**：要眼睛看，留 1.3
 - [ ] 三个待拍板项见规划文档第 8 节（暂按「乙：继续走 + 标记中断」实现）
-- **Status:** in_progress
+- **Status:** P0/P1/P2 全部完成，P3 只做能验的两项；剩下的全是真机才能验的
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）
