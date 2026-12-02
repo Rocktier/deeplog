@@ -255,5 +255,56 @@ final class DeeplogScreenshotUITests: XCTestCase {
         }
     }
 
+    /// 完成态 + 海报 sheet 走查（1.2 新增界面）。
+    ///
+    /// 单独一条测试、单独一次启动：它要造的是一次"已到点的 Deep Mode"，
+    /// 会和 testCaptureAllScreens 那条干净种子互相污染。
+    ///
+    /// 断言分两层：
+    /// 1. 里程碑那一行真的出现了（证明确实跨过门槛，不是碰巧渲染了一行空文案）；
+    /// 2. 点分享后海报 sheet 起来，且 sheet 里也有那行字（证明「分享出去的是这次练习，
+    ///    里程碑只是附带说明」这条设计被落实了，而不是画进了图片里）。
+    func testCaptureCompletionScreen() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding", "-uiTestCompletion"]
+        app.launch()
+
+        // 完成态的锚点：那句 Total。它出现说明收尾已经发生、界面拿到会话。
+        let totalLine = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Total '")).firstMatch
+        guard totalLine.waitForExistence(timeout: 25) else {
+            XCTFail("完成态没出现：到点收尾这条链没跑通（或 -uiTestCompletion 未生效）")
+            return
+        }
+        sleep(1)
+
+        let milestone = app.staticTexts["milestone-line"]
+        XCTAssertTrue(
+            milestone.waitForExistence(timeout: 8),
+            "完成态没有里程碑一行字：25 小时门槛没被跨过（累计补数或判定有问题）"
+        )
+        snap("15-completion")
+
+        let shareEntry = app.buttons["completion-share"]
+        guard waitAnchor(shareEntry, timeout: 8) else {
+            XCTFail("完成态的分享入口不可点")
+            return
+        }
+        shareEntry.tap()
+
+        let poster = app.images["Practice poster preview"]
+        guard poster.waitForExistence(timeout: 20) else {
+            XCTFail("点分享后海报 sheet 没起来（分享入口的接线断了）")
+            return
+        }
+        sleep(1)
+        XCTAssertTrue(
+            app.staticTexts["poster-milestone-line"].exists,
+            "海报 sheet 里没有里程碑一行字"
+        )
+        snap("16-completion-share")
+
+        app.buttons["Done"].firstMatch.tap()
+    }
+
     private var app: XCUIApplication!
 }

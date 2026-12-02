@@ -119,7 +119,9 @@ struct SharePosterSheet: View {
                                 .foregroundStyle(theme.foreground.opacity(0.75))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 24)
-                                .accessibilityIdentifier("milestone-line")
+                                // 与完成态那一行同名会让 UI 测试同时命中两个元素
+                                // （sheet 盖住完成态，但元素树里两个都还在），故分开命名
+                                .accessibilityIdentifier("poster-milestone-line")
                         }
 
                         HStack(spacing: 16) {

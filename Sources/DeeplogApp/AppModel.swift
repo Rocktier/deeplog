@@ -592,6 +592,60 @@ final class AppModel {
         updateWidgetSnapshot()
     }
 
+    /// 只在 `-uiTestCompletion` 下用：把项目累计推到门槛下方，再造一个「承诺 25 分钟、
+    /// 实际时间已过」的 Deep Mode，然后走**真实的**到点收尾路径。
+    ///
+    /// 为什么不直接构造一个完成态视图：那样只能证明视图能画出来，证明不了
+    /// 「到点收尾 → 判定里程碑 → 完成态拿到数据」这条链是通的。这里除了把时钟
+    /// 挪到过去，其余每一步都走产品代码。
+    func prepareCompletionDemoForUITest() async {
+        guard let piano = projects.first(where: { $0.title == "Piano" }) else { return }
+
+        // 同一模拟器上跑过前面的走查时可能留着一条运行中的会话。
+        // runningSession 只认第一条，留着它就会让下面的收尾落到错误的对象上。
+        if var stray = runningSession {
+            TimerEngine.end(&stray, at: Date())
+            try? await sessionRepository.save(session: stray)
+            if let index = sessions.firstIndex(where: { $0.id == stray.id }) {
+                sessions[index] = stray
+            }
+        }
+
+        // 现有约 19.7 h，补到 24.9 h，好让 25 分钟这次正好跨过 25 小时门槛。
+        // 补的那段放在 40 天前：落在免费版 30 天热力图窗口之外，不干扰同日期的走查判断。
+        let gap = 24.9 - totalHours(of: piano)
+        if gap > 0,
+           let back = Calendar.current.date(byAdding: .day, value: -40, to: Date()) {
+            let filler = PracticeSession(
+                projectId: piano.id,
+                startedAt: back,
+                endedAt: back.addingTimeInterval(gap * 3600),
+                accumulatedSeconds: gap * 3600,
+                note: "older session imported"
+            )
+            try? await sessionRepository.save(session: filler)
+            sessions.append(filler)
+        }
+
+        // 承诺 25 分钟、25 分钟前开始：deadline 恰好到达，收尾该在这一刻发生。
+        let start = Date().addingTimeInterval(-25 * 60)
+        let running = PracticeSession(
+            projectId: piano.id,
+            startedAt: start,
+            accumulatedSeconds: 0,
+            lastResumedAt: start,
+            focus: "Chopin Nocturne, bars 1–16",
+            deepMode: true,
+            plannedMinutes: 25
+        )
+        try? await sessionRepository.save(session: running)
+        sessions.append(running)
+        sessions.sort { $0.startedAt > $1.startedAt }
+
+        now = Date()
+        handleForeground()
+    }
+
     // MARK: - Deep Mode 收尾与中断
 
     /// 首次进 Deep Mode 前请求通知权限（不在 App 启动就弹）。

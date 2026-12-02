@@ -16,6 +16,9 @@ struct DeeplogApp: App {
     private let uiTestSkipOnboarding = ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding")
     /// CI 付费墙点击测试用：开屏直达付费墙（见 .task 里的说明）
     private let uiTestPaywall = ProcessInfo.processInfo.arguments.contains("-uiTestPaywall")
+    /// CI 完成态走查用：造一次已到点的 Deep Mode，让真实的收尾路径产出完成态。
+    /// 完成态里的里程碑一行字与分享入口是 1.2 新增的界面，没有真机就只能靠它看。
+    private let uiTestCompletion = ProcessInfo.processInfo.arguments.contains("-uiTestCompletion")
 
     /// CI 大字号走查用：`-uiTestDynamicType accessibility3`。
     ///
@@ -78,6 +81,13 @@ struct DeeplogApp: App {
                         onboardingDone = true
                     }
                     await store.configure()
+                    // 完成态走查（-uiTestCompletion）：造一次已到点的 Deep Mode，
+                    // 让「到点收尾 → 判定里程碑 → 完成态拿到数据」整条链真的跑一遍。
+                    // 必须在 skipOnboarding 之后：onboarding sheet 还在时全屏计时页会被吞掉。
+                    if uiTestCompletion {
+                        await model.prepareCompletionDemoForUITest()
+                        model.wantsTimerPresented = true
+                    }
                     // 付费墙点击测试（-uiTestPaywall）的直入口。
                     // 走真实产品路径（建第 2 个项目才超限）要 8 步、依赖种子数据，
                     // 任何一步抖都会让「点购买按钮」这件事根本测不到；那条真实路径
