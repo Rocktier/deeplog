@@ -36,7 +36,7 @@ struct HomeView: View {
             // 大字号覆盖必须挂在被呈现视图的**外面**：
             // ① 挂在 WindowGroup 根上穿不过 fullScreenCover 的呈现边界；
             // ② 挂在 TimerView 自己的 body 上只作用于它内部的内容，
-            //    它自己的 @Environment(\ .dynamicTypeSize) 与 @ScaledMetric 都读不到。
+            //    它自己的 @Environment(\.dynamicTypeSize) 与 @ScaledMetric 都读不到。
             // 两处都试过并量过截图字高，才定在这里。
             TimerView()
                 .modifier(DynamicTypeOverride())

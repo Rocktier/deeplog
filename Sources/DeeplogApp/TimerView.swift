@@ -120,7 +120,10 @@ struct TimerView: View {
                     Text(isPaused ? "paused" : "running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        // 大字号下这行会被环的内径挤成 "since 6:5…"：时间被截掉，
+                        // 而这行的全部信息就是那个时间。宁可折两行也不截断。
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(28)
             }
@@ -145,6 +148,8 @@ struct TimerView: View {
                 } label: {
                     Text(isPaused ? "Resume" : "Pause")
                         .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
@@ -156,6 +161,9 @@ struct TimerView: View {
                     Text("End session")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.buttonText)
+                        // 两个按钮并排，一个折成两行就会把这一对拉成一高一低
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
