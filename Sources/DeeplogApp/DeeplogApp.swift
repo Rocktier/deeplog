@@ -20,23 +20,6 @@ struct DeeplogApp: App {
     /// 完成态里的里程碑一行字与分享入口是 1.2 新增的界面，没有真机就只能靠它看。
     private let uiTestCompletion = ProcessInfo.processInfo.arguments.contains("-uiTestCompletion")
 
-    /// CI 大字号走查用：`-uiTestDynamicType accessibility3`。
-    ///
-    /// 不用 `-UIPreferredContentSizeCategoryName` 那类未文档化启动参数——它能生效
-    /// 与否取决于系统版本，而「大字号布局没坏」这件事必须可复现，否则截图绿了也不可信。
-    private var uiTestDynamicType: DynamicTypeSize? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let index = args.firstIndex(of: "-uiTestDynamicType"),
-              args.indices.contains(index + 1) else { return nil }
-        switch args[index + 1].lowercased() {
-        case "xxxl": return .xxxLarge
-        case "accessibility1": return .accessibility1
-        case "accessibility3": return .accessibility3
-        case "accessibility5": return .accessibility5
-        default: return nil
-        }
-    }
-
     var body: some Scene {
         WindowGroup {
             Group {
@@ -61,7 +44,7 @@ struct DeeplogApp: App {
                     Text("Deeplog")
                 }
             }
-            .modifier(DynamicTypeOverride(size: uiTestDynamicType))
+            .modifier(DynamicTypeOverride())
             .task {
                 if appModel == nil {
                     let repository = SwiftDataRepository(modelContainer: container)
@@ -133,11 +116,28 @@ struct DeeplogApp: App {
 
 /// 只在 CI 显式传参时覆盖 Dynamic Type；生产路径一律走用户系统设置。
 /// 不能无条件 `.dynamicTypeSize(.large)`——那会把用户调大的字号压回去。
-private struct DynamicTypeOverride: ViewModifier {
-    let size: DynamicTypeSize?
+///
+/// **必须同时用在被呈现的页面上**（`fullScreenCover` / sheet 里的 TimerView 等）。
+/// 实测：加在 WindowGroup 根上，tab 内容（Home / Insights）会跟着放大，
+/// 但 `fullScreenCover` 里的计时页拿到的仍是默认字号——量过截图里「00:04」
+/// 的字高，普通版与"大字号"版都是 104px（48pt 字形），说明覆盖没穿过呈现边界。
+/// 所以这个修饰器自己从启动参数解析，谁需要谁挂一次，不靠环境向下传播。
+struct DynamicTypeOverride: ViewModifier {
+    private static let requested: DynamicTypeSize? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-uiTestDynamicType"),
+              args.indices.contains(index + 1) else { return nil }
+        switch args[index + 1].lowercased() {
+        case "xxxl": return .xxxLarge
+        case "accessibility1": return .accessibility1
+        case "accessibility3": return .accessibility3
+        case "accessibility5": return .accessibility5
+        default: return nil
+        }
+    }()
 
     func body(content: Content) -> some View {
-        if let size {
+        if let size = Self.requested {
             content.dynamicTypeSize(size)
         } else {
             content

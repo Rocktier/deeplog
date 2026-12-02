@@ -78,6 +78,9 @@ struct TimerView: View {
         .sheet(isPresented: $showDeepModeSheet) {
             DeepModeSheet()
         }
+        // 计时页在 fullScreenCover 里，根的 Dynamic Type 覆盖穿不过呈现边界
+        // （量过截图字高才发现的，见 DynamicTypeOverride 的注释），这里自己挂一次。
+        .modifier(DynamicTypeOverride())
     }
 
     @ViewBuilder
