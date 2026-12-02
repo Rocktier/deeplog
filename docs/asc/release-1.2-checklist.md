@@ -1,6 +1,7 @@
 # Deeplog 1.2 提审清单
 
-> 生成于 2026-12-03。代码 HEAD `87491e0`（CI 验证点，`46919795891` 全绿）。
+> 生成于 2026-12-03。版本号改成 1.2 后由 CI `46929758562` 全量复验通过
+> （`test-and-build` / `widget-compile` / `storekit-test` 全绿）。
 > 1.1 已 `READY_FOR_SALE`，IAP `APPROVED`。1.2 是功能版本，主打桌面组件。
 
 ---
@@ -11,11 +12,11 @@
 |---|---|---|
 | `CFBundleShortVersionString` | `1.2` | ✅ 已改（`project.yml:71`） |
 | `CFBundleVersion`（build） | **5** | ⬜ ASC 现有 build 1–4（1.1 用 4），1.2 必须从 5 起 |
-| 代码 CI | `87491e0` 全绿：单元 13 + 渲染 2 + UI 1，0 skip | ✅ |
+| 代码 CI | 改版本号后 `46929758562` 三 job 全绿；此前 `87491e0` 的 15 单测 + 1 UI，0 skip | ✅ |
 | 组件渲染图 | `docs/widget-renders/round2/` 四张已肉眼确认 | ✅ |
 | Widget 签名链路 | `archive-check` 验过扩展 profile 带 `application-groups` | ✅ |
 | IAP | `com.rocktier.deeplog.pro` 已 `APPROVED`，随版本自动关联 | ✅ |
-| 截图中含组件 | **没有** | ❌ 见阶段 2 的缺口说明 |
+| 截图中含组件 | `docs/asc/screenshots/12-widgets.png` 已生成 | ✅ 见阶段 2 |
 
 改版本号之后要跑一次 CI 再上传——`project.yml` 变了，必须确认 XcodeGen 仍能生成且编译通过。
 
@@ -48,19 +49,33 @@ gh workflow run release.yml -f build_number=5
 4. **截图**：见下方缺口
 5. **审核备注**：1.1 那段仍适用，建议补一句组件说明（见下）
 
-### 缺口：截图里没有桌面组件
+### 截图：已定方案 B（渲染图合成）
 
-1.2 的主打是组件，但现有 11 张截图全是 App 内界面（Onboarding→Home→Timer→Deep Mode→Projects→Insights），**没有一张能看到组件**。审核员和用户都看不出这个版本新增了什么。
+1.2 的主打是组件，但现有 11 张截图全是 App 内界面，**没有一张能看到组件**。审核员和用户都看不出这个版本新增了什么。
 
-三个选项：
+已生成 `docs/asc/screenshots/12-widgets.png`（1320×2868），由 `scripts/compose-widget-shot.swift` 合成：
 
-| 方案 | 做法 | 代价 |
-|---|---|---|
-| **A. 真机补拍**（最真实） | 真机装 1.2，长按桌面加组件，截 6.9" 屏 | 要等设备 |
-| **B. 用渲染图合成** | 拿 `docs/widget-renders/round2/` 的 PNG 贴到桌面壁纸上，出 1320×2868 | 今天能出；组件内容是真实渲染，但壁纸是合成的，需自建 |
-| **C. 先不发截图** | 只写 What's New，截图沿用 1.1 | 零成本；转化与审核理解都吃亏 |
+- 组件内容来自 `docs/widget-renders/round2/`，是 `ImageRenderer` 走线上同一份 `WidgetEntryView` 渲出来的，**没有手画或美化**
+- 背景渐变与标题文案是营销版式，不是伪造桌面（不放壁纸、Dock、其他 App 图标——那些都是假的，也不符合产品调性）
+- 版式：标题 → 中 → 大 → 小，三张 1:1 原尺寸（3x），圆角 66px 带投影
 
-**建议先走 B 把 1.2 发出去**，真机到位后换成 A。B 的关键是别造假：组件内容必须是 `ImageRenderer` 真实渲出来的那一份，不能手画一个更好看的版。
+**放在第 2 张**，首图仍用 `02-home`（App 主界面当主视觉，组件作功能补充，是 App Store 的常见排法）。
+
+**11 张主截图不在仓库里**，由 `ci.yml` 的 `screenshots` job（`workflow_dispatch` 手动触发）跑出来，
+产物名 `appstore-screenshots`。上次成功产物在 run `46829870142`，但那之后又改了完成态/海报/大字号，
+所以用当前代码重跑了一次（`46931073433`）。提审前把该 run 的 `appstore-screenshots` 下载下来，
+再加上仓库里的 `12-widgets.png`，按 ASC 要求补齐 6.9" 那一组。
+
+已知不足，等真机到位后换掉：
+1. **中号与大号组件内部空白偏多**（就是待补的那两处）。合成图把这个放大了，但改图不改产品等于掩盖，所以照实呈现。
+2. 真机截图会带状态栏、桌面壁纸、圆角裁切的真实效果，比合成图可信。
+3. 大号卡片的 RECENT 与柱状图之间空了约 250px，这是 `Spacer` 吃掉的剩余空间。
+
+换图时只要重跑同一条命令，或直接替换 PNG：
+
+```bash
+swift scripts/compose-widget-shot.swift docs/widget-renders/round2 docs/asc/screenshots/12-widgets.png
+```
 
 ### 审核备注补充建议
 
