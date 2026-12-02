@@ -20,6 +20,13 @@ struct TimerView: View {
     /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
     @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 48
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// AX 档（比 xxLarge 还大的五档）：键盘一开就盖掉半屏的那几档。
+    private var isAccessibilityText: Bool {
+        dynamicTypeSize >= .accessibility1
+    }
+
     var body: some View {
         Group {
             if let session = app.runningSession {
@@ -198,8 +205,12 @@ struct TimerView: View {
         }
         .onAppear {
             focusText = session.focus ?? ""
-            // R2Q1：进入计时页自动聚焦一次（可跳过）
-            if !didAutofocus, !isPaused {
+            // R2Q1：进入计时页自动聚焦一次（可跳过）。
+            //
+            // 大字号下不聚焦：AX 档的键盘会吃掉半屏，而这时环、控制按钮、
+            // Deep Mode 入口本来就挤在一起，Auto Focus 等于一进来先把界面盖掉。
+            // 输入框仍然就在那儿，用户想写点什么点一下就行。
+            if !didAutofocus, !isPaused, !isAccessibilityText {
                 didAutofocus = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     focusFieldFocused = true

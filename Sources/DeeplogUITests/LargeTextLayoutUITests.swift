@@ -78,7 +78,14 @@ final class LargeTextLayoutUITests: XCTestCase {
             "大字号把控制区顶出了屏幕顶部"
         )
 
-        sleep(1)
+        // 大字号下不该自动弹键盘：AX 档键盘吃掉半屏，一进计时页先把界面盖了，
+        // 环和控制区全被压扁。等 2 秒再断言——键盘是异步上来的，
+        // 立刻查会是假阴性（旧行为下也查不到）。截图放在断言之后，拍到的才是稳定态。
+        sleep(2)
+        XCTAssertFalse(
+            app.keyboards.element.exists,
+            "大字号下仍自动聚焦了输入框：键盘盖住了环与控制区"
+        )
         snap("14-large-text-timer")
 
         // 收尾：把这条测试开出来的会话丢掉，避免污染同一模拟器上的后续走查
