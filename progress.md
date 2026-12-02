@@ -554,7 +554,7 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `87491e0`，CI run `46919795891` 全绿（单元 13 + 渲染 2 + UI 1，0 skip）。**组件三尺寸已出图并肉眼确认**（`docs/widget-renders/round2/`） |
+| Where am I? | Phase 8（1.2）：P0/P1/P2 全部落码，P3 只做能验的两项；1.1 已上架、IAP 已 APPROVED。HEAD `10ca418`（**CI 验的是代码提交 `87491e0`**，之后两个是文档），run `46919795891` 全绿（单元 13 + 渲染 2 + UI 1，0 skip）。**组件三尺寸已出图并肉眼确认**（`docs/widget-renders/round2/`） |
 | Where am I going? | 1.2 收口（只剩真机才能验的那层）→ 准备 1.2 发版（版本号 / release notes / 提审清单）→ 1.3 做触觉语义与主题零闪烁 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
