@@ -63,13 +63,20 @@ swift build --package-path Packages/DeeplogUI
 
 ## CI
 
-`.github/workflows/ci.yml`：单测（Core/Data）→ XcodeGen → `xcodebuild build`
-（generic iOS Simulator、免签名）。所有 App/Widget 源码的真实编译验证都在这一步。
+`.github/workflows/ci.yml`，push 自动触发：
 
-另有 **screenshots job**（`workflow_dispatch` 手动触发）：iPhone 17 Pro Max 模拟器
-（6.9"，1320×2868——ASC 只收 6.9"/6.5"）跑 11 屏截图走查（Onboarding→Home→Timer→
-Deep Mode 链→Projects→详情→Insights→Settings→Paywall），产出 `appstore-screenshots`
-artifact。走查踩坑清单见 git log 与 HANDOFF.md（破坏性操作后必须等状态锚点再 terminate）。
+| job | 干什么 | 产出 |
+|---|---|---|
+| `test-and-build` | 纯 Swift 单测（Core/Data）→ XcodeGen → `xcodebuild build`（generic iOS Simulator、免签名） | — |
+| `widget-compile` | 单独编 widget 扩展 target（模拟器、`CODE_SIGNING_ALLOWED=NO`），兜住扩展代码从未被编译的盲区 | — |
+| `storekit-test` | `DeeplogTests`（付费判定 13 条）+ `WidgetLayoutRenderTests`（三尺寸出图 2 条）+ `PaywallTapUITests` | `storekit-test-results`、`widget-renders` |
+| `screenshots` | `workflow_dispatch` 手动触发，iPhone 17 Pro Max（6.9"，1320×2868——ASC 只收 6.9"/6.5"）跑 11 屏走查 | `appstore-screenshots` |
+
+`archive-check.yml` 只 archive 不导出，断言扩展 profile 带 `application-groups`；`asc-status.yml` 只读查版本/构建/内购状态。
+
+`widget-renders` 里是组件三尺寸 + 空态的 PNG（`scripts/export-widget-pngs.sh` 从 xcresult 导出）。**这个 artifact 是要人看的**：字节数与亮度跨度只能挡住「整片空白/整片同色」，挡不住「局部清楚但主体读不出」。
+
+走查踩坑清单见 git log 与 HANDOFF.md（破坏性操作后必须等状态锚点再 terminate）。
 
 ## 真机验证清单（上架前，Phase 5）
 
