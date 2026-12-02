@@ -4,6 +4,7 @@ import WidgetKit
 import XCTest
 
 import DeeplogData
+import DeeplogUI
 @testable import DeeplogApp
 
 /// 三尺寸桌面组件的渲染兜底。
@@ -46,6 +47,15 @@ final class WidgetLayoutRenderTests: XCTestCase {
                 "\(canvas.name) 出图过小（\(png.count) 字节），大概率是空白"
             )
 
+            // 字节数挡不住「字和背景一个颜色」：那种图有色块有圆环，照样十几 KB，
+            // 但人眼什么都读不出来——这个坑真踩过（白字压白底，CI 一直是绿的）。
+            // 深底近白字的明暗跨度约 0.9，同色只有 0.0x，取 0.5 做分界。
+            let spread = try luminanceSpread(image)
+            XCTAssertGreaterThan(
+                spread, 0.5,
+                "\(canvas.name) 明暗跨度只有 \(String(format: "%.2f", spread))，文字可能和背景同色"
+            )
+
             let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
             attachment.name = "widget-\(canvas.name)"
             attachment.lifetime = .keepAlways
@@ -60,11 +70,30 @@ final class WidgetLayoutRenderTests: XCTestCase {
         let png = try XCTUnwrap(image.pngData())
         XCTAssertGreaterThan(png.count, 3_000, "空数据态出图过小")
 
+        let spread = try luminanceSpread(image)
+        XCTAssertGreaterThan(
+            spread, 0.5,
+            "空数据态明暗跨度只有 \(String(format: "%.2f", spread))，文字可能和背景同色"
+        )
+
         let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
         attachment.name = "widget-medium-empty"
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+
+    /// 桌面宿主替组件做的两件事，脱离宿主必须自己补上，否则出图是假象。
+    ///
+    /// 1. **背景色**：组件靠 `.containerBackground(for: .widget)` 上色，那个修饰符
+    ///    只在真实宿主里生效。默认主题是 midnight（深底 + 近白字），早先这里垫
+    ///    纯白，等于白字压白底——三张图几乎全白，只在 CI 日志里看着「字节数够大」。
+    ///    现在垫主题自己的 `background`，与组件内部的解析结果同源。
+    /// 2. **默认内边距**：iOS 17 起宿主会给 widget 内容加一层默认 content margins
+    ///    （约 16pt）。没有它，文字会顶到边界甚至被裁掉半行，看着像布局溢出，
+    ///    其实真机上不会。补上 16pt 才对得上真机。
+    ///
+    /// 两件事都是「宿主行为」，不是组件的逻辑，所以放在测试里模拟，不动生产代码。
+    private static let hostContentMargin: CGFloat = 16
 
     @MainActor
     private func render(
@@ -72,18 +101,58 @@ final class WidgetLayoutRenderTests: XCTestCase {
         size: CGSize,
         snapshot: WidgetSnapshot? = .preview
     ) throws -> UIImage {
+        let theme = WidgetTheme.resolved(for: .light)
+
         let content = WidgetEntryView(
             entry: SimpleEntry(date: Date(), snapshot: snapshot),
             familyOverride: family,
-            schemeOverride: .light
+            schemeOverride: theme.appearance == .dark ? .dark : .light
         )
+            .padding(Self.hostContentMargin)
             .frame(width: size.width, height: size.height)
-            // containerBackground 只在真实组件宿主里生效，脱离宿主渲出来是透明的，
-            // 垫一层白底才看得出内容。
-            .background(Color.white)
+            .background(theme.background)
 
         let renderer = ImageRenderer(content: content)
         renderer.scale = 3
         return try XCTUnwrap(renderer.uiImage, "\(family) 渲染返回 nil")
+    }
+
+    /// 采样整张图的亮度跨度（最亮 − 最暗，0…1）。
+    ///
+    /// 缩到 64×64 再统计，够用且几乎不耗时：跨度为 0 说明整片同色，
+    /// 0.0x 说明前景背景几乎同色——两种都不该通过。
+    @MainActor
+    private func luminanceSpread(_ image: UIImage) throws -> Double {
+        let cgImage = try XCTUnwrap(image.cgImage, "取不到 CGImage")
+        let side = 64
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: side,
+                height: side,
+                bitsPerComponent: 8,
+                bytesPerRow: side * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        XCTAssertTrue(drawn, "建 CGContext 失败")
+
+        var darkest = 1.0
+        var brightest = 0.0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let red = Double(pixels[index]) / 255
+            let green = Double(pixels[index + 1]) / 255
+            let blue = Double(pixels[index + 2]) / 255
+            // Rec. 709 亮度权重
+            let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+            darkest = min(darkest, luminance)
+            brightest = max(brightest, luminance)
+        }
+        return brightest - darkest
     }
 }

@@ -30,9 +30,11 @@ fi
 
 # 导出出来的文件名是编号，manifest.json 里才有挂附件时起的名字
 # （widget-small / widget-medium / widget-large / widget-medium-empty）。
+# 注意 xcresulttool 会在语义名后面再拼 `_0_<UUID>`，这里一并剥掉。
 python3 - "$OUT" <<'PY'
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -45,6 +47,9 @@ if not os.path.exists(manifest):
 with open(manifest, encoding="utf-8") as fh:
     entries = json.load(fh)
 
+# widget-small_0_DDA7ED7A-23F5-4301-B70D-C96EF5786B46.png -> widget-small.png
+UUID_SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}$")
+
 moved = []
 for entry in entries:
     for attachment in entry.get("attachments", []):
@@ -56,9 +61,12 @@ for entry in entries:
             continue
 
         name = attachment.get("suggestedHumanReadableName") or exported
-        if not name.lower().endswith(".png"):
-            name += ".png"
-        dst = os.path.join(out, name)
+        stem, ext = os.path.splitext(name)
+        stem = UUID_SUFFIX.sub("", stem)
+        if not ext:
+            ext = ".png"
+        dst = os.path.join(out, stem + ext)
+
         if os.path.abspath(src) == os.path.abspath(dst):
             moved.append(dst)
             continue
