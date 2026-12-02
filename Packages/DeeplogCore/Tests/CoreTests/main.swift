@@ -470,4 +470,62 @@ do {
     )
 }
 
+// MARK: - 性能基线（一年数据 + 大量会话）
+
+do {
+    print("[Performance·一年数据]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    let now = Date()
+    let projectA = UUID()
+    let projectB = UUID()
+
+    // 一年 × 每天 8 条 = 2920 条，模拟重度用户（每段 45 分钟）
+    var many: [PracticeSession] = []
+    many.reserveCapacity(2920)
+    for day in 0..<365 {
+        for slot in 0..<8 {
+            let start = now.addingTimeInterval(-Double(day) * 86_400 - Double(slot) * 1_800)
+            many.append(
+                PracticeSession(
+                    projectId: slot.isMultiple(of: 2) ? projectA : projectB,
+                    startedAt: start,
+                    endedAt: start.addingTimeInterval(2_700),
+                    accumulatedSeconds: 2_700
+                )
+            )
+        }
+    }
+
+    let started = Date()
+    // Insights 一屏要用到的聚合，一次跑齐
+    _ = Aggregation.heatmap(sessions: many, days: 365, calendar: utc, now: now)
+    _ = Aggregation.hoursByProject(sessions: many, at: now)
+    _ = Aggregation.distribution(sessions: many, at: now)
+    _ = Aggregation.practicedDays(sessions: many, days: 365, calendar: utc, now: now)
+    _ = Aggregation.monthToDate(sessions: many, calendar: utc, now: now)
+    // 12 个月柱 + 7 天柱
+    for offset in 0..<12 {
+        let end = utc.date(byAdding: .month, value: -offset, to: now)!
+        let start = utc.date(byAdding: .month, value: -1, to: end)!
+        _ = Aggregation.hours(from: start, to: end, in: many, at: now)
+    }
+    let elapsed = Date().timeIntervalSince(started)
+
+    print(String(format: "  2920 条会话 · Insights 全屏聚合耗时 %.0f ms", elapsed * 1000))
+    // 阈值给得很宽（真机 A 系列芯片只会更快）：这条不是测极限，是防有人写出 O(n²)。
+    TestRunner.check(elapsed < 1.0, "一年数据下 Insights 聚合 < 1s（防 O(n²) 回退）")
+
+    TestRunner.check(
+        TestRunner.almostEqual(
+            Aggregation.hoursByProject(sessions: many, at: now).values.reduce(0, +),
+            2190.0,
+            accuracy: 1.0
+        ),
+        "365 天 × 8 段 × 45 分钟 = 2190 小时（聚合没漏没重）"
+    )
+}
+
 TestRunner.finish()

@@ -187,6 +187,16 @@ final class DeeplogScreenshotUITests: XCTestCase {
         sleep(1)
         snap("09-insights")
 
+        // 09b · 滚到底：Insights 内容是页内最长的一屏，
+        // 分布末行会不会被 iOS 26 的浮动 tab 栏压住，只有滚到底才看得出来。
+        app.swipeUp()
+        sleep(1)
+        app.swipeUp()
+        sleep(1)
+        snap("09b-insights-bottom")
+        app.swipeDown()
+        app.swipeDown()
+
         // 10 · Settings（Home 齿轮进入，含主题网格）
         let homeTab = app.tabBars.buttons["Home"]
         guard waitAnchor(homeTab, timeout: 8) else { return }
