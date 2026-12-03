@@ -351,6 +351,7 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
+        Haptics.play(.start)
         // 新的一次练习开始：上一条里程碑陈述已经过期
         justReachedMilestone = nil
         syncTicker()
@@ -416,6 +417,7 @@ final class AppModel {
         }
         replace(running)
         now = t
+        Haptics.play(.pause)
         syncTicker()
         updateWidgetSnapshot()
         // 暂停后到点提醒会误导（表已经不走了），先撤；恢复时重排
@@ -445,6 +447,7 @@ final class AppModel {
         }
         replace(open)
         now = t
+        Haptics.play(.start)
         syncTicker()
         updateWidgetSnapshot()
         // App 重启后 Activity 已不在：resume 时无则重建
@@ -504,6 +507,7 @@ final class AppModel {
         updateWidgetSnapshot()
         notifier.cancel()
         detectMilestone(for: session)
+        Haptics.play(.complete)
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
             finalSeconds: session.accumulatedSeconds,
@@ -559,9 +563,101 @@ final class AppModel {
         updateWidgetSnapshot()
     }
 
+    /// 从第三方 CSV 导入（Toggl / iHour 一类）。
+    ///
+    /// 规则：
+    /// - 项目按**标题不区分大小写**归并，本地没有的就建一个（导入属于迁移，不再受免费版项目数限制）。
+    /// - 每条行落一条**已结束**会话：`startedAt` 来自文件，`endedAt = startedAt + 时长`。
+    /// - 读不出的行只计数，不补默认值——迁移工具替用户编数据是最坏的失败方式。
+    @discardableResult
+    func importCSV(_ text: String) async throws -> CSVImportResult {
+        let result = try CSVImporter.parse(text, now: now, calendar: .current)
+        guard !result.isEmpty else { return result }
+
+        var lookup: [String: Project] = [:]
+        for project in projects {
+            lookup[project.title.lowercased()] = project
+        }
+        var nextSortOrder = (projects.map(\.sortOrder).max() ?? -1) + 1
+        // 导入的项目按顺序轮换强调色：全是同一个绿，列表里分不出谁是谁。
+        // 直接写 rawValue，避免为了一个枚举让状态层依赖 DeeplogUI。
+        let accentKeys = ["sage", "glacier", "clay", "lavender", "slate"]
+
+        for row in result.rows {
+            let key = row.projectTitle.lowercased()
+            let project: Project
+            if let existing = lookup[key] {
+                project = existing
+            } else {
+                let created = Project(
+                    title: row.projectTitle,
+                    accentKey: accentKeys[nextSortOrder % accentKeys.count],
+                    sortOrder: nextSortOrder
+                )
+                nextSortOrder += 1
+                do {
+                    try await projectRepository.save(project: created)
+                } catch {
+                    setLastError(error, context: "导入项目")
+                    continue
+                }
+                projects.append(created)
+                lookup[key] = created
+                project = created
+            }
+
+            let endedAt = row.startedAt.addingTimeInterval(row.durationSeconds)
+            let imported = PracticeSession(
+                projectId: project.id,
+                startedAt: row.startedAt,
+                endedAt: endedAt,
+                accumulatedSeconds: row.durationSeconds,
+                note: row.note,
+                createdAt: endedAt
+            )
+            do {
+                try await sessionRepository.save(session: imported)
+            } catch {
+                setLastError(error, context: "导入会话")
+                continue
+            }
+            sessions.append(imported)
+        }
+        updateWidgetSnapshot()
+        return result
+    }
+
     /// CSV 导出（免费版仅买断开放；调用方先用付费墙语境判断）。
     func exportCSV() -> String {
         CSVExporter.export(sessions: sessions, projects: projects, at: now)
+    }
+
+    /// 全量备份（JSON）：项目与会话两个事实源，其余都是派生的，不进备份。
+    /// 付费墙判断在调用方（与 CSV 导出一致）。
+    func exportBackup() throws -> Data {
+        try BackupCodec.encode(projects: projects, sessions: sessions, exportedAt: now)
+    }
+
+    /// 从备份恢复：**只补本地没有的 id，绝不覆盖已有记录**。
+    ///
+    /// 本地是用户此刻的事实，备份是过去某刻的副本。让副本覆盖事实等于用旧账改新账，
+    /// 所以这里不做「冲突取新」。返回计划，界面如实汇报加了多少、跳过多少。
+    @discardableResult
+    func restoreBackup(from data: Data) async throws -> BackupMergePlan {
+        let document = try BackupCodec.decode(data)
+        let plan = BackupMerge.plan(
+            document: document,
+            localProjects: projects,
+            localSessions: sessions
+        )
+        for project in plan.projectsToAdd {
+            try await projectRepository.save(project: project)
+        }
+        for session in plan.sessionsToAdd {
+            try await sessionRepository.save(session: session)
+        }
+        await load()
+        return plan
     }
 
     /// CI 截图种子（-uiTestSeed 启动参数注入）：空库时生成演示项目与会话，
@@ -768,6 +864,7 @@ final class AppModel {
             hours: hours,
             projectTitle: projects.first { $0.id == session.projectId }?.title ?? ""
         )
+        Haptics.play(.milestone)
     }
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。

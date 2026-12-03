@@ -121,4 +121,215 @@ do {
     TestRunner.check(row3.contains("0.03"), "运行中会话按绝对时间计入时长")
 }
 
+// MARK: - 备份编解码与合并（1.4 数据主权）
+
+do {
+    print("[Backup]")
+
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    let project = Project(
+        id: UUID(), title: "Piano", goal: "Chopin", targetHours: 100,
+        accentKey: "sage", sortOrder: 0, isArchived: false, createdAt: t0
+    )
+    let session = PracticeSession(
+        projectId: project.id,
+        startedAt: t0,
+        endedAt: t0.addingTimeInterval(1_800),
+        accumulatedSeconds: 1_800,
+        focus: "Nocturne bars 1-24",
+        deepMode: true,
+        plannedMinutes: 30
+    )
+
+    let data = try BackupCodec.encode(
+        projects: [project],
+        sessions: [session],
+        exportedAt: t0
+    )
+    let json = String(decoding: data, as: UTF8.self)
+    TestRunner.check(json.contains("deeplog-backup"), "备份文件带格式名，肉眼可辨")
+    TestRunner.check(json.contains("\"version\" : 1"), "备份带版本号")
+    TestRunner.check(json.contains("T") && json.contains("Z"), "日期用 ISO 8601，可读且跨时区稳定")
+
+    let decoded = try BackupCodec.decode(data)
+    TestRunner.check(decoded.projects.count == 1 && decoded.projects[0].title == "Piano", "项目往返")
+    TestRunner.check(decoded.sessions.count == 1, "会话往返")
+    TestRunner.check(decoded.sessions[0].focus == "Nocturne bars 1-24", "焦点往返")
+    TestRunner.check(decoded.sessions[0].deepMode && decoded.sessions[0].plannedMinutes == 30, "Deep Mode 承诺往返")
+    // ISO 8601 编码会截到秒，断言到秒内而不是完全相等
+    TestRunner.check(
+        abs(decoded.sessions[0].startedAt.timeIntervalSince(t0)) < 1,
+        "时间戳精度到秒，不丢日期"
+    )
+
+    // 不是备份文件：明确报错，不静默当空备份
+    var rejected = false
+    do {
+        _ = try BackupCodec.decode(Data("just some text".utf8))
+    } catch {
+        rejected = (error as? BackupError) == .notADeeplogBackup
+    }
+    TestRunner.check(rejected, "非备份文件报 notADeeplogBackup")
+
+    // 更高版本：拒绝，并说清楚原因
+    let future = BackupDocument(
+        version: 99, exportedAt: t0, projects: [], sessions: []
+    )
+    var futureData = Data()
+    do {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        futureData = try encoder.encode(future)
+    } catch {
+        TestRunner.check(false, "构造高版本备份失败: \(error)")
+    }
+    var versionRejected = false
+    do {
+        _ = try BackupCodec.decode(futureData)
+    } catch let error as BackupError {
+        if case .unsupportedVersion(let found, _) = error, found == 99 {
+            versionRejected = true
+        }
+    } catch {}
+    TestRunner.check(versionRejected, "更高版本的备份拒绝恢复，不静默丢字段")
+}
+
+do {
+    print("[BackupMerge]")
+
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    let sharedId = UUID()
+
+    // 本地：同 id 的项目已被用户改名，另有一条会话
+    let localProject = Project(id: sharedId, title: "Piano (renamed)", sortOrder: 0, createdAt: t0)
+    let localSession = PracticeSession(id: UUID(), projectId: sharedId, startedAt: t0, accumulatedSeconds: 600)
+
+    // 备份：同 id 的旧名字项目 + 一个新项目；一条重复会话 + 一条新会话
+    let oldProject = Project(id: sharedId, title: "Piano", sortOrder: 0, createdAt: t0)
+    let newProject = Project(id: UUID(), title: "Writing", sortOrder: 1, createdAt: t0)
+    let duplicateSession = PracticeSession(id: localSession.id, projectId: sharedId, startedAt: t0, accumulatedSeconds: 600)
+    let newSession = PracticeSession(projectId: newProject.id, startedAt: t0.addingTimeInterval(3_600), accumulatedSeconds: 900)
+
+    let document = BackupDocument(
+        exportedAt: t0,
+        projects: [oldProject, newProject],
+        sessions: [duplicateSession, newSession]
+    )
+
+    let plan = BackupMerge.plan(
+        document: document,
+        localProjects: [localProject],
+        localSessions: [localSession]
+    )
+    TestRunner.check(plan.projectsToAdd.map(\.title) == ["Writing"], "只补本地没有的项目")
+    TestRunner.check(plan.sessionsToAdd.count == 1, "只补本地没有的会话")
+    TestRunner.check(plan.skippedProjects == 1, "同 id 项目跳过，不用备份覆盖本地改名")
+    TestRunner.check(plan.skippedSessions == 1, "同 id 会话跳过")
+    TestRunner.check(!plan.isEmpty, "有计划内容时 isEmpty = false")
+
+    // 本地为空：全部导入
+    let emptyLocal = BackupMerge.plan(document: document, localProjects: [], localSessions: [])
+    TestRunner.check(emptyLocal.projectsToAdd.count == 2, "空本地导入全部项目")
+    TestRunner.check(emptyLocal.sessionsToAdd.count == 2, "空本地导入全部会话")
+    TestRunner.check(
+        emptyLocal.sessionsToAdd.map(\.startedAt) == emptyLocal.sessionsToAdd.map(\.startedAt).sorted(),
+        "导入顺序按开始时刻稳定排序"
+    )
+
+    // 完全重复：没有可做之事
+    let noop = BackupMerge.plan(
+        document: BackupDocument(exportedAt: t0, projects: [localProject], sessions: [localSession]),
+        localProjects: [localProject],
+        localSessions: [localSession]
+    )
+    TestRunner.check(noop.isEmpty, "全重复时计划为空（界面据此提示无新增）")
+}
+
+// MARK: - CSV 导入（1.4 迁移）
+
+do {
+    print("[CSVImporter·Toggl]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    // Toggl 导出：带引号备注里的逗号，与缺失时长的坏行
+    let toggl = """
+    Project,Description,Start date,Start time,End date,End time,Duration,Tags
+    Piano,"Nocturne, bars 1-24",2026-11-20,19:30:00,2026-11-20,20:15:00,00:45:00,practice
+    Writing,Outline,2026-11-21,09:00:00,2026-11-21,09:25:00,00:25:00,
+    Piano,Broken row,not-a-date,19:00:00,2026-11-22,20:00:00,01:00:00,
+    ,No project,2026-11-22,10:00:00,2026-11-22,10:30:00,00:30:00,
+    """
+    let togglResult = try CSVImporter.parse(toggl, now: Date(), calendar: utc)
+    TestRunner.check(togglResult.rows.count == 2, "Toggl：两行可读")
+    TestRunner.check(togglResult.skippedRows == 2, "Toggl：坏日期与缺项目各跳过一行，不静默补零")
+    TestRunner.check(togglResult.rows[0].projectTitle == "Piano", "Toggl：项目名")
+    TestRunner.check(togglResult.rows[0].durationSeconds == 2_700, "Toggl：00:45:00 = 2700s")
+    TestRunner.check(togglResult.rows[0].note == "Nocturne, bars 1-24", "Toggl：引号内的逗号不切列")
+    TestRunner.check(
+        abs(togglResult.rows[0].startedAt.timeIntervalSince(
+            utc.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 19, minute: 30))!
+        )) < 1,
+        "Toggl：日期 + 开始时间合成绝对时刻"
+    )
+}
+
+do {
+    print("[CSVImporter·Generic]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    // 通用/iHour：Date, Project, Duration, Note；纯数字按分钟
+    let generic = """
+    Date,Project,Duration,Note
+    2026/11/20,Piano,90,warmup
+    2026/11/21,Writing,1:30:00,long form
+    2026/11/22,Piano,2026-11-22,
+    """
+    let result = try CSVImporter.parse(generic, now: Date(), calendar: utc)
+    TestRunner.check(result.rows.count == 2, "通用：两行可读")
+    TestRunner.check(result.skippedRows == 1, "通用：时长列塞了日期 → 跳过")
+    TestRunner.check(result.rows[0].durationSeconds == 5_400, "纯数字按分钟：90 → 5400s")
+    TestRunner.check(result.rows[1].durationSeconds == 5_400, "1:30:00 → 5400s")
+    TestRunner.check(result.rows[1].note == "long form", "备注读入")
+
+    // 引号里带换行的备注（我们自己的导出就允许）
+    let multiline = """
+    Date,Project,Duration,Note
+    2026-11-20,Piano,30,"first line
+    second line"
+    """
+    let parsedMultiline = try CSVImporter.parse(multiline, now: Date(), calendar: utc)
+    TestRunner.check(parsedMultiline.rows.count == 1, "引号内换行不切行")
+    TestRunner.check(
+        parsedMultiline.rows[0].note == "first line\nsecond line",
+        "引号内换行原样保留"
+    )
+
+    // 认不出表头：明确报错
+    var thrown: CSVImportError?
+    do {
+        _ = try CSVImporter.parse("a,b,c\n1,2,3", now: Date(), calendar: utc)
+    } catch let error as CSVImportError {
+        thrown = error
+    } catch {}
+    TestRunner.check(thrown == .unrecognizedFormat, "陌生表头报 unrecognizedFormat")
+
+    var emptyThrown: CSVImportError?
+    do {
+        _ = try CSVImporter.parse("", now: Date(), calendar: utc)
+    } catch let error as CSVImportError {
+        emptyThrown = error
+    } catch {}
+    TestRunner.check(emptyThrown == .emptyFile, "空文件报 emptyFile")
+
+    // 边界：两段时长按 H:MM；0 与负数视为无效
+    TestRunner.check(CSVImporter.parseDuration("1:30") == 5_400, "两段时长按 H:MM")
+    TestRunner.check(CSVImporter.parseDuration("0") == nil, "0 分钟无效")
+    TestRunner.check(CSVImporter.parseDuration("-5") == nil, "负数无效")
+    TestRunner.check(CSVImporter.parseDuration("") == nil, "空时长无效")
+}
+
 TestRunner.finish()

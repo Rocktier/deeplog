@@ -58,9 +58,11 @@ struct ProjectsView: View {
                     .onLongPressGesture(minimumDuration: 0.45) {
                         guard !editMode.isEditing else { return }
                         withAnimation { editMode = .active }
+                        Haptics.selectionTick()
                     }
                 }
                 .onMove { from, to in
+                    Haptics.selectionTick()
                     Task { await app.moveProject(activeAt: from.first ?? 0, to: to) }
                 }
             } header: {

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import DeeplogUI
 
 /// Settings（R2Q4 七项）：Appearance / iCloud 状态 / Export CSV / Restore /
@@ -14,6 +15,17 @@ struct SettingsView: View {
     @State private var showGuidedAccess = false
     @State private var csvURL: URL?
     @State private var restoreError: String?
+    @State private var backupURL: URL?
+    @State private var showImporter = false
+    @State private var importMessage: String?
+    @State private var importURL: URL?
+    @State private var importKind: ImportKind = .backup
+
+    /// 同一个 fileImporter 服务两种导入，靠这个区分，免得挂两个 importer 抢弹窗。
+    private enum ImportKind {
+        case backup
+        case csv
+    }
 
     private let privacyURL = URL(string: "https://rocktier.com/privacy/deeplog")!
 
@@ -39,6 +51,47 @@ struct SettingsView: View {
                 ActivityShareSheet(items: [csvURL])
                     .ignoresSafeArea()
             }
+        }
+        .sheet(isPresented: .init(
+            get: { backupURL != nil },
+            set: { if !$0 { backupURL = nil } }
+        )) {
+            if let backupURL {
+                ActivityShareSheet(items: [backupURL])
+                    .ignoresSafeArea()
+            }
+        }
+        // 选中文件后只记 URL，真正的读盘与合并在 .task(id:) 里做：
+        // fileImporter 的 completion 不保证主线程上下文，@State 与 @Observable 都该在主线程改。
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.json, .commaSeparatedText, .plainText],
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                importURL = urls.first
+            case .failure(let error):
+                importMessage = "Could not read the file: \(error.localizedDescription)"
+            }
+        }
+        .task(id: importURL) {
+            guard let url = importURL else { return }
+            importURL = nil
+            switch importKind {
+            case .backup:
+                await importBackup(at: url)
+            case .csv:
+                await importCSV(at: url)
+            }
+        }
+        .alert("Backup", isPresented: .init(
+            get: { importMessage != nil },
+            set: { if !$0 { importMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { importMessage = nil }
+        } message: {
+            Text(importMessage ?? "")
         }
         .alert("Restore failed", isPresented: .init(
             get: { restoreError != nil },
@@ -97,13 +150,67 @@ struct SettingsView: View {
                 }
             }
             .disabled(app.isUnlocked && app.sessions.isEmpty)
+
+            // 全量备份：项目 + 会话一个文件。恢复只补缺失，不覆盖本地账本。
+            Button {
+                exportBackup()
+            } label: {
+                HStack {
+                    Text("Export backup (JSON)")
+                    Spacer()
+                    if !app.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Button {
+                guard app.isUnlocked else {
+                    app.paywallContext = .export
+                    return
+                }
+                importKind = .backup
+                showImporter = true
+            } label: {
+                HStack {
+                    Text("Restore from backup…")
+                    Spacer()
+                    if !app.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Button {
+                guard app.isUnlocked else {
+                    app.paywallContext = .export
+                    return
+                }
+                importKind = .csv
+                showImporter = true
+            } label: {
+                HStack {
+                    Text("Import CSV…")
+                    Spacer()
+                    if !app.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         } header: {
             Text("Data")
         } footer: {
             if !app.isUnlocked {
-                Text("CSV export is part of Deeplog Pro.")
+                Text("CSV export and backups are part of Deeplog Pro.")
             } else if app.sessions.isEmpty {
                 Text("No sessions to export yet.")
+            } else {
+                Text("A backup is one JSON file with every project and session. Restoring only adds what's missing — it never overwrites your log. CSV import accepts Toggl exports or Date / Project / Duration columns.")
             }
         }
     }
@@ -175,6 +282,82 @@ struct SettingsView: View {
             }
         } catch {
             iCloudStatus = "Unavailable"
+        }
+    }
+
+    /// 导出全量备份到临时文件（付费墙判断与 CSV 一致）。
+    private func exportBackup() {
+        guard app.isUnlocked else {
+            app.paywallContext = .export
+            return
+        }
+        do {
+            let data = try app.exportBackup()
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("Deeplog-Backup-\(Int(Date().timeIntervalSince1970)).json")
+            try data.write(to: url, options: .atomic)
+            backupURL = url
+        } catch {
+            app.reportError("Export failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// 读用户选中的备份文件并合并。安全作用域访问只在读文件期间持有。
+    @MainActor
+    private func importBackup(at url: URL) async {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            importMessage = "Could not read the file: \(error.localizedDescription)"
+            return
+        }
+        do {
+            let plan = try await app.restoreBackup(from: data)
+            if plan.isEmpty {
+                importMessage = "Nothing new in this backup — your log already has it all."
+            } else {
+                let skipped = plan.skippedProjects + plan.skippedSessions
+                var line = "Added \(plan.projectsToAdd.count) projects and \(plan.sessionsToAdd.count) sessions."
+                if skipped > 0 {
+                    line += " Skipped \(skipped) that already existed."
+                }
+                importMessage = line
+            }
+        } catch {
+            importMessage = "Restore failed: \(error.localizedDescription)"
+        }
+    }
+
+    /// 读第三方 CSV 并导入。读不出的行只报数量，不编数据。
+    @MainActor
+    private func importCSV(at url: URL) async {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let text: String
+        do {
+            text = try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            importMessage = "Could not read the file: \(error.localizedDescription)"
+            return
+        }
+        do {
+            let result = try await app.importCSV(text)
+            if result.isEmpty {
+                importMessage = result.skippedRows == 0
+                    ? "No sessions found in this file."
+                    : "No readable rows. Skipped \(result.skippedRows) rows with unreadable dates or durations."
+            } else {
+                var line = "Imported \(result.rows.count) sessions."
+                if result.skippedRows > 0 {
+                    line += " Skipped \(result.skippedRows) unreadable rows."
+                }
+                importMessage = line
+            }
+        } catch {
+            importMessage = "Import failed: \(error.localizedDescription)"
         }
     }
 
