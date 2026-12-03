@@ -31,7 +31,10 @@ enum Haptics {
         case .milestone:
             impact(.heavy, intensity: 1.0)
             // 第二下轻震只做「这是里程碑」的区分，不做庆祝编排。
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            // 用 Task 而不是 DispatchQueue：闭包要回到 MainActor 才能调 impact，
+            // 否则 Swift 6 会报「在非隔离上下文调用主线程隔离方法」。
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(120))
                 impact(.light, intensity: 0.7)
             }
         case .selection:
