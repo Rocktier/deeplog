@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var importMessage: String?
     @State private var importURL: URL?
     @State private var importKind: ImportKind = .backup
+    @AppStorage(CompletionChime.defaultsKey) private var completionChime = false
 
     /// 同一个 fileImporter 服务两种导入，靠这个区分，免得挂两个 importer 抢弹窗。
     private enum ImportKind {
@@ -34,6 +35,7 @@ struct SettingsView: View {
             appearanceSection
             dataSection
             purchaseSection
+            soundSection
             aboutSection
         }
         .scrollContentBackground(.hidden)
@@ -216,6 +218,18 @@ struct SettingsView: View {
     }
 
     // MARK: ③ Purchases：恢复购买
+
+    // MARK: ④ Sound：到点提示音（默认关闭）
+
+    private var soundSection: some View {
+        Section {
+            Toggle("Completion chime", isOn: $completionChime)
+        } header: {
+            Text("Sound")
+        } footer: {
+            Text("One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch.")
+        }
+    }
 
     private var purchaseSection: some View {
         Section {

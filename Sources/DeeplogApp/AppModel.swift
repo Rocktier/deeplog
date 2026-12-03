@@ -833,6 +833,7 @@ final class AppModel {
             keepOnLockScreen: true
         )
         persistInBackground(finished, context: "保存 Deep Mode")
+        CompletionChime.shared.playIfEnabled()
     }
 
     /// 离开 App 时给运行中的 Deep Mode 盖中断戳（只记第一次）。
