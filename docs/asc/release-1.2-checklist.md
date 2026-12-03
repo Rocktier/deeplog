@@ -1,8 +1,14 @@
 # Deeplog 1.2 提审清单
 
-> 生成于 2026-12-03。版本号改成 1.2 后由 CI `46929758562` 全量复验通过
+> 生成于 2026-12-03。**1.2 已于 2026-12-03 15:55 提审成功**：ASC API run `47061887253`
+> 确认 `1.2 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`，build 5 VALID，IAP APPROVED。
+> 版本号改成 1.2 后由 CI `46929758562` 全量复验通过
 > （`test-and-build` / `widget-compile` / `storekit-test` 全绿）。
 > 1.1 已 `READY_FOR_SALE`，IAP `APPROVED`。1.2 是功能版本，主打桌面组件。
+>
+> **提审实际改动（与下方「11 张清单」的差异）**：Apple 每设备槽位硬限 10 张截图，
+> 用户拍板砍掉 `11-paywall`（已单独作 IAP 审核截图），实际上传 10 张到 6.9" 大屏槽位。
+> 1320×2868 属 6.9"，必须传「带灵动岛的 iPhone（大显示屏）」，传中等屏会报尺寸无效。
 
 ---
 

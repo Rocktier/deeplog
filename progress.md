@@ -1,5 +1,23 @@
 # Progress Log
 
+## Session: 2026-12-03（1.2 提审成功 · WAITING_FOR_REVIEW）
+
+### 1.2 全量提审收口（15:55）
+- 前置：11 张带注释宣传图 commit `430eabe` 推送成功；CI `47056908489` 全绿；
+  build 5 经 release run `47058006162` 上传，ASC 确认 `VALID`
+- ASC 网页操作（ego-browser 空间 1，用户完成登录+2FA）：新建 1.2 版本页 → 选 build 5 →
+  What's New 换 1.2 en-US（700 字符）→ 推广文本换组件主打 → 审核备注补组件说明 →
+  发布方式 AFTER_APPROVAL → 10 张截图（1320×2868，6.9" 大屏槽位）→ 点「添加以供审核」
+  再「提交以供审核」
+- **截图两处坑**：① 1320×2868 必须传「带灵动岛的 iPhone（大显示屏）」槽位，
+  传中等屏槽位报「文件尺寸无效」；② Apple 每槽位硬限 10 张，用户拍板砍 `11-paywall`
+  （已单独做 IAP 审核截图），其余 10 张上传成功
+- 结果：对话框「已提交 1 个项目」，草稿归零。ASC API run `47061887253` 复核：
+  **`1.2 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**，build 5 VALID，IAP APPROVED。
+  过审即自动上线，无需手动发布
+- 剩余：真机四项沙盒（购买解锁/重装恢复/试用到期/退款撤销）+ 灵动岛与桌面合成未验；
+  1.3 触觉语义与主题零闪烁
+
 ## Session: 2026-12-02（1.1 过审上线 · IAP APPROVED）
 
 ### 1.1 已上架，IAP 已 APPROVED（P0 商业风险解除）
