@@ -182,6 +182,8 @@
 | R2Q1 决策反转：计时页不再自动聚焦焦点框 | 1.3 改成「点击才弹键盘」，理由是 AX 大字号下键盘吃掉半屏；`findings` 原 R2Q1 条款已过期，以本行为准 |
 | 桌面交互式 Widget 的前置成本被低估 | widget 内 `Button(intent:)` 的 intent 在**扩展进程**执行；`Persistence.makeContainer()` 未走 App Group → 扩展会开自己的空库。要做须先把 SwiftData store 迁进 App Group 并处理存量迁移与 CloudKit 承接 |
 | `matchedGeometryEffect` 跨不过 `fullScreenCover` | Home→Timer 目前是 fullScreenCover，两端不在同一视图树，namespace 共享无效。要空间连续感得先改呈现方式（ZStack/overlay 自绘） |
+| `normalized()` 只判空却返回原串 | 焦点/备注的首尾空白原样入库，再流进海报、CSV 与分享文案。由 `TimerFlowTests.testFocusCanBeEditedWhilePaused` 在 CI 抓到；已改为返回 trim 后的串 |
+| CSV 导入的三套表头 | Toggl（`Start date`+`Duration`）、通用（`Date`+`Duration`）、自有导出（`startedAt`+`hours`）。`hours` 按小时读，`duration`/纯数字按分钟读——两种单位不能混 |
 | 孤儿暂停会话 | `startTimer` 只 `pauseTimer` 旧会话，不结束它；之后无入口结算，但 `totalHours` 仍计入其 `accumulatedSeconds`。数字虚高且用户无法撤销，待产品决策（自动结束 or 提供入口） |
 | 1.3–2.0 路线裁决：对标 App Store 顶级独立应用后的演进优先级 | 独立开发约束下不盲目扩端：① 1.3 先做高 ROI 的交互式 Widget、StandBy、Core Haptics 与空间转场，并补真机沙盒验签；② 1.4 补月度回顾、时段洞察、日韩德中本地化与 JSON 备份；③ 2.0 商业化跑通后再启 macOS / Watch |
 

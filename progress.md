@@ -635,6 +635,31 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 ---
 
+## Session: 2026-12-04（凌晨 · 1.4 可验切片 + 干完 Google 只给方向的事）
+
+### 落码
+| 提交 | 内容 | 证据 |
+|---|---|---|
+| `936e9fe` | JSON 备份/恢复（版本化信封，只补缺失不覆盖）+ CSV 导入（Toggl / 通用表头）+ 触觉语义 `Haptics` | DataTests 26 → 64 |
+| `47ae3fb` | 换项目不再留下关不掉的暂停会话（`closeOtherOpenSessions`，不变量收紧为「最多一条未结束」） | TimerFlowTests（CI） |
+| `2364565` | CSV 认自己导出的格式（`startedAt`/`hours`），导出→导回闭环 | DataTests 69 |
+| `d554e72` | 月度回顾聚合 + Insights「Share month」海报 | CoreTests 84 → 96 |
+| `455b881` | 修 `normalized()` 返回未 trim 原串（焦点/备注带空格入库） | 由 `testFocusCanBeEditedWhilePaused` 在 CI 抓到 |
+
+### CI 证据
+- run `47149262957`（`d554e72`）：`test-and-build` ✅、`widget-compile` ✅、`storekit-test` ❌
+  —— 唯一失败是新增的焦点用例，暴露出 `normalized()` 的真 bug，已修并重跑。
+- 队列严重堵（同一时间 10 个 run 排队，macOS runner 供应不足）：把被新提交覆盖的 9 个 run 取消，
+  只留最新的，避免自己堵自己。
+
+### 阻塞清单（写进 roadmap 第七节，别按「改个按钮」估工）
+1. 交互式 Widget / ControlWidget：intent 在扩展进程执行，store 没进 App Group。
+2. `matchedGeometryEffect`：跨不过 `fullScreenCover`。
+3. StandBy / 触觉手感 / 主题零闪烁：只能真机。
+4. 同步透明度：SwiftData 不转发 Core Data 的同步事件。
+
+---
+
 ## 5-Question Reboot Check
 
 | Question | Answer |

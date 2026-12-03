@@ -100,15 +100,28 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
   - `PaywallView` / `StoreManager` 合并购买按钮并消除「无商品误走 restore」错位；补齐 `xmark` / `chevron.left` 44×44pt 热区与 `accessibilityLabel`
   - `NewProjectSheet` 补全主题背景与 `Target hours` 输入校验
   - `TimerView` / `DeepModeView` / `ProgressRing` 接入 `accessibilityReduceMotion`；提升低对比度次级文案至 `.secondary`
-- [ ] **触觉语义统一 & 主题切换零闪烁**（待真机手感验证）
+- [x] **触觉语义统一**：`Haptics`（开始=刚性 / 暂停=软阻尼 / 完成=成功脉冲 / 里程碑=重击+轻震 / 选择=刻度），
+  AppModel 四处状态转移与 Projects 排序接入；遵循系统触感开关。**手感只有编译级证据，待真机**
+- [ ] **主题切换零闪烁**（主题已在 init 同步读取，无启动闪烁；切换过程需真机眼看）
 - [ ] **物理连续性与在场感深化（1.3 收口）**：Home→Timer `matchedGeometryEffect`、自由计时轨道微呼吸、交互式 Widget（`AppIntent` 原地 Start/Pause）、StandBy 横屏适配
 - **Status:** in_progress（第一/二批已提交并通过 CI `47143021202`；节律画像与计时状态机用例已推，CI 排队中）
 - **两轮修改复核结论（2026-12-03 夜）**：Google 两轮落码中 1 处真回归（排序）、1 处决策反转（取消自动聚焦）需登记、
   其余 44 个 hunk 与设计意图一致；UI/手势类改动仍只有编译级证据，没有真机证据
 
 ### Phase 10: 1.4+ 留存、本地化与生态演进（详见 `docs/plans/2026-12-03-deeplog-v1.3-benchmark-roadmap.md`）
-- [ ] **1.4 留存与转化（对标 Gentler Streak / Focused Work）**：月度回顾分享卡、黄金时段习惯画像（纯本地 `startedAt` 聚合）、Deep Mode 承诺质量比、可选到点清响
-- [ ] **1.4 数据主权与全球化（对标 Flighty / Bear·Obsidian）**：iCloud 最近同步时间透明化、JSON 全量备份恢复与竞品 CSV 导入、日/韩/德/简繁中 `.xcstrings` 本地化
+- [x] **1.4 留存与转化**：
+  - 时段画像 `Aggregation.hoursByTimeOfDay` / `dominantTimeOfDay`（按 `startedAt` 四时段，并列取固定顺序）
+  - Deep Mode 承诺质量比 `deepModeCommitment`（沿用 `isInterrupted` 口径，无数据返回 nil）
+  - 月度回顾 `monthlyReview`（当月时长 / 活跃天数 / 最多项目 / 高光焦点）+ Insights「Share month」海报入口
+  - 以上 CoreTests 从 61 加到 96；Insights RHYTHM 两行
+  - [ ] 可选到点清响（`SettingsView` 开关 + 单声低频，需真机听）
+- [x] **1.4 数据主权**：
+  - `BackupCodec` 版本化 JSON（格式名 + version，ISO 8601；高版本明确拒绝）
+  - `BackupMerge` 只补缺失不覆盖；Settings「Export backup / Restore from backup」
+  - `CSVImporter` 认 Toggl、通用 `Date/Project/Duration`、以及**自己导出的** `startedAt/hours` 三种表头
+  - DataTests 从 26 加到 69
+  - [ ] iCloud 同步透明度：SwiftData 不转发 Core Data 的同步事件，缺可信数据源，先不做
+- [ ] **1.4 全球化**：日/韩/德/简繁中 `.xcstrings` 本地化（机械量大，截断需真机验）
 - [ ] **2.0 生态扩张（商业化跑通后启动）**：macOS 菜单栏伴侣端（复用 Core/Data `.macOS(.v14)`）、Apple Watch 独立端与表盘复杂功能
 - **Status:** pending（1.3 稳定且商业化验证后再依次排期）
 
