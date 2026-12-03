@@ -332,4 +332,29 @@ do {
     TestRunner.check(CSVImporter.parseDuration("") == nil, "空时长无效")
 }
 
+do {
+    print("[CSVImporter·自有导出往返]")
+
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    let project = Project(title: "Piano", sortOrder: 0, createdAt: t0)
+    let session = PracticeSession(
+        projectId: project.id,
+        startedAt: t0,
+        endedAt: t0.addingTimeInterval(2_700),
+        accumulatedSeconds: 2_700,
+        note: "first line\nsecond line",
+        focus: "Nocturne, bars 1-24"
+    )
+    let exported = CSVExporter.export(sessions: [session], projects: [project], at: t0)
+    let result = try CSVImporter.parse(exported, now: t0, calendar: .current)
+    TestRunner.check(result.skippedRows == 0, "自己导出的文件没有坏行")
+    TestRunner.check(result.rows.count == 1, "自己导出的文件能导回")
+    TestRunner.check(result.rows[0].projectTitle == "Piano", "往返保住项目名")
+    TestRunner.check(
+        TestRunner.almostEqual(result.rows[0].durationSeconds, 2_700, accuracy: 1),
+        "hours 列按小时读，往返时长一致"
+    )
+    TestRunner.check(result.rows[0].note == "first line\nsecond line", "往返保住含换行的备注")
+}
+
 TestRunner.finish()

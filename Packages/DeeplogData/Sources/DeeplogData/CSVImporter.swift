@@ -5,6 +5,8 @@ import DeeplogCore
 ///
 /// - **Toggl**：`Project, Description, Start date, Start time, End date, End time, Duration, Tags`
 /// - **通用/iHour 类**：`Date, Project, Duration, Note`（列名大小写与顺序不敏感）
+/// - **Deeplog 自己导出的 CSV**：`project,startedAt,endedAt,hours,focus,note`
+///   （导出文件必须能原样导回，否则「先导出再换机」这条路断在半截）
 ///
 /// 解析失败的行不进结果，只记数量——迁移工具装作「全都导入了」比漏数据更坏。
 /// 项目不在这里创建：调用方按 `projectTitle` 去重后建项目，再落会话。
@@ -70,8 +72,8 @@ public enum CSVImporter {
         }
 
         let projectIndex = column(["project", "项目"])
-        let dateIndex = column(["start date", "date", "日期"])
-        let durationIndex = column(["duration", "时长"])
+        let dateIndex = column(["start date", "startedat", "date", "日期"])
+        let durationIndex = column(["duration", "时长"]) ?? column(["hours"])
         let noteIndex = column(["description", "note", "备注", "tags"])
         let timeIndex = column(["start time"])
 
@@ -97,7 +99,9 @@ public enum CSVImporter {
             }
 
             let durationText = value(durationIndex)
-            guard let seconds = parseDuration(durationText), seconds > 0 else {
+            // `hours` 列是我们自己的导出格式，单位是小时；其它格式按 parseDuration 的约定读。
+            let secondsFromHours = keys[durationIndex] == "hours" ? Double(durationText).map { $0 * 3600 } : nil
+            guard let seconds = secondsFromHours ?? parseDuration(durationText), seconds > 0 else {
                 skipped += 1
                 continue
             }
@@ -137,6 +141,11 @@ public enum CSVImporter {
     }
 
     static func parseDate(_ date: String, time: String, calendar: Calendar) -> Date? {
+        // 我们自己的导出用 ISO 8601 全量时间戳（带 Z）；先按它读，别落到下面的本地格式猜测。
+        if time.isEmpty, date.contains("T") {
+            let iso = ISO8601DateFormatter()
+            if let parsed = iso.date(from: date) { return parsed }
+        }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = calendar.timeZone
