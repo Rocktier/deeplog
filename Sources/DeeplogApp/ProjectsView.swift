@@ -9,6 +9,10 @@ struct ProjectsView: View {
 
     @State private var showNewProject = false
     @State private var showArchived = false
+    /// 排序必须进 EditMode 才生效：List 的 onMove 在 iOS 上只承认编辑态的拖拽，
+    /// 非编辑态的长按只是视觉跟随，松手不落库。所以这里不给常驻 EditButton，
+    /// 改成「长按任意项目 → 进入排序」，编辑时右上角换成 Done。
+    @State private var editMode: EditMode = .inactive
 
     var body: some View {
         Group {
@@ -22,12 +26,19 @@ struct ProjectsView: View {
         .navigationTitle("Projects")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showNewProject = true
-                } label: {
-                    Image(systemName: "plus")
+                if editMode.isEditing {
+                    Button("Done") {
+                        withAnimation { editMode = .inactive }
+                    }
+                    .accessibilityIdentifier("projects-reorder-done")
+                } else {
+                    Button {
+                        showNewProject = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityIdentifier("new-project")
                 }
-                .accessibilityIdentifier("new-project")
             }
         }
         .sheet(isPresented: $showNewProject) {
@@ -43,6 +54,10 @@ struct ProjectsView: View {
                         ProjectDetailView(project: project)
                     } label: {
                         ProjectRow(project: project, hours: app.totalHours(of: project))
+                    }
+                    .onLongPressGesture(minimumDuration: 0.45) {
+                        guard !editMode.isEditing else { return }
+                        withAnimation { editMode = .active }
                     }
                 }
                 .onMove { from, to in
@@ -84,6 +99,7 @@ struct ProjectsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .environment(\.editMode, $editMode)
     }
 }
 
