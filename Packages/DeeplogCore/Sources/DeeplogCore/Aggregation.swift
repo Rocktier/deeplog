@@ -138,3 +138,130 @@ extension Aggregation {
         )
     }
 }
+
+// MARK: - 节律画像（1.4）
+
+/// 一天里的四个时段。分桶按会话的 `startedAt`：用户关心的是「我几点坐下来」，
+/// 而不是某段练习在第几小时结束。
+public enum TimeOfDay: String, CaseIterable, Sendable, Equatable {
+    case morning        // 05:00–11:59
+    case afternoon      // 12:00–16:59
+    case evening        // 17:00–21:59
+    case lateNight      // 22:00–04:59
+
+    public init(hour: Int) {
+        switch hour {
+        case 5..<12: self = .morning
+        case 12..<17: self = .afternoon
+        case 17..<22: self = .evening
+        default: self = .lateNight
+        }
+    }
+
+    public var label: String {
+        switch self {
+        case .morning: return "Morning"
+        case .afternoon: return "Afternoon"
+        case .evening: return "Evening"
+        case .lateNight: return "Late night"
+        }
+    }
+}
+
+extension Aggregation {
+    /// 最近 `days` 天按开始时刻分桶的小时数。
+    ///
+    /// 窗口与 `practicedDays` 同一口径（`endedAt` 落窗），只用已结束会话：
+    /// 正在跑的那段还没有终点，放进来会让画像每秒微跳。
+    /// 跨时段的会话整体记在开始时段——账本口径是「一次练习」，不切分钟。
+    public static func hoursByTimeOfDay(
+        sessions: [PracticeSession],
+        days: Int,
+        calendar: Calendar,
+        now: Date
+    ) -> [TimeOfDay: Double] {
+        guard days > 0 else { return [:] }
+        let today = calendar.startOfDay(for: now)
+        guard let cutoff = calendar.date(byAdding: .day, value: -(days - 1), to: today),
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)
+        else { return [:] }
+
+        var result: [TimeOfDay: Double] = [:]
+        for session in sessions {
+            guard let ended = session.endedAt, ended >= cutoff, ended < tomorrow else { continue }
+            let bucket = TimeOfDay(hour: calendar.component(.hour, from: session.startedAt))
+            result[bucket, default: 0] += TimerEngine.totalSeconds(of: session, at: now) / 3600
+        }
+        return result
+    }
+
+    /// 投入最稳定的时段。没有数据返回 nil；并列时按 Morning→Late night 的固定顺序取第一个，
+    /// 保证同样的数据永远给同一句文案（否则每次刷新画像都在变，用户不会信）。
+    public static func dominantTimeOfDay(
+        sessions: [PracticeSession],
+        days: Int,
+        calendar: Calendar,
+        now: Date
+    ) -> TimeOfDay? {
+        let hours = hoursByTimeOfDay(sessions: sessions, days: days, calendar: calendar, now: now)
+        var best: (TimeOfDay, Double)?
+        for slot in TimeOfDay.allCases {
+            guard let value = hours[slot], value > 0 else { continue }
+            if best == nil || value > best!.1 {
+                best = (slot, value)
+            }
+        }
+        return best?.0
+    }
+}
+
+// MARK: - Deep Mode 承诺质量（1.4）
+
+/// 近 N 天 Deep Mode 的兑现情况。只数账，不打分、不评判。
+public struct DeepModeCommitment: Sendable, Equatable {
+    public let completed: Int
+    public let interrupted: Int
+
+    public init(completed: Int, interrupted: Int) {
+        self.completed = completed
+        self.interrupted = interrupted
+    }
+
+    public var total: Int { completed + interrupted }
+
+    /// 兑现比例；没有 Deep Mode 会话时为 nil（不是 0，避免「0% 兑现」的假指控）。
+    public var ratio: Double? {
+        total > 0 ? Double(completed) / Double(total) : nil
+    }
+}
+
+extension Aggregation {
+    /// 近 `days` 天已结束的 Deep Mode 会话，按 `TimerEngine.isInterrupted` 分两类。
+    /// 判定沿用引擎口径（离开过 App，或实际时长不足承诺 98%），不在统计层另立一套。
+    public static func deepModeCommitment(
+        sessions: [PracticeSession],
+        days: Int,
+        calendar: Calendar,
+        now: Date
+    ) -> DeepModeCommitment {
+        guard days > 0 else { return DeepModeCommitment(completed: 0, interrupted: 0) }
+        let today = calendar.startOfDay(for: now)
+        guard let cutoff = calendar.date(byAdding: .day, value: -(days - 1), to: today),
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)
+        else { return DeepModeCommitment(completed: 0, interrupted: 0) }
+
+        var completed = 0
+        var interrupted = 0
+        for session in sessions {
+            guard session.deepMode,
+                  let ended = session.endedAt, ended >= cutoff, ended < tomorrow
+            else { continue }
+            if TimerEngine.isInterrupted(session) {
+                interrupted += 1
+            } else {
+                completed += 1
+            }
+        }
+        return DeepModeCommitment(completed: completed, interrupted: interrupted)
+    }
+}

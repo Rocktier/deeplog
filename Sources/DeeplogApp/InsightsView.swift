@@ -19,6 +19,7 @@ struct InsightsView: View {
                     heatmapSection
                     trendSection
                     monthlySection
+                    rhythmSection
                     distributionSection
                 }
                 .padding(.horizontal, 24)
@@ -136,6 +137,32 @@ struct InsightsView: View {
         let amount = Format.hours(abs(delta))
         let trend = abs(delta) < 0.05 ? "level with" : "\(sign)\(amount) h vs"
         return "This month \(Format.hours(comparison.thisMonth)) h · \(trend) the same point last month"
+    }
+
+    // MARK: ③c 节律画像（1.4：对标 Gentler Streak 的客观叙事）
+
+    private var rhythmSection: some View {
+        let window = app.cadenceWindowDays
+        let dominant = app.dominantTimeOfDay()
+        let commitment = app.deepModeCommitment()
+        return VStack(alignment: .leading, spacing: 10) {
+            sectionHeader("RHYTHM")
+            if let dominant {
+                Text("Most of your hours land in the \(dominant.label.lowercased()).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Not enough entries yet to show when you usually sit down.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            // 只给账本数字：完成几次、中断几次。不给分数、不加评语。
+            if commitment.total > 0 {
+                Text("Deep Mode in the last \(window) days: \(commitment.completed) finished as promised · \(commitment.interrupted) interrupted.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     // MARK: ④ 项目分布

@@ -470,6 +470,125 @@ do {
     )
 }
 
+// MARK: - 节律画像（时段分桶）
+
+do {
+    print("[Cadence·TimeOfDay]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    // 桶边界：05/12/17/22 四个换档点，两侧都要对
+    let boundaries: [(Int, TimeOfDay)] = [
+        (0, .lateNight), (4, .lateNight), (5, .morning), (11, .morning),
+        (12, .afternoon), (16, .afternoon), (17, .evening), (21, .evening),
+        (22, .lateNight), (23, .lateNight),
+    ]
+    for (hour, expected) in boundaries {
+        TestRunner.check(TimeOfDay(hour: hour) == expected, "\(hour) 点落在 \(expected.rawValue)")
+    }
+
+    // 固定「现在」= 2026-12-03 20:00 UTC
+    var comps = DateComponents()
+    comps.year = 2026; comps.month = 12; comps.day = 3; comps.hour = 20
+    let now = utc.date(from: comps)!
+
+    func at(hour: Int, daysAgo: Int = 0, minutes: Int = 60, deep: Bool = false) -> PracticeSession {
+        let day = utc.date(byAdding: .day, value: -daysAgo, to: utc.startOfDay(for: now))!
+        let start = utc.date(byAdding: .hour, value: hour, to: day)!
+        return PracticeSession(
+            projectId: UUID(),
+            startedAt: start,
+            endedAt: start.addingTimeInterval(TimeInterval(minutes * 60)),
+            accumulatedSeconds: TimeInterval(minutes * 60),
+            deepMode: deep,
+            plannedMinutes: deep ? minutes : nil
+        )
+    }
+
+    let cadence = [
+        at(hour: 8),                 // morning 1h
+        at(hour: 9, minutes: 30),    // morning +0.5h
+        at(hour: 19, minutes: 120),  // evening 2h
+        at(hour: 23, minutes: 10),   // lateNight 1/6h
+    ]
+    let hours = Aggregation.hoursByTimeOfDay(sessions: cadence, days: 7, calendar: utc, now: now)
+    TestRunner.check(hours[.morning] != nil && TestRunner.almostEqual(hours[.morning]!, 1.5), "早间 1.5h（按会话时长求和）")
+    TestRunner.check(hours[.evening] != nil && TestRunner.almostEqual(hours[.evening]!, 2.0), "晚间 2h")
+    TestRunner.check(hours[.afternoon] == nil, "没有下午会话时不给空桶，避免 0h 行")
+    TestRunner.check(
+        Aggregation.dominantTimeOfDay(sessions: cadence, days: 7, calendar: utc, now: now) == .evening,
+        "最稳时段 = 晚间（按小时数，不按次数）"
+    )
+
+    // 窗口：8 天前的会话不进 7 天画像；未结束的会话也不进（没有终点）
+    var running = at(hour: 8, minutes: 45)
+    running.endedAt = nil
+    running.lastResumedAt = now
+    let windowed = [at(hour: 8, daysAgo: 8), running, at(hour: 8, daysAgo: 6)]
+    let windowHours = Aggregation.hoursByTimeOfDay(sessions: windowed, days: 7, calendar: utc, now: now)
+    TestRunner.check(TestRunner.almostEqual(windowHours[.morning] ?? 0, 1.0), "只算窗口内且已结束的会话")
+
+    // 并列：固定顺序取最早时段，保证文案不抖
+    let tie = [at(hour: 7), at(hour: 18)]
+    TestRunner.check(
+        Aggregation.dominantTimeOfDay(sessions: tie, days: 7, calendar: utc, now: now) == .morning,
+        "并列时按 Morning→Late night 顺序取，结果稳定"
+    )
+    TestRunner.check(
+        Aggregation.dominantTimeOfDay(sessions: [], days: 7, calendar: utc, now: now) == nil,
+        "没有数据时不编造时段"
+    )
+}
+
+// MARK: - Deep Mode 承诺质量
+
+do {
+    print("[Cadence·Commitment]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    var comps = DateComponents()
+    comps.year = 2026; comps.month = 12; comps.day = 3; comps.hour = 20
+    let now = utc.date(from: comps)!
+
+    func deep(minutes: Int, actual: Int, leftApp: Bool, daysAgo: Int = 1) -> PracticeSession {
+        let day = utc.date(byAdding: .day, value: -daysAgo, to: utc.startOfDay(for: now))!
+        let start = utc.date(byAdding: .hour, value: 9, to: day)!
+        return PracticeSession(
+            projectId: UUID(),
+            startedAt: start,
+            endedAt: start.addingTimeInterval(TimeInterval(actual * 60)),
+            accumulatedSeconds: TimeInterval(actual * 60),
+            deepMode: true,
+            plannedMinutes: minutes,
+            leftAppAt: leftApp ? start.addingTimeInterval(600) : nil
+        )
+    }
+
+    let log = [
+        deep(minutes: 45, actual: 45, leftApp: false),   // 兑现
+        deep(minutes: 25, actual: 25, leftApp: false),   // 兑现
+        deep(minutes: 60, actual: 60, leftApp: true),    // 时长够但离开过 → 中断
+        deep(minutes: 45, actual: 12, leftApp: false),   // 提前结束 → 中断
+        deep(minutes: 45, actual: 45, leftApp: false, daysAgo: 40), // 窗口外，不计
+        PracticeSession(projectId: UUID(), startedAt: now, endedAt: now, accumulatedSeconds: 600), // 非 Deep Mode
+    ]
+    let commitment = Aggregation.deepModeCommitment(sessions: log, days: 30, calendar: utc, now: now)
+    TestRunner.check(commitment.completed == 2, "30 天内兑现 2 次")
+    TestRunner.check(commitment.interrupted == 2, "离开过 / 提前结束各算一次中断")
+    TestRunner.check(commitment.total == 4, "非 Deep Mode 与窗口外会话都不计")
+    TestRunner.check(
+        commitment.ratio != nil && TestRunner.almostEqual(commitment.ratio!, 0.5),
+        "兑现比 2/4 = 0.5"
+    )
+
+    let empty = Aggregation.deepModeCommitment(sessions: [], days: 30, calendar: utc, now: now)
+    TestRunner.check(empty.ratio == nil, "没有 Deep Mode 时比值为 nil，不显示 0%")
+    TestRunner.check(empty.total == 0, "空账本 total = 0")
+}
+
 // MARK: - 性能基线（一年数据 + 大量会话）
 
 do {
@@ -506,6 +625,8 @@ do {
     _ = Aggregation.distribution(sessions: many, at: now)
     _ = Aggregation.practicedDays(sessions: many, days: 365, calendar: utc, now: now)
     _ = Aggregation.monthToDate(sessions: many, calendar: utc, now: now)
+    _ = Aggregation.hoursByTimeOfDay(sessions: many, days: 90, calendar: utc, now: now)
+    _ = Aggregation.deepModeCommitment(sessions: many, days: 90, calendar: utc, now: now)
     // 12 个月柱 + 7 天柱
     for offset in 0..<12 {
         let end = utc.date(byAdding: .month, value: -offset, to: now)!

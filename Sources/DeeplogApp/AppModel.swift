@@ -220,6 +220,31 @@ final class AppModel {
         Aggregation.hoursByProject(sessions: sessions, at: now)
     }
 
+    /// 节律画像的窗口：付费版看近 90 天（近期节律比一整年前的习惯有用），免费版跟着 30 天粒度走。
+    var cadenceWindowDays: Int {
+        isUnlocked ? 90 : (PlanLimits.free.heatmapDays ?? 30)
+    }
+
+    /// 最稳投入时段；没有数据时为 nil，界面据此不编造。
+    func dominantTimeOfDay() -> TimeOfDay? {
+        Aggregation.dominantTimeOfDay(
+            sessions: sessions,
+            days: cadenceWindowDays,
+            calendar: .current,
+            now: now
+        )
+    }
+
+    /// 近 N 天 Deep Mode 承诺兑现账（只数账，不打分）。
+    func deepModeCommitment() -> DeepModeCommitment {
+        Aggregation.deepModeCommitment(
+            sessions: sessions,
+            days: cadenceWindowDays,
+            calendar: .current,
+            now: now
+        )
+    }
+
     /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
     /// 今天没练不打断（从昨天起算），永不「断签羞辱」。
     func streakDays(for project: Project) -> Int {
