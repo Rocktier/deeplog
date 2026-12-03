@@ -38,7 +38,7 @@ struct ProjectDetailView: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.background)
-        .navigationTitle(project.title)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -73,6 +73,7 @@ struct ProjectDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel("Project options")
             }
         }
         .sheet(isPresented: $showManual) {
@@ -105,7 +106,7 @@ struct ProjectDetailView: View {
         }
     }
 
-    // MARK: ① 头部：名 + goal + 小环（总进度）
+    // MARK: ① 头部：名 + goal + 小环（总进度；环色随 App 主题保持一屏一色）
 
     private var headerSection: some View {
         Section {
@@ -118,16 +119,12 @@ struct ProjectDetailView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    Text("\(Format.hours(app.totalHours(of: project))) h total")
-                        .font(.title3.weight(.semibold))
-                        .monospacedDigit()
-                        .padding(.top, 4)
                 }
                 Spacer()
                 ProgressRing(
                     hours: app.totalHours(of: project),
                     targetHours: project.targetHours,
-                    accent: ProjectAccent.resolved(project.accentKey).color,
+                    accent: theme.accent,
                     lineWidth: 8,
                     numberFont: .system(size: 20, weight: .semibold),
                     showsSubtitle: false

@@ -107,8 +107,21 @@ final class StoreManager {
         state = Date().timeIntervalSince(first) < 3 * 86400 ? .trialing : .expired
     }
 
+    enum PurchaseError: LocalizedError {
+        case productUnavailable
+
+        var errorDescription: String? {
+            "Unable to reach the App Store. Please check your connection and try again."
+        }
+    }
+
     func purchase() async throws {
-        guard let product else { return }
+        if product == nil {
+            product = try await Product.products(for: [Self.productID]).first
+        }
+        guard let product else {
+            throw PurchaseError.productUnavailable
+        }
         let result = try await product.purchase()
         switch result {
         case .success(let verification):

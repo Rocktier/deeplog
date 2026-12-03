@@ -14,6 +14,20 @@ struct NewProjectSheet: View {
 
     private let presets = ["Language", "Instrument", "Writing", "Coding", "Fitness"]
 
+    private var trimmedTarget: String {
+        targetText.trimmingCharacters(in: .whitespaces)
+    }
+
+    private var parsedTargetHours: Double? {
+        guard !trimmedTarget.isEmpty else { return nil }
+        guard let value = Double(trimmedTarget), value > 0 else { return nil }
+        return value
+    }
+
+    private var isTargetInvalid: Bool {
+        !trimmedTarget.isEmpty && parsedTargetHours == nil
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -28,9 +42,16 @@ struct NewProjectSheet: View {
                 } footer: {
                     Text("Your why — shown under the title on Home")
                 }
-                Section("Target hours (optional)") {
+                Section {
                     TextField("e.g. 100", text: $targetText)
                         .keyboardType(.decimalPad)
+                } header: {
+                    Text("Target hours (optional)")
+                } footer: {
+                    if isTargetInvalid {
+                        Text("Enter a positive number of hours.")
+                            .foregroundStyle(.red)
+                    }
                 }
                 Section("Accent") {
                     HStack(spacing: 14) {
@@ -65,6 +86,8 @@ struct NewProjectSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.background)
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -77,13 +100,13 @@ struct NewProjectSheet: View {
                             let created = await app.createProject(
                                 title: title.trimmingCharacters(in: .whitespaces),
                                 goal: goal,
-                                targetHours: Double(targetText),
+                                targetHours: parsedTargetHours,
                                 accentKey: accentKey
                             )
                             if created { dismiss() }
                         }
                     }
-                    .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || isTargetInvalid)
                 }
             }
         }

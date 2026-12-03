@@ -9,7 +9,6 @@ struct ProjectsView: View {
 
     @State private var showNewProject = false
     @State private var showArchived = false
-    @State private var editMode: EditMode = .inactive
 
     var body: some View {
         Group {
@@ -43,7 +42,7 @@ struct ProjectsView: View {
                     NavigationLink {
                         ProjectDetailView(project: project)
                     } label: {
-                        ProjectRow(project: project)
+                        ProjectRow(project: project, hours: app.totalHours(of: project))
                     }
                 }
                 .onMove { from, to in
@@ -60,7 +59,7 @@ struct ProjectsView: View {
                     if showArchived {
                         ForEach(app.archivedProjects) { project in
                             HStack {
-                                ProjectRow(project: project)
+                                ProjectRow(project: project, hours: app.totalHours(of: project))
                                 Spacer()
                                 Button("Restore") {
                                     Task { await app.setArchived(project, false) }
@@ -85,18 +84,13 @@ struct ProjectsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .environment(\.editMode, $editMode)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                EditButton()
-            }
-        }
     }
 }
 
 /// 项目行：强调色点 + 名称 + 累计时长。
 struct ProjectRow: View {
     let project: Project
+    let hours: Double
 
     var body: some View {
         HStack(spacing: 12) {
@@ -113,6 +107,11 @@ struct ProjectRow: View {
                         .lineLimit(1)
                 }
             }
+            Spacer(minLength: 8)
+            Text("\(Format.hours(hours)) h")
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -55,10 +55,36 @@ struct HomeView: View {
     private func mainContent(for project: Project) -> some View {
         ScrollView {
             VStack(spacing: 0) {
-                // 顶栏：项目名 + goal（空则隐藏副标题）
+                // 顶栏：项目名 + goal（空则隐藏副标题）；多活跃项目且未在计时时可原地切换
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(project.title)
-                        .font(.headline.weight(.semibold))
+                    if app.activeProjects.count > 1, app.activeSession == nil {
+                        Menu {
+                            ForEach(app.activeProjects) { candidate in
+                                Button {
+                                    app.preferredProjectId = candidate.id
+                                } label: {
+                                    if candidate.id == project.id {
+                                        Label(candidate.title, systemImage: "checkmark")
+                                    } else {
+                                        Text(candidate.title)
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(project.title)
+                                    .font(.headline.weight(.semibold))
+                                Image(systemName: "chevron.down")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .foregroundStyle(.primary)
+                        .accessibilityIdentifier("home-project-switcher")
+                    } else {
+                        Text(project.title)
+                            .font(.headline.weight(.semibold))
+                    }
                     if let goal = project.goal {
                         Text(goal)
                             .font(.caption)

@@ -56,7 +56,6 @@ struct DeepModeView: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                 }
-                .disabled(isPaused)
                 .padding(.bottom, 12)
 
                 Text("Leaving the app marks this session interrupted")
@@ -64,12 +63,6 @@ struct DeepModeView: View {
                     .foregroundStyle(.secondary.opacity(0.7))
                     .padding(.bottom, 28)
             }
-
-            // Home indicator 区域
-            Capsule()
-                .fill(theme.foreground.opacity(0.3))
-                .frame(width: 134, height: 5)
-                .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
@@ -130,6 +123,7 @@ struct DeepModeCompletionView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let session: PracticeSession
 
@@ -158,7 +152,10 @@ struct DeepModeCompletionView: View {
                     Image(systemName: "chevron.left")
                         .font(.title3)
                         .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Back")
                 Spacer()
             }
             .padding(.horizontal, 24)
@@ -173,14 +170,14 @@ struct DeepModeCompletionView: View {
                     .trim(from: 0, to: ringDrawn ? 1 : 0)
                     .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.6), value: ringDrawn)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: ringDrawn)
                 CheckmarkShape()
                     .stroke(
                         theme.accent,
                         style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round)
                     )
                     .opacity(ringDrawn ? 1 : 0)
-                    .animation(.easeIn(duration: 0.22).delay(0.42), value: ringDrawn)
+                    .animation(reduceMotion ? nil : .easeIn(duration: 0.22).delay(0.42), value: ringDrawn)
             }
             .frame(width: 160, height: 160)
 

@@ -85,17 +85,20 @@ final class DeeplogScreenshotUITests: XCTestCase {
         start.tap()
         dismissKeyboardClutter()
         let focusField = app.textFields["Session focus"]
-        if waitAnchor(focusField, timeout: 8), app.keyboards.element.waitForExistence(timeout: 5) {
-            sleep(1)
-            focusField.typeText("Chopin Nocturnes")
-            let done = app.keyboards.buttons["done"]
-            if done.exists, done.isHittable {
-                done.tap()
-            }
-            // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
-            // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
-            if app.keyboards.element.exists {
-                app.keyboards.element.swipeDown()
+        if waitAnchor(focusField, timeout: 8) {
+            focusField.tap()
+            if app.keyboards.element.waitForExistence(timeout: 5) {
+                sleep(1)
+                focusField.typeText("Chopin Nocturnes")
+                let done = app.keyboards.buttons["done"]
+                if done.exists, done.isHittable {
+                    done.tap()
+                }
+                // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
+                // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
+                if app.keyboards.element.exists {
+                    app.keyboards.element.swipeDown()
+                }
             }
         }
         waitAnchor(app.buttons["deepmode-entry"], timeout: 8)

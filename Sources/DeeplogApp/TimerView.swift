@@ -12,20 +12,12 @@ struct TimerView: View {
     @State private var focusText = ""
     @State private var showEndSheet = false
     @State private var showDeepModeSheet = false
-    @State private var didAutofocus = false
     /// End sheet 保存成功后的海报数据（非 nil 时弹分享）
     @State private var posterData: EndedPosterData?
     @FocusState private var focusFieldFocused: Bool
 
     /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
     @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 48
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// AX 档（比 xxLarge 还大的五档）：键盘一开就盖掉半屏的那几档。
-    private var isAccessibilityText: Bool {
-        dynamicTypeSize >= .accessibility1
-    }
 
     var body: some View {
         Group {
@@ -97,12 +89,15 @@ struct TimerView: View {
                     Image(systemName: "chevron.left")
                         .font(.title3)
                         .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Back")
                 Spacer()
                 Text(project?.title ?? "")
                     .font(.headline.weight(.semibold))
                 Spacer()
-                Color.clear.frame(width: 24, height: 24)
+                Color.clear.frame(width: 44, height: 44)
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -168,7 +163,6 @@ struct TimerView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
-                .disabled(isPaused)
             }
             .padding(.horizontal, 36)
 
@@ -207,26 +201,10 @@ struct TimerView: View {
             }
             .accessibilityIdentifier("deepmode-entry")
             .padding(.top, 24)
-
-            Text("(immersive · no tab bar)")
-                .font(.caption2)
-                .foregroundStyle(.secondary.opacity(0.5))
-                .padding(.bottom, 16)
-                .padding(.top, 12)
+            .padding(.bottom, 24)
         }
         .onAppear {
             focusText = session.focus ?? ""
-            // R2Q1：进入计时页自动聚焦一次（可跳过）。
-            //
-            // 大字号下不聚焦：AX 档的键盘会吃掉半屏，而这时环、控制按钮、
-            // Deep Mode 入口本来就挤在一起，Auto Focus 等于一进来先把界面盖掉。
-            // 输入框仍然就在那儿，用户想写点什么点一下就行。
-            if !didAutofocus, !isPaused, !isAccessibilityText {
-                didAutofocus = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    focusFieldFocused = true
-                }
-            }
         }
         .onDisappear {
             if !focusText.isEmpty {
@@ -251,6 +229,7 @@ struct EndSheetView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 保存成功回调（TimerView 据此弹海报分享）。
     var onSaved: ((EndedPosterData) -> Void)? = nil
@@ -275,10 +254,11 @@ struct EndSheetView: View {
             .padding(.horizontal, 24)
             .padding(.top, 16)
 
-            if let session = app.runningSession {
+            if let session = app.activeSession {
                 let project = app.projects.first { $0.id == session.projectId }
+                let currentTotal = TimerEngine.totalSeconds(of: session, at: app.now)
                 VStack(spacing: 6) {
-                    Text("\(Format.clock(revealDuration ? session.accumulatedSeconds : 0)) · \(project?.title ?? "")")
+                    Text("\(Format.clock(revealDuration ? currentTotal : 0)) · \(project?.title ?? "")")
                         .font(.system(.title, design: .default, weight: .semibold))
                         .monospacedDigit()
                         .lineLimit(1)
@@ -290,8 +270,12 @@ struct EndSheetView: View {
                 }
                 .padding(.top, 20)
                 .onAppear {
-                    withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                    if reduceMotion {
                         revealDuration = true
+                    } else {
+                        withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                            revealDuration = true
+                        }
                     }
                 }
 
@@ -315,7 +299,7 @@ struct EndSheetView: View {
 
                 Button {
                     Task {
-                        guard let session = app.runningSession else { return }
+                        guard let session = app.activeSession else { return }
                         let project = app.projects.first { $0.id == session.projectId }
                         await app.endTimer(note: reflection)
                         // 从模型取结束后的最终时长（endTimer 已折算运行段）
@@ -353,7 +337,7 @@ struct EndSheetView: View {
 
                 Text("Discard removes this session entirely")
                     .font(.caption2)
-                    .foregroundStyle(.secondary.opacity(0.6))
+                    .foregroundStyle(.secondary)
                     .padding(.bottom, 20)
             }
         }

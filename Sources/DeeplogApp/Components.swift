@@ -157,7 +157,7 @@ struct DistributionBar: View {
                         .foregroundStyle(.secondary)
                     Text("\(Int((segments[i].share * 100).rounded()))%")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary.opacity(0.6))
+                        .foregroundStyle(.secondary)
                         .frame(minWidth: 34, alignment: .trailing)
                 }
             }

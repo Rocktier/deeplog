@@ -120,10 +120,21 @@ final class AppModel {
         sessions.first { $0.endedAt == nil && $0.lastResumedAt == nil }
     }
 
-    /// Home 页的当前项目：正在计时的项目优先，其次最近有动态的，否则排序第一（R1Q7）。
+    /// 运行中或暂停中的当前未结束会话（全局同时最多一个）。
+    var activeSession: PracticeSession? {
+        runningSession ?? openPausedSession
+    }
+
+    /// Home 页的当前项目：正在计时或暂停中的项目优先，其次用户手动切换的项目，否则最近有动态或排序第一（R1Q7）。
+    var preferredProjectId: UUID?
+
     var currentProject: Project? {
-        if let running = runningSession,
-           let p = projects.first(where: { $0.id == running.projectId }) {
+        if let active = activeSession,
+           let p = projects.first(where: { $0.id == active.projectId }) {
+            return p
+        }
+        if let preferredId = preferredProjectId,
+           let p = activeProjects.first(where: { $0.id == preferredId }) {
             return p
         }
         if let recent = recentSession,
@@ -434,56 +445,57 @@ final class AppModel {
         }
     }
 
-    /// 编辑运行中会话的焦点（计时页 focus 行，提交即落盘）。
+    /// 编辑未结束会话的焦点（计时页 focus 行，提交即落盘）。
     func updateFocus(_ text: String) async {
-        guard var running = runningSession else { return }
+        guard var session = activeSession else { return }
         let trimmed = normalized(text)
-        guard trimmed != running.focus else { return }
-        running.focus = trimmed
+        guard trimmed != session.focus else { return }
+        session.focus = trimmed
         do {
-            try await sessionRepository.save(session: running)
+            try await sessionRepository.save(session: session)
         } catch {
             setLastError(error, context: "保存焦点")
         }
-        replace(running)
+        replace(session)
     }
 
-    /// 结束：暂停 + 标记结束时刻 + 反思备注（End sheet 的 Save）。
+    /// 结束：暂停（若运行中）+ 标记结束时刻 + 反思备注（End sheet 的 Save）。
+    /// 支持在暂停态直接结束，避免强迫用户先恢复再结束。
     func endTimer(note: String?) async {
-        guard var running = runningSession else { return }
+        guard var session = activeSession else { return }
         let t = Date()
         if let note, !note.isEmpty {
-            running.note = note
+            session.note = note
         }
-        TimerEngine.end(&running, at: t)
+        TimerEngine.end(&session, at: t)
         do {
-            try await sessionRepository.save(session: running)
+            try await sessionRepository.save(session: session)
         } catch {
             setLastError(error, context: "结束计时")
         }
-        replace(running)
+        replace(session)
         now = t
         syncTicker()
         updateWidgetSnapshot()
         notifier.cancel()
-        detectMilestone(for: running)
+        detectMilestone(for: session)
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
-            finalSeconds: running.accumulatedSeconds,
-            interrupted: TimerEngine.isInterrupted(running),
+            finalSeconds: session.accumulatedSeconds,
+            interrupted: TimerEngine.isInterrupted(session),
             keepOnLockScreen: true
         )
     }
 
-    /// Discard（R2Q2）：运行中会话整条丢弃、不进统计；调用方先做系统级二次确认。
+    /// Discard（R2Q2）：未结束会话整条丢弃、不进统计；调用方先做系统级二次确认。
     func discardRunningSession() async {
-        guard let running = runningSession else { return }
+        guard let session = activeSession else { return }
         do {
-            try await sessionRepository.delete(session: running)
+            try await sessionRepository.delete(session: session)
         } catch {
             setLastError(error, context: "丢弃会话")
         }
-        sessions.removeAll { $0.id == running.id }
+        sessions.removeAll { $0.id == session.id }
         syncTicker()
         updateWidgetSnapshot()
         notifier.cancel()

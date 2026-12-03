@@ -23,10 +23,13 @@ struct PaywallView: View {
                     Image(systemName: "xmark")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Close")
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
 
             Spacer(minLength: 12)
 
@@ -66,56 +69,33 @@ struct PaywallView: View {
 
             Spacer()
 
-            if let product = store.product {
-                Button {
-                    purchasing = true
-                    Task {
-                        do {
-                            try await store.purchase()
-                        } catch {
-                            errorText = error.localizedDescription
-                        }
-                        purchasing = false
+            Button {
+                purchasing = true
+                Task {
+                    do {
+                        try await store.purchase()
+                    } catch {
+                        errorText = error.localizedDescription
                     }
-                } label: {
-                    HStack {
-                        if purchasing {
-                            ProgressView().tint(theme.buttonText)
-                        }
-                        Text("Unlock for \(product.displayPrice)")
-                            .font(.headline)
-                            .foregroundStyle(theme.buttonText)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    purchasing = false
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .disabled(purchasing)
-                // 文案随 product 加载与否在 "Unlock for ¥x" / "Unlock Deeplog Pro"
-                // 之间跳，UI 测试只能靠 id 定位（PaywallTapUITests）
-                .accessibilityIdentifier("paywall-buy")
-            } else {
-                Button {
-                    purchasing = true
-                    Task {
-                        do {
-                            try await store.restore()
-                        } catch {
-                            errorText = error.localizedDescription
-                        }
-                        purchasing = false
+            } label: {
+                HStack {
+                    if purchasing {
+                        ProgressView().tint(theme.buttonText)
                     }
-                } label: {
-                    Text("Unlock Deeplog Pro")
+                    Text(store.product.map { "Unlock for \($0.displayPrice)" } ?? "Unlock Deeplog Pro")
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
-                        .frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .disabled(purchasing)
-                .accessibilityIdentifier("paywall-buy")
+                .frame(maxWidth: .infinity, minHeight: 50)
             }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+            .disabled(purchasing)
+            // 文案随 product 加载与否在 "Unlock for ¥x" / "Unlock Deeplog Pro"
+            // 之间跳，UI 测试只能靠 id 定位（PaywallTapUITests）
+            .accessibilityIdentifier("paywall-buy")
 
             Button("Restore Purchases") {
                 Task {

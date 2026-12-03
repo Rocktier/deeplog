@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import DeeplogUI
 
 /// Settings（R2Q4 七项）：Appearance / iCloud 状态 / Export CSV / Restore /
@@ -35,7 +36,8 @@ struct SettingsView: View {
             set: { if !$0 { csvURL = nil } }
         )) {
             if let csvURL {
-                ShareLink(item: csvURL)
+                ActivityShareSheet(items: [csvURL])
+                    .ignoresSafeArea()
             }
         }
         .alert("Restore failed", isPresented: .init(
@@ -94,11 +96,14 @@ struct SettingsView: View {
                     }
                 }
             }
+            .disabled(app.isUnlocked && app.sessions.isEmpty)
         } header: {
             Text("Data")
         } footer: {
             if !app.isUnlocked {
                 Text("CSV export is part of Deeplog Pro.")
+            } else if app.sessions.isEmpty {
+                Text("No sessions to export yet.")
             }
         }
     }
@@ -192,6 +197,17 @@ struct SettingsView: View {
 }
 
 import CloudKit
+
+/// 直接唤起系统分享面板，避免在 sheet 里套一层孤立的 ShareLink。
+private struct ActivityShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
 
 /// Guided Access 说明（真锁机的诚实方案，R2Q4）。
 struct GuidedAccessSheet: View {
