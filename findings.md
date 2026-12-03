@@ -178,6 +178,11 @@
 | 1.3 视觉审计：`ProgressRing` 在无目标时画 `1.0` 满环，与「100% 达成目标」混淆；`TimerView`/`DeepModeView` 含冗余装饰与强弹键盘 | 无目标改虚线刻度环；删假 Home indicator 与 `(immersive · no tab bar)`；取消强制自动弹键盘，Home 顶栏补项目切换 `Menu` |
 | 1.3 第一性颜色裁决：`HomeView` 环用 `theme.accent` 而 `ProjectDetailView` 环用 `ProjectAccent` | 进度环与主按钮统一归属「App 主题氛围」（`theme.accent`）保一屏一色；`ProjectAccent` 专注多项目区分（列表圆点 + Insights 分布条） |
 | 1.3 HIG/ponytail 修复：44pt 热区缺失、详情页重复数字与标题、CSV 空中间 sheet、Paywall 无商品错走 restore、缺 Reduce Motion 与表单校验 | 全部落码修齐：`ActivityShareSheet` 直弹、合并 Paywall 按钮并重拉/报错、补齐 44pt 热区与 `accessibilityLabel`、接入 `accessibilityReduceMotion` 与目标小时校验 |
+| 1.3 排序回归：删 `EditButton()` 后 `List.onMove` 永不进入编辑态 | `onMove` 在 iOS 上只承认编辑态拖拽，非编辑态长按松手不落库；页脚文案却仍承诺长按拖拽。改为长按进 `EditMode` + 编辑态 Done，未在真机验手势命中 |
+| R2Q1 决策反转：计时页不再自动聚焦焦点框 | 1.3 改成「点击才弹键盘」，理由是 AX 大字号下键盘吃掉半屏；`findings` 原 R2Q1 条款已过期，以本行为准 |
+| 桌面交互式 Widget 的前置成本被低估 | widget 内 `Button(intent:)` 的 intent 在**扩展进程**执行；`Persistence.makeContainer()` 未走 App Group → 扩展会开自己的空库。要做须先把 SwiftData store 迁进 App Group 并处理存量迁移与 CloudKit 承接 |
+| `matchedGeometryEffect` 跨不过 `fullScreenCover` | Home→Timer 目前是 fullScreenCover，两端不在同一视图树，namespace 共享无效。要空间连续感得先改呈现方式（ZStack/overlay 自绘） |
+| 孤儿暂停会话 | `startTimer` 只 `pauseTimer` 旧会话，不结束它；之后无入口结算，但 `totalHours` 仍计入其 `accumulatedSeconds`。数字虚高且用户无法撤销，待产品决策（自动结束 or 提供入口） |
 | 1.3–2.0 路线裁决：对标 App Store 顶级独立应用后的演进优先级 | 独立开发约束下不盲目扩端：① 1.3 先做高 ROI 的交互式 Widget、StandBy、Core Haptics 与空间转场，并补真机沙盒验签；② 1.4 补月度回顾、时段洞察、日韩德中本地化与 JSON 备份；③ 2.0 商业化跑通后再启 macOS / Watch |
 
 ## Resources

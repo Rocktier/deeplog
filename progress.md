@@ -600,6 +600,41 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 ---
 
+## Session: 2026-12-03（深夜 · 接手复核 Google 两轮改动 + 可验切片）
+
+### 复核对象
+用户此前让 Google 做过两轮改动：①1.3 第一批（暂停态可结束、EndSheet 精度、视觉减法、Home 切换、取消自动聚焦）
+②1.3 第二批（ponytail 减法与 HIG 修复）。两轮都在工作区未提交、未编译过。本轮逐 hunk 复核后提交。
+
+### 复核结论
+- **1 处真回归**：`ProjectsView` 删掉唯一的 `EditButton()` 后，`List.onMove` 再无编辑态入口，
+  R1Q8 的拖拽排序实际失效，而页脚仍写 "Long-press and drag to reorder"。
+  已改为长按 0.45s 进 `EditMode`、编辑态右上角换 `Done`（`0ca6364`）。**手势命中只有编译级证据**。
+- **1 处决策反转需登记**：R2Q1「计时页自动聚焦一次」被 1.3 取消（AX 大字号下键盘吃半屏），已写入 findings。
+- 其余改动与设计意图一致：EndSheet 时长改用 `TimerEngine.totalSeconds` 修掉了运行段漏算；
+  Paywall 合并按钮后「无商品误走 restore」的错位消失；44pt 热区、reduceMotion、`.secondary` 对比度均按 HIG。
+
+### 提交与验证
+| commit | 内容 | 证据 |
+|---|---|---|
+| `48453c0` | 两轮改动合并提交 | CI `47143021202` 三 job 全绿（含 widget-compile、storekit-test） |
+| `df59154` | 1.3–2.0 路线文档与台账 | 同上 |
+| `5a07581` | 节律画像 + Deep Mode 承诺账（`TimeOfDay` / `deepModeCommitment`） | 本地 CoreTests 61 → **84 全绿**，一年数据聚合 43 ms |
+| `0ca6364` | 排序回归修复 | CI 排队中 |
+| `0e37555` | 会话状态机 5 条回归用例（`TimerFlowTests`） | CI 排队中（`-only-testing:DeeplogTests` 已覆盖整个 target） |
+
+### 顺手核过的外部状态
+- ASC（`asc-status.yml` run `47143699229`）：`1.2 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`，
+  build 5 VALID，IAP APPROVED；1.1 仍 `READY_FOR_SALE`。
+- 发布 CI 按用户要求不盯，跑完再看。
+
+### 读代码挖出的结构性问题（未改，已入 findings）
+1. 桌面原地起停不是换按钮：widget 内 intent 跑在扩展进程，而 store 没进 App Group。
+2. `matchedGeometryEffect` 跨不过 `fullScreenCover`，Home→Timer 连续感需先改呈现方式。
+3. 孤儿暂停会话：`startTimer` 换项目只暂停不结束，旧会话无入口结算但仍计入累计。
+
+---
+
 ## 5-Question Reboot Check
 
 | Question | Answer |

@@ -90,7 +90,9 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
 - [x] **消除视觉噪音**：删 `DeepModeView` 假 Home indicator `Capsule` 与 `TimerView` `(immersive · no tab bar)`
 - [x] **取消进入计时页自动弹键盘**：`TimerView` 移除自动聚焦，改为点击焦点框弹起；`DeeplogScreenshotUITests` 同步先 `tap()`
 - [x] **Home 原地切换项目**：`HomeView` 顶栏在多活跃项目且未计时状态提供 `Menu` 切换（`AppModel.preferredProjectId`）
-- [x] **Projects 列表去重补时长**：去掉重复 `EditButton()` 保留长按拖拽，`ProjectRow` 右侧补齐 `monospacedDigit` 小时数
+- [x] **Projects 列表去重补时长**：去掉常驻 `EditButton()`，`ProjectRow` 右侧补齐 `monospacedDigit` 小时数。
+  复核发现：`List` 的 `onMove` 在 iOS 上只认编辑态拖拽，删掉唯一的编辑入口等于关掉 R1Q8 排序；
+  已改为「长按任意项目 0.45s 进编辑态 + 右上角 Done」（commit `0ca6364`，手势命中待真机）
 - [x] **纯累计环语义区分**：`ProgressRing` 在 `targetHours == nil` 时改用虚线刻度环，不与 100% 目标完成混淆
 - [x] **ponytail 减法 & UI/HIG 修复（第二批）**：
   - `ProjectDetailView` 删重复标题与重复总时长，`ProgressRing` 统一随 `theme.accent`（项目色保留作列表圆点与分布条区分标签）
@@ -100,7 +102,9 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
   - `TimerView` / `DeepModeView` / `ProgressRing` 接入 `accessibilityReduceMotion`；提升低对比度次级文案至 `.secondary`
 - [ ] **触觉语义统一 & 主题切换零闪烁**（待真机手感验证）
 - [ ] **物理连续性与在场感深化（1.3 收口）**：Home→Timer `matchedGeometryEffect`、自由计时轨道微呼吸、交互式 Widget（`AppIntent` 原地 Start/Pause）、StandBy 横屏适配
-- **Status:** in_progress（第一、二批代码已落，待 CI 编译与走查）
+- **Status:** in_progress（第一/二批已提交并通过 CI `47143021202`；节律画像与计时状态机用例已推，CI 排队中）
+- **两轮修改复核结论（2026-12-03 夜）**：Google 两轮落码中 1 处真回归（排序）、1 处决策反转（取消自动聚焦）需登记、
+  其余 44 个 hunk 与设计意图一致；UI/手势类改动仍只有编译级证据，没有真机证据
 
 ### Phase 10: 1.4+ 留存、本地化与生态演进（详见 `docs/plans/2026-12-03-deeplog-v1.3-benchmark-roadmap.md`）
 - [ ] **1.4 留存与转化（对标 Gentler Streak / Focused Work）**：月度回顾分享卡、黄金时段习惯画像（纯本地 `startedAt` 聚合）、Deep Mode 承诺质量比、可选到点清响

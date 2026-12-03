@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-02 17:20（**1.1 已上架、IAP 已 APPROVED**；1.2 代码侧完成：P0/P1/P2 + P3 两项，CI 全绿）。git HEAD：`9021479` 及之后。
+> 更新于 2026-12-03 23:59（**1.1 在售、IAP APPROVED、1.2 审核中**；1.3 第一/二批已提交，节律画像与计时用例已推）。git HEAD：`0e37555` 及之后。
 
 ## 零、当前线上状态（2026-12-02）
 
@@ -10,7 +10,7 @@
 | App 版本 1.1 | `READY_FOR_SALE`，2026-12-01T17:38:30Z（北京 12-02 01:38）上线，美区 `itunes lookup` 已返回 `version 1.1` |
 | IAP `com.rocktier.deeplog.pro` | `APPROVED`（非消耗型，$6.99） |
 | 上线方式 | `releaseType=AFTER_APPROVAL`，过审即上架，无需手动操作 |
-| 1.2 | 第一批已落码未发版；widget target 已放开，archive 验签通过 |
+| 1.2 | `WAITING_FOR_REVIEW`（2026-12-03 15:55 提审，build 5，`AFTER_APPROVAL` → 过审自动上线） |
 
 **查状态的正确姿势（不用登录 ASC）**：
 
@@ -20,6 +20,26 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 ```
 
 网页端登录态一天就掉，这条走 ASC API，只读，不产生构建记录。
+
+## 零-1、1.3 进展（2026-12-03 夜，接手复核）
+
+Google 两轮改动（1.3 第一批 + 第二批）此前只在工作区、未编译。本轮逐 hunk 复核后提交 `48453c0`，CI `47143021202` 全绿。
+
+- **修掉 1 处真回归**：删掉唯一 `EditButton()` 后 `List.onMove` 再无编辑态入口，排序实际失效。
+  改为长按 0.45s 进 `EditMode`、编辑态右上角 `Done`（`0ca6364`）。**手势命中无真机证据**。
+- **登记 1 处决策反转**：R2Q1「计时页自动聚焦」被取消（AX 大字号下键盘吃半屏），以 findings 新行为准。
+- **新增可验切片**：`Aggregation.hoursByTimeOfDay` / `dominantTimeOfDay` / `deepModeCommitment`（`5a07581`），
+  Insights 加 RHYTHM 两行；无数据返回 nil，不编 0%。CoreTests 61 → 84。
+- **新增状态机用例**：`TimerFlowTests` 5 条（`0e37555`），覆盖暂停态直接结束/丢弃/改焦点与「全局最多一个运行会话」。
+
+**两条结构性成本（别按「改个按钮」估工）**：
+1. 交互式 Widget 的 intent 在**扩展进程**执行，`Persistence.makeContainer()` 未走 App Group →
+   扩展会开自己的空库。要先迁 store 进 App Group，并处理存量迁移与 CloudKit 承接。
+2. `matchedGeometryEffect` 跨不过 `fullScreenCover`：Home→Timer 要连续感得先换呈现方式。
+
+**已知遗留**：`startTimer` 换项目时只暂停旧会话不结束，旧会话无入口结算但仍计入累计（数字虚高）。
+
+---
 
 ## 三-0、1.2 进展（2026-12-01 落码，commit `6e52cd8`…`61b3f69`）
 
