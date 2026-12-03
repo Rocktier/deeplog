@@ -47,8 +47,11 @@ final class PaywallTapUITests: XCTestCase {
 
         // 1 · 付费墙必须在，按钮必须可点
         let buy = app.buttons["paywall-buy"]
+        // 45s 而不是 25s：这条测的是「点得到 + 有反馈」，不是「App 多快启动」。
+        // 冷启动 + SwiftData 容器 + StoreKit 首连在 CI 慢机器上会吃掉 20 秒以上，
+        // 25s 的窗口只剩几秒余量（run 47156479150 就是这么挂的）。
         XCTAssertTrue(
-            buy.waitForExistence(timeout: 25),
+            buy.waitForExistence(timeout: 45),
             "付费墙没有弹出，或购买按钮没有 accessibilityIdentifier"
         )
         XCTAssertTrue(buy.isHittable, "购买按钮存在但点不到（被遮挡或尺寸为 0）")

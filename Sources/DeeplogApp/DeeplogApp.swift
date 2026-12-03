@@ -77,6 +77,21 @@ struct DeeplogApp: App {
                     if uiTestSkipOnboarding {
                         onboardingDone = true
                     }
+                    // 付费墙点击测试（-uiTestPaywall）的直入口。
+                    // 走真实产品路径（建第 2 个项目才超限）要 8 步、依赖种子数据，
+                    // 任何一步抖都会让「点购买按钮」这件事根本测不到；那条真实路径
+                    // 由截图走查的 11-paywall 环节覆盖，这里只测点击链路本身。
+                    // 必须等 onboarding sheet 收完再弹：两个 sheet 抢同一帧会互相吞掉。
+                    //
+                    // 位置有讲究：**放在 store.configure() 之前**。付费墙的版面不依赖商品，
+                    // 等 StoreKit 联网回来再弹，慢机器上会把整条测试拖到超时（run 47156479150）。
+                    if uiTestPaywall {
+                        // 用 nanoseconds 而不是 Duration：后者需要推断
+                        // Task<Never, Never>.sleep 的重载，在 .task 的 @MainActor
+                        // 上下文里偶尔推不出来
+                        try? await Task.sleep(nanoseconds: 600_000_000)
+                        model.paywallContext = .export
+                    }
                     await store.configure()
                     // 完成态走查（-uiTestCompletion）：造一次已到点的 Deep Mode，
                     // 让「到点收尾 → 判定里程碑 → 完成态拿到数据」整条链真的跑一遍。
@@ -84,18 +99,6 @@ struct DeeplogApp: App {
                     if uiTestCompletion {
                         await model.prepareCompletionDemoForUITest()
                         model.wantsTimerPresented = true
-                    }
-                    // 付费墙点击测试（-uiTestPaywall）的直入口。
-                    // 走真实产品路径（建第 2 个项目才超限）要 8 步、依赖种子数据，
-                    // 任何一步抖都会让「点购买按钮」这件事根本测不到；那条真实路径
-                    // 由截图走查的 11-paywall 环节覆盖，这里只测点击链路本身。
-                    // 必须等 onboarding sheet 收完再弹：两个 sheet 抢同一帧会互相吞掉。
-                    if uiTestPaywall {
-                        // 用 nanoseconds 而不是 Duration：后者需要推断
-                        // Task<Never, Never>.sleep 的重载，在 .task 的 @MainActor
-                        // 上下文里偶尔推不出来
-                        try? await Task.sleep(nanoseconds: 600_000_000)
-                        model.paywallContext = .export
                     }
                 }
             }
