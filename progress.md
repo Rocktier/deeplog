@@ -570,6 +570,36 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 | 2026-12-03 01:30 | 截图方案反复：先做纯组件展示图，用户提出要「带注释的宣传图」 | 2 | App Store 效率类应用主流做法，比裸截图吸引人。**用户拍板全套 11 张都改**。合规边界：底图必须真实渲染（ImageRenderer/模拟器截图），注释引线属包装；不画不存在的界面、不用文字暗示不存在的功能。第一版注释压在组件上 → 第二版全放组件外侧 |
 | 2026-12-03 15:10 | 带注释宣传图第一版：半透明标题条透出状态栏、引线注释压住原界面文字 | 3（三版迭代） | ① 标题条改完全不透明并盖掉状态栏（330px）② 放弃引线注释——真迹截图自带界面文字，引线必然打架；改成标题条 + 一句话说明，这也是 Notion/Things 的做法 ③ 04/06 过渡态弹层（04 还叠 iOS 通知层、文字糊）换成 15 完成态与 16 海报。教训：**宣传图的注释要克制，界面自己会说话** |
+## Session: 2026-12-03（晚 · 接手 + 1.3 Ive/Jobs 设计与体验优化第一批）
+
+### 完成事项
+1. **接手项目**：阅读 `HANDOFF.md` / `task_plan.md` / `progress.md` / `release-1.2-checklist.md` 及核心源码；确认 1.2 已于今日 15:55 提审成功（`WAITING_FOR_REVIEW`，build 5）。
+2. **修复「暂停后无法结束」反直觉阻塞与计时显示精度**：
+   - `AppModel.swift`：新增 `activeSession`（`runningSession ?? openPausedSession`），使 `updateFocus` / `endTimer` / `discardRunningSession` 支持在暂停态直接结算或丢弃。
+   - `TimerView.swift` / `DeepModeView.swift`：移除 `End session` / `End early` 的 `.disabled(isPaused)`；`EndSheetView` 改用 `TimerEngine.totalSeconds(of:at:)`，修复运行中直接结束时弹窗时长漏算当前运行段的误差。
+3. **Ive 视觉减法与语义修正**：
+   - 删去 `DeepModeView` 手绘假 Home indicator `Capsule` 与 `TimerView` 底部的 `(immersive · no tab bar)` 噪音文案。
+   - `ProgressRing.swift`：`targetHours == nil` 纯累计模式从 100% 实心满环改为虚线刻度环，避免与「目标已达成」混淆。
+   - `ProjectsView.swift`：去掉左上角重复的 `EditButton()`（保留长按拖拽排序），`ProjectRow` 右侧补齐累计时长（`monospacedDigit`）。
+4. **Jobs 零摩擦交互优化**：
+   - `TimerView.swift`：取消开屏 0.35s 强制自动聚焦键盘，避免刚点 Start 即被键盘遮住半屏；同步更新 `DeeplogScreenshotUITests.swift` 在 03 步先 `tap()` 焦点框。
+   - `HomeView.swift`：多活跃项目且无活动会话时，顶栏项目名提供 `Menu` 原地切换（`AppModel.preferredProjectId`），无需跳去 Projects Tab。
+
+5. **1.3 第二批（ponytail 减法 + UI/HIG 审计修复）**：
+   - `ProjectDetailView.swift`：去重复 `total` 与重复导航标题；`ProgressRing` 统一使用 `theme.accent`（第一性原理：进度环属 App 主题氛围，项目色只用于多项目列表圆点与分布条区分）。
+   - `SettingsView.swift`：新增 `ActivityShareSheet` 直接唤起系统分享面板，砍掉中间空 sheet；无会话时禁用导出。
+   - `StoreManager.swift` & `PaywallView.swift`：合并重复购买按钮，无商品时重拉并明确报错而不误走 `restore()`；补齐 `xmark`、`chevron.left` 的 44×44pt 热区与 `accessibilityLabel`（含 `ProjectDetailView` 更多菜单）。
+   - `NewProjectSheet.swift`：补 `.scrollContentBackground(.hidden).background(theme.background)` 统一主题底色，加 `Target hours` 正数校验防静默丢失。
+   - `TimerView.swift` / `DeepModeView.swift` / `ProgressRing.swift`：接入 `accessibilityReduceMotion`；`Components.swift` 与 `EndSheetView` 提高低对比度文案至 `.secondary`。
+
+6. **标杆对标与 1.3–2.0 路线定稿**：
+   - 对标 App Store 标杆（Things 3 / Gentler Streak / Flighty / Focused Work / Bear·Obsidian）输出具体修改方案至 `docs/plans/2026-12-03-deeplog-v1.3-benchmark-roadmap.md`，覆盖涉及文件、具体改法、版本分期与不做清单，并已索引至 `task_plan.md` Phase 9–10。
+
+### 验证状态
+- 本地沙箱无完整 iOS SDK / Xcode，iOS 编译与 UI 走查需推至 GitHub Actions CI 验证。
+
+---
+
 ## 5-Question Reboot Check
 
 | Question | Answer |

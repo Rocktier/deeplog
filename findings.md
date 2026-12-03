@@ -173,6 +173,12 @@
 | 用户说的目录名 `deeplog` 与实际 `Deeplog` 大小写不符 | 以实际目录 `Deeplog` 为准 |
 | 两份报告命名冲突（Hourglass vs Deeplog） | 本轮明确裁决为 Deeplog，写入 PROJECT_BRIEF 第 9 节 |
 | superpowers 要求批准 vs 用户想立即开工 | 遵守技能门槛：本轮先出设计规格，待用户批准后再进入实现计划 |
+| 1.3 体验审计：`TimerView` / `DeepModeView` 在 `isPaused` 时禁用结束按钮，且 `AppModel.endTimer` 只认 `runningSession` | 新增 `activeSession`（`runningSession ?? openPausedSession`），解除暂停态禁用，支持暂停后直接结算或丢弃 |
+| 1.3 体验审计：`EndSheetView` 展示 `session.accumulatedSeconds`，运行中直接结束时漏算当前运行段 | 改用 `TimerEngine.totalSeconds(of: session, at: app.now)` 与实态对齐 |
+| 1.3 视觉审计：`ProgressRing` 在无目标时画 `1.0` 满环，与「100% 达成目标」混淆；`TimerView`/`DeepModeView` 含冗余装饰与强弹键盘 | 无目标改虚线刻度环；删假 Home indicator 与 `(immersive · no tab bar)`；取消强制自动弹键盘，Home 顶栏补项目切换 `Menu` |
+| 1.3 第一性颜色裁决：`HomeView` 环用 `theme.accent` 而 `ProjectDetailView` 环用 `ProjectAccent` | 进度环与主按钮统一归属「App 主题氛围」（`theme.accent`）保一屏一色；`ProjectAccent` 专注多项目区分（列表圆点 + Insights 分布条） |
+| 1.3 HIG/ponytail 修复：44pt 热区缺失、详情页重复数字与标题、CSV 空中间 sheet、Paywall 无商品错走 restore、缺 Reduce Motion 与表单校验 | 全部落码修齐：`ActivityShareSheet` 直弹、合并 Paywall 按钮并重拉/报错、补齐 44pt 热区与 `accessibilityLabel`、接入 `accessibilityReduceMotion` 与目标小时校验 |
+| 1.3–2.0 路线裁决：对标 App Store 顶级独立应用后的演进优先级 | 独立开发约束下不盲目扩端：① 1.3 先做高 ROI 的交互式 Widget、StandBy、Core Haptics 与空间转场，并补真机沙盒验签；② 1.4 补月度回顾、时段洞察、日韩德中本地化与 JSON 备份；③ 2.0 商业化跑通后再启 macOS / Watch |
 
 ## Resources
 

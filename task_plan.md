@@ -12,7 +12,7 @@
 
 ## Current Phase
 
-Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 在场感 / P2 全部 / P3 两项（大字号、性能）已落码，CI 全绿（含完成态与海报走查）。**1.1 已上架（`READY_FOR_SALE`）+ IAP 已 `APPROVED`（2026-12-02）**。组件三尺寸已出图并肉眼确认。剩下只有真机才能验：沙盒四项 + 灵动岛/桌面合成
+Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（`WAITING_FOR_REVIEW`，build 5）。已开启 1.3 Ive & Jobs 设计与体验优化：第一批可落码项（暂停态直接结束、EndSheet 运行段精度修复、消除视觉噪音、Home 项目切换、Projects 列表时长与去重、取消强制弹键盘、纯累计虚线环）已写入代码；剩余大项（触觉语义、主题切换零闪烁、matchedGeometryEffect、桌面交互式 Widget、Onboarding 零门槛）记入下方 Phase 9 待真机或 1.2 过审后推进。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -84,6 +84,29 @@ Phase 8（1.2「在场感」）— **代码侧完成**：P0 数据可信 / P1 �
 - [ ] **P3 主题切换零闪烁**：要眼睛看，留 1.3
 - [ ] 三个待拍板项见规划文档第 8 节（暂按「乙：继续走 + 标记中断」实现）
 - **Status:** P0/P1/P2 全部完成，P3 三项能机器验的已做（Dynamic Type / 性能 / 三尺寸出图）；剩下的全是真机才能验的那一层
+
+### Phase 9: 1.3 设计与体验优化（Ive 减法 + Jobs 零摩擦，2026-12-03 启动）
+- [x] **暂停态直接结束 + 精度修复**：`AppModel.activeSession` 统一运行/暂停未结束会话；解除 `TimerView` / `DeepModeView` 的 `.disabled(isPaused)` 限制；`EndSheetView` 用 `TimerEngine.totalSeconds` 计算当前总时长（含运行段）
+- [x] **消除视觉噪音**：删 `DeepModeView` 假 Home indicator `Capsule` 与 `TimerView` `(immersive · no tab bar)`
+- [x] **取消进入计时页自动弹键盘**：`TimerView` 移除自动聚焦，改为点击焦点框弹起；`DeeplogScreenshotUITests` 同步先 `tap()`
+- [x] **Home 原地切换项目**：`HomeView` 顶栏在多活跃项目且未计时状态提供 `Menu` 切换（`AppModel.preferredProjectId`）
+- [x] **Projects 列表去重补时长**：去掉重复 `EditButton()` 保留长按拖拽，`ProjectRow` 右侧补齐 `monospacedDigit` 小时数
+- [x] **纯累计环语义区分**：`ProgressRing` 在 `targetHours == nil` 时改用虚线刻度环，不与 100% 目标完成混淆
+- [x] **ponytail 减法 & UI/HIG 修复（第二批）**：
+  - `ProjectDetailView` 删重复标题与重复总时长，`ProgressRing` 统一随 `theme.accent`（项目色保留作列表圆点与分布条区分标签）
+  - `SettingsView` CSV 导出改 `UIActivityViewController` 直弹，省掉空白中间 sheet；无记录时禁用导出
+  - `PaywallView` / `StoreManager` 合并购买按钮并消除「无商品误走 restore」错位；补齐 `xmark` / `chevron.left` 44×44pt 热区与 `accessibilityLabel`
+  - `NewProjectSheet` 补全主题背景与 `Target hours` 输入校验
+  - `TimerView` / `DeepModeView` / `ProgressRing` 接入 `accessibilityReduceMotion`；提升低对比度次级文案至 `.secondary`
+- [ ] **触觉语义统一 & 主题切换零闪烁**（待真机手感验证）
+- [ ] **物理连续性与在场感深化（1.3 收口）**：Home→Timer `matchedGeometryEffect`、自由计时轨道微呼吸、交互式 Widget（`AppIntent` 原地 Start/Pause）、StandBy 横屏适配
+- **Status:** in_progress（第一、二批代码已落，待 CI 编译与走查）
+
+### Phase 10: 1.4+ 留存、本地化与生态演进（详见 `docs/plans/2026-12-03-deeplog-v1.3-benchmark-roadmap.md`）
+- [ ] **1.4 留存与转化（对标 Gentler Streak / Focused Work）**：月度回顾分享卡、黄金时段习惯画像（纯本地 `startedAt` 聚合）、Deep Mode 承诺质量比、可选到点清响
+- [ ] **1.4 数据主权与全球化（对标 Flighty / Bear·Obsidian）**：iCloud 最近同步时间透明化、JSON 全量备份恢复与竞品 CSV 导入、日/韩/德/简繁中 `.xcstrings` 本地化
+- [ ] **2.0 生态扩张（商业化跑通后启动）**：macOS 菜单栏伴侣端（复用 Core/Data `.macOS(.v14)`）、Apple Watch 独立端与表盘复杂功能
+- **Status:** pending（1.3 稳定且商业化验证后再依次排期）
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）
