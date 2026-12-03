@@ -16,7 +16,7 @@
 | 组件渲染图 | `docs/widget-renders/round2/` 四张已肉眼确认 | ✅ |
 | Widget 签名链路 | `archive-check` 验过扩展 profile 带 `application-groups` | ✅ |
 | IAP | `com.rocktier.deeplog.pro` 已 `APPROVED`，随版本自动关联 | ✅ |
-| 截图中含组件 | `docs/asc/screenshots/12-widgets-annotated-demo.png` 示范完成 | ⏳ 全套 10 张待做 |
+| 商店截图 11 张 | `docs/asc/screenshots/annotated/` 11 张，全部 1320×2868，已逐张走查 | ✅ |
 
 改版本号之后要跑一次 CI 再上传——`project.yml` 变了，必须确认 XcodeGen 仍能生成且编译通过。
 
@@ -49,56 +49,56 @@ gh workflow run release.yml -f build_number=5
 4. **截图**：见下方缺口
 5. **审核备注**：1.1 那段仍适用，建议补一句组件说明（见下）
 
-### 截图：方案已改为「全套带注释宣传图」（2026-12-03 用户拍板）
+### 截图：全套带注释宣传图（2026-12-03 完成）
 
-> **状态：只完成 1 张组件示范，其余 10 张待做。** 明天接着做，见下方待办。
->
-> 原方案 B（一张纯组件展示图 + 11 张裸截图）已废弃。用户判断带注释的宣传图更吸引人，
-> 也是 App Store 效率类应用的主流做法（Notion / Things / Bear 都是）。全套 11 张都改成
-> 真实界面 + 注释引线 + 特性文案。
+用户拍板：11 张商店截图全改成带注释的宣传图，比裸截图更能说明特性，也是 App Store
+效率类应用的主流做法。**已全部完成**，存于 `docs/asc/screenshots/annotated/`，
+11 张全为 1320×2868（6.9"），逐张走查过无遮挡、无裁切、文字可读。
 
-**合规红线（必须守住）**：
-
-- **底图必须真实**——ImageRenderer 渲的组件图、CI 跑的模拟器截图都算；不能手画界面
-- **注释、标题、引线、高亮属于营销包装，允许**——Apple 不限制
-- **不能画 App 里不存在的界面，不能用注释暗示不存在的功能**——这是被拒的通常原因
-
-示范图 `docs/asc/screenshots/12-widgets-annotated-demo.png`（1320×2868）由
-`scripts/compose-annotated-shot.swift` 生成，四句注释（Today's hours / Start a session /
-Progress ring / Recent sessions）全是 1.2 真有的功能。第一版注释压在组件上，已改成全放外侧。
-
-**明天待办**：
-
-1. 等 `46933384742` 的 `screenshots` job 跑完，下载 `appstore-screenshots` artifact（当前代码真迹）
-2. 逐张写特性文案与引线位置，复用 `compose-annotated-shot.swift` 的绘制函数
-3. 逐张看图走查：无遮挡、无裁切、文字可读、注释不暗示不存在的功能
-4. 全套完成再上传 ASC
-
-1.2 的主打是组件，但现有 11 张截图全是 App 内界面，**没有一张能看到组件**。审核员和用户都看不出这个版本新增了什么。
-
-已生成 `docs/asc/screenshots/12-widgets.png`（1320×2868），由 `scripts/compose-widget-shot.swift` 合成：
-
-- 组件内容来自 `docs/widget-renders/round2/`，是 `ImageRenderer` 走线上同一份 `WidgetEntryView` 渲出来的，**没有手画或美化**
-- 背景渐变与标题文案是营销版式，不是伪造桌面（不放壁纸、Dock、其他 App 图标——那些都是假的，也不符合产品调性）
-- 版式：标题 → 中 → 大 → 小，三张 1:1 原尺寸（3x），圆角 66px 带投影
-
-**放在第 2 张**，首图仍用 `02-home`（App 主界面当主视觉，组件作功能补充，是 App Store 的常见排法）。
-
-**11 张主截图不在仓库里**，由 `ci.yml` 的 `screenshots` job（`workflow_dispatch` 手动触发）跑出来，
-产物名 `appstore-screenshots`。上次成功产物在 run `46829870142`，但那之后又改了完成态/海报/大字号，
-所以用当前代码重跑了一次（`46931073433`）。提审前把该 run 的 `appstore-screenshots` 下载下来，
-再加上仓库里的 `12-widgets.png`，按 ASC 要求补齐 6.9" 那一组。
-
-已知不足，等真机到位后换掉：
-1. **中号与大号组件内部空白偏多**（就是待补的那两处）。合成图把这个放大了，但改图不改产品等于掩盖，所以照实呈现。
-2. 真机截图会带状态栏、桌面壁纸、圆角裁切的真实效果，比合成图可信。
-3. 大号卡片的 RECENT 与柱状图之间空了约 250px，这是 `Spacer` 吃掉的剩余空间。
-
-换图时只要重跑同一条命令，或直接替换 PNG：
+**做法**：`scripts/compose-store-screenshots.swift` 读 CI `46933384742` 跑出的真迹截图
+（`appstore-screenshots` artifact），原图铺满不改一个像素，顶部叠一条不透明标题条
+（特性名 + 一句话说明），底部 tab bar 原样保留。配置驱动，每张图的文件/标题/副标题
+写在脚本顶部的 `shots` 数组，改文案重跑即可。
 
 ```bash
-swift scripts/compose-widget-shot.swift docs/widget-renders/round2 docs/asc/screenshots/12-widgets.png
+swift scripts/compose-store-screenshots.swift /tmp/shots-current docs/asc/screenshots/annotated
 ```
+
+**11 张清单**（文件名 → 特性标题）：
+
+| 文件 | 标题 |
+|---|---|
+| 01-onboarding-value | Practice, made visible |
+| 02-home | Your practice, at a glance |
+| 03-timer | Start a session |
+| 15-completion | A session, closed honestly |
+| 05-deepmode | Stay with the work |
+| 16-completion-share | A record for yourself |
+| 07-projects | Track anything |
+| 08-project-detail | Every session, kept |
+| 09-insights | See the pattern |
+| 10-settings | Make it yours |
+| 11-paywall | Unlock the full picture |
+
+**选图变化**：原 04-deepmode-sheet 与 06-endsheet 是过渡态弹层（04 还叠着 iOS
+通知权限层，文字糊成一片），不适合做宣传图，换成 15 完成态与 16 海报——两张都是
+1.2 新特性，更值得展示。
+
+**合规红线（守住）**：
+
+- 底图是真迹截图，不手画界面
+- 标题条是营销包装，Apple 允许
+- 注释只描述当前版本真有的功能，不暗示不存在的能力
+
+**另外两张组件专用图**（不与上面 11 张混用，作补充素材）：
+
+- `docs/asc/screenshots/12-widgets.png`：三尺寸组件一览，`scripts/compose-widget-shot.swift` 生成
+- `docs/asc/screenshots/12-widgets-annotated-demo.png`：组件带引线注释示范，
+  `scripts/compose-annotated-shot.swift` 生成。**引线方案最终未采用**——真迹截图自带界面文字，
+  引线容易打架；标题条方案更干净，也是主流做法。保留作对照。
+
+组件内部两处留白（中号底部约 40pt、大号 RECENT 下约 73pt）用户已拍板先留着，
+真机到位再补，不为了好看改图掩盖产品问题。
 
 ### 审核备注补充建议
 
