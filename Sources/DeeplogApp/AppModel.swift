@@ -330,12 +330,30 @@ final class AppModel {
         }
     }
 
-    /// 一键开始：创建新会话并运行。若已有其他运行会话，先暂停它（全局同时最多一个）。
-    /// focus 为可选的会话焦点（今天练什么），空串视为 nil。开始后计时页自动聚焦一次（R2Q1）。
-    func startTimer(for project: Project, focus: String? = nil) async {
-        if runningSession != nil {
-            await pauseTimer()
+    /// 换项目/换 Deep Mode 前收掉其它未结束会话。
+    ///
+    /// 早先这里只 `pauseTimer()`：被暂停的那条会一直开着、没有入口再结算，
+    /// 但 `totalHours` 仍把它算进去 —— 数字虚高且用户无法撤销。
+    /// 现在按「结束」处理：时长如实保留，记录进账本，全局永远只有一条未结束会话。
+    private func closeOtherOpenSessions(at now: Date) async {
+        let open = sessions.filter { $0.endedAt == nil }
+        guard !open.isEmpty else { return }
+        for var session in open {
+            TimerEngine.end(&session, at: now)
+            do {
+                try await sessionRepository.save(session: session)
+            } catch {
+                setLastError(error, context: "结束旧会话")
+                continue
+            }
+            replace(session)
         }
+    }
+
+    /// 一键开始：创建新会话并运行。若已有其它未结束会话，先按当前时刻结束它（全局同时最多一条）。
+    /// focus 为可选的会话焦点（今天练什么），空串视为 nil。
+    func startTimer(for project: Project, focus: String? = nil) async {
+        await closeOtherOpenSessions(at: Date())
         let t = Date()
         let session = PracticeSession(
             projectId: project.id,
@@ -369,9 +387,7 @@ final class AppModel {
     /// Deep Mode 开始（R2Q6）：承诺时长、无暂停、离开 App 标记中断。
     func startDeepMode(project: Project, minutes: Int, focus: String?) async {
         guard minutes > 0 else { return }
-        if runningSession != nil {
-            await pauseTimer()
-        }
+        await closeOtherOpenSessions(at: Date())
         let t = Date()
         let session = PracticeSession(
             projectId: project.id,

@@ -108,4 +108,24 @@ final class TimerFlowTests: XCTestCase {
         XCTAssertEqual(running.count, 1, "全局同时最多一个运行会话")
         XCTAssertEqual(running.first?.projectId, second.id, "后开始的接管运行位")
     }
+
+    func testStartingAnotherProjectClosesThePausedOne() async throws {
+        let (model, projectRepo) = await makeModel()
+        let first = await makeProject(projectRepo, title: "Piano")
+        let second = await makeProject(projectRepo, title: "Writing")
+        await model.load()
+
+        await model.startTimer(for: first)
+        await model.pauseTimer()
+        await model.startTimer(for: second)
+
+        // 换项目时旧会话按「结束」收尾，不留永远关不掉的孤儿
+        let open = model.sessions.filter { $0.endedAt == nil }
+        XCTAssertEqual(open.count, 1, "全局同时最多一条未结束会话")
+        XCTAssertEqual(open.first?.projectId, second.id, "未结束的是刚起步的那条")
+
+        let pausedFirst = try XCTUnwrap(model.sessions.first { $0.projectId == first.id })
+        XCTAssertNotNil(pausedFirst.endedAt, "旧会话被结束，而不是挂起")
+        XCTAssertNil(pausedFirst.lastResumedAt, "结束后不再有运行标记")
+    }
 }
