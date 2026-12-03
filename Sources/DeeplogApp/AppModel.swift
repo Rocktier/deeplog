@@ -513,7 +513,7 @@ final class AppModel {
     func endTimer(note: String?) async {
         guard var session = activeSession else { return }
         let t = Date()
-        if let note, !note.isEmpty {
+        if let note = normalized(note) {
             session.note = note
         }
         TimerEngine.end(&session, at: t)
@@ -932,9 +932,14 @@ final class AppModel {
         lastError = message
     }
 
+    /// 去掉首尾空白；全是空白视为没填（返回 nil）。
+    ///
+    /// 早先这里只判空却把**原串**返回，于是 "  Chopin  " 原样进库，
+    /// 再进海报、CSV 与分享文案。回归用例 `testFocusCanBeEditedWhilePaused` 抓到的就是这个。
     private func normalized(_ text: String?) -> String? {
-        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        return text
+        guard let text else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     private var nextSortOrder: Int {
