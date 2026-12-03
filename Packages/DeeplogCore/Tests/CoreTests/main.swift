@@ -589,6 +589,80 @@ do {
     TestRunner.check(empty.total == 0, "空账本 total = 0")
 }
 
+// MARK: - 月度回顾
+
+do {
+    print("[MonthlyReview]")
+
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+
+    var comps = DateComponents()
+    comps.year = 2026; comps.month = 12; comps.day = 3; comps.hour = 20
+    let now = utc.date(from: comps)!
+
+    let piano = UUID()
+    let writing = UUID()
+
+    func session(
+        _ projectId: UUID,
+        day: Int,
+        month: Int = 12,
+        minutes: Int,
+        focus: String? = nil
+    ) -> PracticeSession {
+        var c = DateComponents()
+        c.year = 2026; c.month = month; c.day = day; c.hour = 9
+        let start = utc.date(from: c)!
+        return PracticeSession(
+            projectId: projectId,
+            startedAt: start,
+            endedAt: start.addingTimeInterval(TimeInterval(minutes * 60)),
+            accumulatedSeconds: TimeInterval(minutes * 60),
+            focus: focus
+        )
+    }
+
+    let log = [
+        session(piano, day: 1, minutes: 60, focus: "Scales"),      // 当日 1h
+        session(piano, day: 2, minutes: 90, focus: "Nocturnes"),   // 当日 1.5h，最长
+        session(writing, day: 2, minutes: 30, focus: "Outline"),   // 同日 0.5h
+        session(writing, day: 3, minutes: 15, focus: ""),          // 当日 0.25h，focus 空
+        session(piano, day: 28, month: 11, minutes: 120, focus: "Old"), // 上月，不进
+    ]
+
+    let review = Aggregation.monthlyReview(sessions: log, calendar: utc, now: now)
+    TestRunner.check(TestRunner.almostEqual(review.totalHours, 3.25), "当月总时长 1+1.5+0.5+0.25 = 3.25h")
+    TestRunner.check(review.activeDays == 3, "活跃天数按自然日去重：1/2/3 三天")
+    TestRunner.check(review.topProjectId == piano, "投入最多的是钢琴 2.5h")
+    TestRunner.check(TestRunner.almostEqual(review.topProjectHours, 2.5), "最多项目的时长 2.5h")
+    TestRunner.check(review.highlightFocus == "Nocturnes", "高光取最长那次会话的焦点")
+    TestRunner.check(!review.isEmpty, "有数据时 isEmpty = false")
+
+    // 最长那次没有焦点：回落到最近一次有焦点的会话
+    let noLongestFocus = [
+        session(piano, day: 1, minutes: 20, focus: "Older focus"),
+        session(piano, day: 2, minutes: 120, focus: nil),
+    ]
+    let fallback = Aggregation.monthlyReview(sessions: noLongestFocus, calendar: utc, now: now)
+    TestRunner.check(fallback.highlightFocus == "Older focus", "最长无焦点时回落到最近有焦点的会话")
+
+    // 空月份：不编数字
+    let empty = Aggregation.monthlyReview(sessions: [], calendar: utc, now: now)
+    TestRunner.check(empty.isEmpty, "空月份 isEmpty = true")
+    TestRunner.check(empty.topProjectId == nil, "空月份没有最多项目")
+    TestRunner.check(empty.activeDays == 0, "空月份活跃天数 0")
+    TestRunner.check(empty.highlightFocus == nil, "空月份没有高光")
+
+    // 不满 1 分钟的会话不算活跃日
+    let tiny = Aggregation.monthlyReview(
+        sessions: [session(piano, day: 5, minutes: 0)],
+        calendar: utc,
+        now: now
+    )
+    TestRunner.check(tiny.activeDays == 0, "不足 1 分钟不计入活跃日")
+}
+
 // MARK: - 性能基线（一年数据 + 大量会话）
 
 do {

@@ -8,6 +8,7 @@ import Charts
 struct InsightsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
+    @State private var showMonthlyPoster = false
 
     var body: some View {
         ScrollView {
@@ -28,6 +29,31 @@ struct InsightsView: View {
         }
         .background(theme.background)
         .navigationTitle("Insights")
+        .sheet(isPresented: $showMonthlyPoster) {
+            monthlyPoster
+        }
+    }
+
+    /// 月度回顾海报：复用会话海报的版面，但内容换成一个月的账。
+    /// 目标时长传 nil——月没有「目标」，拿它去比项目目标只会画出一小截。
+    @ViewBuilder
+    private var monthlyPoster: some View {
+        let review = app.monthlyReview()
+        let topTitle = app.projects.first { $0.id == review.topProjectId }?.title
+        SharePosterSheet(
+            theme: theme,
+            title: review.monthStart.formatted(.dateTime.month(.wide)),
+            hours: review.totalHours,
+            targetHours: nil,
+            focusLine: review.highlightFocus,
+            dateText: review.monthStart.formatted(.dateTime.year()),
+            milestoneLine: monthlyPosterNote(review: review, topTitle: topTitle)
+        )
+    }
+
+    private func monthlyPosterNote(review: MonthlyReview, topTitle: String?) -> String? {
+        guard let topTitle else { return nil }
+        return "\(topTitle) · \(Format.hours(review.topProjectHours)) h · \(review.activeDays) days"
     }
 
     /// 全空时不做零值仪表盘：一张全是 0 的图表比没有图表更让人失去信心。
@@ -117,7 +143,13 @@ struct InsightsView: View {
 
     private var monthlySection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader("LAST 12 MONTHS")
+            sectionHeader("LAST 12 MONTHS") {
+                Button("Share month") {
+                    showMonthlyPoster = true
+                }
+                .font(.caption.weight(.medium))
+                .accessibilityIdentifier("insights-share-month")
+            }
             MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent)
             if monthlyBars.contains(where: { $0.hours > 0 }) {
                 Text(monthToDateLine)

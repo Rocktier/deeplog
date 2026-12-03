@@ -210,6 +210,11 @@ final class AppModel {
         )
     }
 
+    /// 当月账本快照（月度回顾用）。
+    func monthlyReview() -> MonthlyReview {
+        Aggregation.monthlyReview(sessions: sessions, calendar: .current, now: now)
+    }
+
     /// 本月至今 vs 上月同期（同期 = 同样的已过去时长，不是同一天号）。
     func monthToDate() -> MonthComparison {
         Aggregation.monthToDate(sessions: sessions, calendar: .current, now: now)

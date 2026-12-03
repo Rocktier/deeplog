@@ -265,3 +265,99 @@ extension Aggregation {
         return DeepModeCommitment(completed: completed, interrupted: interrupted)
     }
 }
+
+// MARK: - 月度回顾（1.4）
+
+/// 一个月的账本快照，给「月度回顾」用。
+///
+/// 口径与其它聚合一致：只看**已结束**的会话，按 `endedAt` 落月——还没结束的那段没有终点，
+/// 不能算进任何一个月。
+public struct MonthlyReview: Sendable, Equatable {
+    public let monthStart: Date
+    public let totalHours: Double
+    public let activeDays: Int
+    /// 当月投入最多的项目；当月没有会话时为 nil。
+    public let topProjectId: UUID?
+    public let topProjectHours: Double
+    /// 高光焦点：当月**最长**那次会话的 focus（没有就回落到最近一次有 focus 的会话）。
+    /// 选最长而不是最新：回顾要的是「这个月最投入的一段时间」，不是「最后一次记了什么」。
+    public let highlightFocus: String?
+
+    public init(
+        monthStart: Date,
+        totalHours: Double,
+        activeDays: Int,
+        topProjectId: UUID?,
+        topProjectHours: Double,
+        highlightFocus: String?
+    ) {
+        self.monthStart = monthStart
+        self.totalHours = totalHours
+        self.activeDays = activeDays
+        self.topProjectId = topProjectId
+        self.topProjectHours = topProjectHours
+        self.highlightFocus = highlightFocus
+    }
+
+    public var isEmpty: Bool { totalHours <= 0 }
+}
+
+extension Aggregation {
+    public static func monthlyReview(
+        sessions: [PracticeSession],
+        calendar: Calendar,
+        now: Date
+    ) -> MonthlyReview {
+        guard let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: now)),
+              let monthEnd = calendar.date(byAdding: .month, value: 1, to: monthStart)
+        else {
+            return MonthlyReview(
+                monthStart: now, totalHours: 0, activeDays: 0,
+                topProjectId: nil, topProjectHours: 0, highlightFocus: nil
+            )
+        }
+
+        let monthly = sessions.filter { session in
+            guard let ended = session.endedAt else { return false }
+            return ended >= monthStart && ended < monthEnd
+        }
+
+        var hoursByProject: [UUID: Double] = [:]
+        var daySet: Set<Date> = []
+        for session in monthly {
+            let seconds = TimerEngine.totalSeconds(of: session, at: now)
+            hoursByProject[session.projectId, default: 0] += seconds / 3600
+            if seconds >= 60, let ended = session.endedAt {
+                daySet.insert(calendar.startOfDay(for: ended))
+            }
+        }
+
+        // 并列按 projectId 稳定排序，保证同一份数据永远给同一个「投入最多」。
+        let top = hoursByProject
+            .sorted { lhs, rhs in
+                lhs.value == rhs.value ? lhs.key.uuidString < rhs.key.uuidString : lhs.value > rhs.value
+            }
+            .first
+
+        let longest = monthly.max { lhs, rhs in
+            let left = TimerEngine.totalSeconds(of: lhs, at: now)
+            let right = TimerEngine.totalSeconds(of: rhs, at: now)
+            if left == right { return lhs.startedAt < rhs.startedAt }
+            return left < right
+        }
+        let highlight = longest?.focus?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallback = monthly
+            .sorted { $0.startedAt > $1.startedAt }
+            .compactMap { $0.focus?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+
+        return MonthlyReview(
+            monthStart: monthStart,
+            totalHours: hoursByProject.values.reduce(0, +),
+            activeDays: daySet.count,
+            topProjectId: top?.key,
+            topProjectHours: top?.value ?? 0,
+            highlightFocus: (highlight?.isEmpty == false ? highlight : fallback)
+        )
+    }
+}
