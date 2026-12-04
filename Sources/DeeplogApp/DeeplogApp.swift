@@ -83,8 +83,12 @@ struct DeeplogApp: App {
                     // 由截图走查的 11-paywall 环节覆盖，这里只测点击链路本身。
                     // 必须等 onboarding sheet 收完再弹：两个 sheet 抢同一帧会互相吞掉。
                     //
-                    // 位置有讲究：**放在 store.configure() 之前**。付费墙的版面不依赖商品，
-                    // 等 StoreKit 联网回来再弹，慢机器上会把整条测试拖到超时（run 47156479150）。
+                    await store.configure()
+                    // 位置有讲究：**必须排在 store.configure() 之后**。
+                    // 试过提前到它前面（run 47161115796）：那时 onboarding 的 sheet
+                    // 还在做退场动画，第二个 sheet 抢同一帧会被 UIKit 丢掉，
+                    // 付费墙干脆不出现，UI 用例等到 45s 超时也没按钮。
+                    // 宁可多等一次联网，也不要跟退场动画抢那一帧。
                     if uiTestPaywall {
                         // 用 nanoseconds 而不是 Duration：后者需要推断
                         // Task<Never, Never>.sleep 的重载，在 .task 的 @MainActor
@@ -92,7 +96,6 @@ struct DeeplogApp: App {
                         try? await Task.sleep(nanoseconds: 600_000_000)
                         model.paywallContext = .export
                     }
-                    await store.configure()
                     // 完成态走查（-uiTestCompletion）：造一次已到点的 Deep Mode，
                     // 让「到点收尾 → 判定里程碑 → 完成态拿到数据」整条链真的跑一遍。
                     // 必须在 skipOnboarding 之后：onboarding sheet 还在时全屏计时页会被吞掉。
