@@ -33,7 +33,11 @@ struct DeeplogApp: App {
                         .environment(store)
                         .environment(themeController)
                         .sheet(isPresented: Binding(
-                            get: { !onboardingDone },
+                            // `-uiTestSkipOnboarding` 时**从一开始就不弹**。
+                            // 只靠 .task 里补写 onboardingDone 不够：sheet 先弹出来、
+                            // 退场动画还在跑时再关，UIKit 有时不理，走查/UI 测试就被
+                            // 引导页盖住（run 47246663935 的可访问性树实锤：25% 引导页压着付费墙）。
+                            get: { !onboardingDone && !uiTestSkipOnboarding },
                             set: { onboardingDone = !$0 }
                         )) {
                             let theme = themeController.resolve(for: systemScheme)
