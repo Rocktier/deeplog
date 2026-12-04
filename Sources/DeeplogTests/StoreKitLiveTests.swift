@@ -46,14 +46,19 @@ final class StoreKitLiveTests: XCTestCase {
     }
 
     func testClearedTransactionsStopUnlocking() async throws {
+        print("LIVE-STEP: configure manager")
         let manager = StoreManager()
         await manager.configure()
+        print("LIVE-STEP: buy")
         try await session.buyProduct(identifier: StoreManager.productID)
+        print("LIVE-STEP: refresh after buy")
         await manager.refreshEntitlement()
         XCTAssertEqual(manager.state, .purchased)
 
         // 撤销/退款之后 StoreKit 不再交这条记录：本地任何标记都不该继续放行
+        print("LIVE-STEP: clear transactions")
         session.clearTransactions()
+        print("LIVE-STEP: refresh after clear")
         await manager.refreshEntitlement()
         XCTAssertNotEqual(manager.state, .purchased, "没有交易就不能再算已购")
     }
