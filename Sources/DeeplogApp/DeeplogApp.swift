@@ -64,6 +64,10 @@ struct DeeplogApp: App {
             }
             .modifier(DynamicTypeOverride())
             .task {
+                #if DEBUG
+                print("DEEPLOG-ARGS:", ProcessInfo.processInfo.arguments.joined(separator: " "))
+                print("DEEPLOG-SKIP-ONBOARDING:", uiTestSkipOnboarding, "| onboardingDone:", onboardingDone)
+                #endif
                 if appModel == nil {
                     let repository = SwiftDataRepository(modelContainer: container)
                     let model = AppModel(
