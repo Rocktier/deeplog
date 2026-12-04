@@ -12,7 +12,24 @@
   若将来上架大陆，注意「现有 App 2027-01-31 前补齐」的期限
 - 内购列表页在浏览器里是 canvas 空壳（ASC 老毛病），改用 ASC API 确认 `APPROVED`
 
-### paywall UI 用例排障（唯一在修的东西）
+### paywall UI 用例排障（已收口）
+- **根因（run `47248482211` 的可访问性树实锤）**：付费墙没出现，是 **onboarding 引导页压在上面**。
+  `-uiTestSkipOnboarding` 原来只在 `.task` 里补写 `onboardingDone`，sheet 已经弹出、
+  退场动画还在跑时再关，UIKit 会忽略这次 dismiss。
+- 修法：sheet 的 `isPresented` 直接带 `&& !uiTestSkipOnboarding`，第一帧就不弹（`21ccc65`）；
+  用例里再加「引导页若仍出现就先 Skip」的兜底（`46e04bf`），并把 launchArguments 打进日志。
+- **CI `47254352439` 三 job 全绿**（`test-and-build` / `widget-compile` / `storekit-test`）。
+- 期间还吃到一次基础设施 flake：`Unable to find a device matching the provided destination specifier`
+  （模拟器没建起来），重跑单 job 即过。
+
+### App Group store 迁移（P2，代码已落、编译已验）
+- `Persistence.makeContainer()` 改为：优先 App Group `.identifier("group.com.rocktier.deeplog")`，
+  启动前跑 `StoreMigrator`（幂等），失败则**退回旧位置而不是空库**；`-legacyStore` 参数可强制旧位置。
+- 编译已随 `9cfbb03`/`21ccc65` 通过；**真机行为未验**（沙盒写入、CloudKit 承接、老数据条数）。
+- CI 日志里能看到 App Group 路径下的 `Sandbox access to file-write-create denied`：
+  模拟器无签名构建拿不到 App Group 写权限，属测试环境限制，**但必须在真机确认不是产品问题**。
+
+### paywall UI 用例排障（历史记录，已被上面收口）
 - 现象：`storekit-test` 的 paywall 点击用例连红 5 次；产品侧无问题（1.2 已过审，付费墙代码未变）
 - 第一次尝试：等待窗 25s → 45s（launch 慢是真的，但不解决根因）
 - 第二次尝试（错）：把 `-uiTestPaywall` 弹窗提前到 `store.configure()` 之前 → run `47161115796` 跑 73s、

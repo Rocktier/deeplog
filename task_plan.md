@@ -104,7 +104,9 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
   AppModel 四处状态转移与 Projects 排序接入；遵循系统触感开关。**手感只有编译级证据，待真机**
 - [ ] **主题切换零闪烁**（主题已在 init 同步读取，无启动闪烁；切换过程需真机眼看）
 - [ ] **物理连续性与在场感深化（1.3 收口）**：Home→Timer `matchedGeometryEffect`、自由计时轨道微呼吸、交互式 Widget（`AppIntent` 原地 Start/Pause）、StandBy 横屏适配
-- **Status:** in_progress（第一/二批已提交并通过 CI `47143021202`；节律画像与计时状态机用例已推，CI 排队中）
+- **Status:** in_progress（CI `47254352439` 三 job 全绿，含 new paywall 用例修好的验证）
+- [x] **App Group store 迁移工具 + 开关（P2）**：`StoreMigrator` + `Persistence` 优先共享容器、
+  失败退回旧库、`-legacyStore` 可回滚；编译已验，**真机行为待验**
 - **两轮修改复核结论（2026-12-03 夜）**：Google 两轮落码中 1 处真回归（排序）、1 处决策反转（取消自动聚焦）需登记、
   其余 44 个 hunk 与设计意图一致；UI/手势类改动仍只有编译级证据，没有真机证据
 
