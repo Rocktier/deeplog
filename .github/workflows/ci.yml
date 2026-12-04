@@ -210,3 +210,70 @@ jobs:
 
       - name: Compile widget extension (simulator, no signing)
         run: scripts/verify-widget-compile.sh
+
+  storekit-live:
+    # 「StoreKit 真给不给」这一层，用**真实** StoreKit 测试会话验，不需要真机/沙盒账号。
+    # 为什么必须是 iOS 18.6 模拟器：iOS 26.5 起 xcodebuild CLI 不再把 scheme 里的
+    # StoreKit 配置推进 storekitd，SKTestSession 会落到生产 App Store 或直接报
+    # notEntitled / SKInternalErrorDomain Code=3（Apple 论坛 thread 836842 /
+    # FB23566876，社区实测 iOS 18.6 正常）。macos-26 runner 默认只装 iOS 26.x，
+    # 所以这一步按需下载 18.6 runtime。
+    # 只在手动触发时跑：下载 runtime 与真买用例都慢，不适合每次 push。
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Ensure iOS 18.6 simulator runtime
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          if xcrun simctl list runtimes | grep -q "iOS 18.6"; then
+            echo "iOS 18.6 runtime already present"
+            exit 0
+          fi
+          xcodebuild -downloadPlatform iOS -buildVersion 18.6
+
+      - name: Create iOS 18.6 simulator
+        run: |
+          set -o pipefail
+          RUNTIME=$(xcrun simctl list runtimes -j | jq -r '.runtimes[] | select(.version=="18.6") | .identifier' | head -1)
+          if [ -z "$RUNTIME" ]; then
+            echo "iOS 18.6 runtime missing after download" >&2
+            exit 1
+          fi
+          UDID=$(xcrun simctl create "ci-storekit-18" "iPhone 16" "$RUNTIME")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Run live StoreKit tests
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:DeeplogTests/StoreKitLiveTests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath StoreKitLive.xcresult \
+            2>&1 | tee live-storekit.log | tail -80
+
+      - name: Upload live StoreKit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storekit-live-results
+          path: |
+            StoreKitLive.xcresult
+            live-storekit.log
+          if-no-files-found: warn
+          retention-days: 14
