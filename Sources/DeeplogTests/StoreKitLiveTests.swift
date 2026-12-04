@@ -35,7 +35,7 @@ final class StoreKitLiveTests: XCTestCase {
 
     func testLivePurchaseUnlocks() async throws {
         let manager = StoreManager()
-        await manager.configure()
+        await manager.configure(loadProduct: false)
         XCTAssertFalse(manager.state == .purchased, "新装不应已解锁")
 
         try await session.buyProduct(identifier: StoreManager.productID)
@@ -48,7 +48,7 @@ final class StoreKitLiveTests: XCTestCase {
     func testClearedTransactionsStopUnlocking() async throws {
         print("LIVE-STEP: configure manager")
         let manager = StoreManager()
-        await manager.configure()
+        await manager.configure(loadProduct: false)
         print("LIVE-STEP: buy")
         try await session.buyProduct(identifier: StoreManager.productID)
         print("LIVE-STEP: refresh after buy")
@@ -70,7 +70,7 @@ final class StoreKitLiveTests: XCTestCase {
         // StoreKit 侧不做任何清理——重装的语义就是「App 忘了，App Store 还记得」。
         UserDefaults.standard.removeObject(forKey: "firstLaunchDate")
         let fresh = StoreManager()
-        await fresh.configure()
+        await fresh.configure(loadProduct: false)
         await fresh.refreshEntitlement()
         XCTAssertEqual(fresh.state, .purchased, "重装后靠 StoreKit 记录恢复解锁")
     }

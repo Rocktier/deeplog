@@ -1,5 +1,24 @@
 # Progress Log
 
+## Session: 2026-12-04（晚 · 修两处 StoreKit CI 阻塞 + 模拟器替代真机测试补全）
+
+### 根因定位与修复（`47283917517` / `47283920615` 两处红灯）
+1. **共享根因**：`StoreManager.configure()` 内 `Product.products(for:)` 无超时保护，且测试宿主 `DeeplogApp` 在单元测试期间同时冷启动抢占 `storekitd`：
+   - **`PaywallTapUITests` 报 `PAYWALL MISSING`**：`DeeplogApp` 把 `uiTestPaywall` 放在 `await store.configure()` 之后，无账号模拟器拉商品超时 >45s 导致付费墙根本没弹出（UI 树停在 `TabBar`）。
+   - **`StoreKitLiveTests` 卡死超时 25 分钟**：`testClearedTransactionsStopUnlocking` 首跑 `manager.configure()` 撞上宿主 App 后台抢 `storekitd` 挂超 5 分钟。
+2. **修复**：
+   - `StoreManager.swift`：新增 `fetchProduct(timeoutSeconds: 8)` TaskGroup 竞态超时；`configure(loadProduct: Bool = true)` 先执行本地状态清理与 `refreshEntitlement()`，再按需超时拉商品；`purchase()` 补齐同一超时保护。
+   - `DeeplogApp.swift`：通过 `XCTestConfigurationFilePath` 跳过单元测试宿主的自动加载与 StoreKit 预热；正常/UI 测试路径先 `configure(loadProduct: false)` 再后台拉商品，不阻塞 `-uiTestPaywall` 弹窗。
+   - `StoreKitLiveTests.swift`：三处 `configure()` 改传 `loadProduct: false`。
+
+### 真机清单拆解与模拟器自动化补全
+- 剥离「假真机项」，将真机不可替代项收窄为 4 项（Apple 生产/沙盒服务端对账、CloudKit 双设备真实同步、Taptic/音频/Guided Access 物理硬件、真机 Widget 刷新预算）。
+- 新增 `Sources/DeeplogUITests/SimulatorCoverageUITests.swift` 并挂入 `.github/workflows/ci.yml`（复用 `ci-storekit`）：
+  - `testKillAndRelaunchPreservesRunningTimer`：开练 → 退桌面 4s → `terminate()` 强杀 → 重启断言恢复运行态且时钟 ≥ 5s（`TimerView` 时钟增 `timer-clock` 标识）。
+  - `testLongPressEntersReorderMode`：Projects 页长按 `Piano` 0.7s 断言进入编辑态出现 `projects-reorder-done`。
+
+---
+
 ## Session: 2026-12-04（1.2 上线 · 迁移工具 · paywall 用例排障）
 
 ### 1.2 已上线（2026-12-04 02:30 北京）

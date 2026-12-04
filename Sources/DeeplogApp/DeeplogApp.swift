@@ -19,7 +19,10 @@ struct DeeplogApp: App {
     /// CI 完成态走查用：造一次已到点的 Deep Mode，让真实的收尾路径产出完成态。
     /// 完成态里的里程碑一行字与分享入口是 1.2 新增的界面，没有真机就只能靠它看。
     private let uiTestCompletion = ProcessInfo.processInfo.arguments.contains("-uiTestCompletion")
-    /// 调试与真机验证用：把 entitlement 状态暴露成一个可查的静态文本。
+    /// 单元测试宿主检测：DeeplogTests 以 DeeplogApp 作为 TEST_HOST 启动时带有该环境变量，
+    /// 跳过宿主自动加载与 StoreKit 预热，避免与测试用例争抢 storekitd 与 SwiftData store。
+    /// （DeeplogUITests 在独立 runner 进程启动，被测 App 无此环境变量。）
+    private let isRunningUnitTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     /// 没有真机时，`currentEntitlements` 的结果在界面上看不到任何差异
     /// （付费墙关掉就什么都没了），有了这个探针才能断言「到底解锁没解锁」。
     private let uiTestEntitlementProbe = ProcessInfo.processInfo.arguments.contains("-uiTestEntitlementProbe")
@@ -64,6 +67,7 @@ struct DeeplogApp: App {
             }
             .modifier(DynamicTypeOverride())
             .task {
+                guard !isRunningUnitTests else { return }
                 #if DEBUG
                 print("DEEPLOG-ARGS:", ProcessInfo.processInfo.arguments.joined(separator: " "))
                 print("DEEPLOG-SKIP-ONBOARDING:", uiTestSkipOnboarding, "| onboardingDone:", onboardingDone)
@@ -85,22 +89,11 @@ struct DeeplogApp: App {
                     if uiTestSkipOnboarding {
                         onboardingDone = true
                     }
-                    // 付费墙点击测试（-uiTestPaywall）的直入口。
-                    // 走真实产品路径（建第 2 个项目才超限）要 8 步、依赖种子数据，
-                    // 任何一步抖都会让「点购买按钮」这件事根本测不到；那条真实路径
-                    // 由截图走查的 11-paywall 环节覆盖，这里只测点击链路本身。
-                    // 必须等 onboarding sheet 收完再弹：两个 sheet 抢同一帧会互相吞掉。
-                    //
-                    await store.configure()
-                    // 位置有讲究：**必须排在 store.configure() 之后**。
-                    // 试过提前到它前面（run 47161115796）：那时 onboarding 的 sheet
-                    // 还在做退场动画，第二个 sheet 抢同一帧会被 UIKit 丢掉，
-                    // 付费墙干脆不出现，UI 用例等到 45s 超时也没按钮。
-                    // 宁可多等一次联网，也不要跟退场动画抢那一帧。
+                    // 先完成本地权益判定（毫秒级），商品拉取放后台异步：
+                    // Product.products(for:) 在无账号模拟器可能阻塞数十秒，不能卡死后续弹窗触发。
+                    await store.configure(loadProduct: false)
+                    Task { await store.configure(loadProduct: true) }
                     if uiTestPaywall {
-                        // 用 nanoseconds 而不是 Duration：后者需要推断
-                        // Task<Never, Never>.sleep 的重载，在 .task 的 @MainActor
-                        // 上下文里偶尔推不出来
                         try? await Task.sleep(nanoseconds: 600_000_000)
                         model.paywallContext = .export
                     }

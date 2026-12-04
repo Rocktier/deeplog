@@ -51,17 +51,12 @@ final class StoreManager {
         return max(0, remaining)
     }
 
-    func configure() async {
+    func configure(loadProduct: Bool = true) async {
         // 把本地状态清干净，模拟「一次全新安装」。必须在读 trialKey 之前，
         // 否则清完立刻又被写回。
         if ProcessInfo.processInfo.arguments.contains("-uiTestResetStore") {
             UserDefaults.standard.removeObject(forKey: trialKey)
             UserDefaults.standard.removeObject(forKey: legacyUnlockKey)
-        }
-        do {
-            product = try await Product.products(for: [Self.productID]).first
-        } catch {
-            lastError = error.localizedDescription
         }
         // CI 走查注入口：新装 app 默认 trialing（isUnlocked=true，免费限制全 bypass，
         // 付费墙永远弹不出——run17 的 90-d7 实锤）。回拨首启日期即可模拟试用过期
@@ -79,6 +74,31 @@ final class StoreManager {
                     await self.refreshEntitlement()
                 }
             }
+        }
+        if loadProduct {
+            do {
+                product = try await fetchProduct(timeoutSeconds: 8)
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
+    }
+
+    /// 带超时的商品拉取：模拟器无账号或 storekitd 拥堵时 Product.products 可能挂起数分钟，
+    /// 超时后及时退出，避免拖死首屏启动与付费墙点击反馈窗口。
+    private func fetchProduct(timeoutSeconds: UInt64 = 8) async throws -> Product? {
+        let productID = Self.productID
+        return try await withThrowingTaskGroup(of: Product?.self) { group in
+            group.addTask {
+                try await Product.products(for: [productID]).first
+            }
+            group.addTask {
+                try await Task.sleep(nanoseconds: timeoutSeconds * 1_000_000_000)
+                return nil
+            }
+            let result = try await group.next() ?? nil
+            group.cancelAll()
+            return result
         }
     }
 
@@ -117,7 +137,7 @@ final class StoreManager {
 
     func purchase() async throws {
         if product == nil {
-            product = try await Product.products(for: [Self.productID]).first
+            product = try await fetchProduct(timeoutSeconds: 8)
         }
         guard let product else {
             throw PurchaseError.productUnavailable

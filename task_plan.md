@@ -107,6 +107,9 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
 - **Status:** in_progress（CI `47254352439` 三 job 全绿，含 new paywall 用例修好的验证）
 - [x] **App Group store 迁移工具 + 开关（P2）**：`StoreMigrator` + `Persistence` 优先共享容器、
   失败退回旧库、`-legacyStore` 可回滚；编译已验，**真机行为待验**
+- [x] **CI 阻塞根因修复 + 模拟器自动化补全（2026-12-04 晚）**：
+  - `StoreManager.fetchProduct` 加 8s 超时，解耦 `DeeplogApp` 弹窗阻塞并隔离单元测试宿主抢 `storekitd`（修 `PaywallTapUITests` 与 `StoreKitLiveTests` 卡死）
+  - 新增 `SimulatorCoverageUITests`（杀进程计时恢复 + 长按 0.45s 进排序编辑态）挂入 `ci.yml`，把真机清单收窄至 4 项不可替代项（服务端 StoreKit 对账 / CloudKit 双设备 / 硬件触觉音频锁机 / 桌面壁纸与刷新配额）
 - **两轮修改复核结论（2026-12-03 夜）**：Google 两轮落码中 1 处真回归（排序）、1 处决策反转（取消自动聚焦）需登记、
   其余 44 个 hunk 与设计意图一致；UI/手势类改动仍只有编译级证据，没有真机证据
 

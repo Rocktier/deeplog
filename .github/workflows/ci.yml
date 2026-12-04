@@ -164,6 +164,7 @@ jobs:
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,name=$SIM_NAME" \
             -only-testing:DeeplogUITests/PaywallTapUITests \
+            -only-testing:DeeplogUITests/SimulatorCoverageUITests \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 \
             -maximum-test-execution-time-allowance 180 \

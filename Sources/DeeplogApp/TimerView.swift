@@ -112,6 +112,7 @@ struct TimerView: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
+                        .accessibilityIdentifier("timer-clock")
                     Text(isPaused ? "paused" : "running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
