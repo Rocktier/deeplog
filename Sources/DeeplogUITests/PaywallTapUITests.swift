@@ -43,7 +43,17 @@ final class PaywallTapUITests: XCTestCase {
         // -uiTestPaywall：开屏直达付费墙（真实产品路径要 8 步，由截图走查看护）
         // -uiTestSkipOnboarding：否则 onboarding sheet 会盖在上面
         app.launchArguments += ["-uiTestSkipOnboarding", "-uiTestPaywall"]
+        print("UITEST-LAUNCH-ARGS:", app.launchArguments)
         app.launch()
+
+        // 兜底：可访问性树显示过引导页压在付费墙上面（run 47248482211）。
+        // 引导页若仍出现就先跳过它——这条测的是购买点击链路，不是 onboarding。
+        let skip = app.buttons["Skip"]
+        if skip.waitForExistence(timeout: 8) {
+            print("UITEST-NOTE: onboarding still visible; tapping Skip")
+            skip.tap()
+            _ = app.buttons["Continue"].waitForExistence(timeout: 2)
+        }
 
         // 1 · 付费墙必须在，按钮必须可点
         let buy = app.buttons["paywall-buy"]
