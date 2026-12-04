@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-03 23:59（**1.1 在售、IAP APPROVED、1.2 审核中**；1.3 第一/二批已提交，节律画像与计时用例已推）。git HEAD：`0e37555` 及之后。
+> 更新于 2026-12-04 09:50（**1.2 已上线（READY_FOR_SALE）、IAP APPROVED**；1.3/1.4 可验切片已推；App Group 迁移工具就绪待真机）。git HEAD：`e447186` 及之后。
 
 ## 零、当前线上状态（2026-12-02）
 
@@ -10,7 +10,7 @@
 | App 版本 1.1 | `READY_FOR_SALE`，2026-12-01T17:38:30Z（北京 12-02 01:38）上线，美区 `itunes lookup` 已返回 `version 1.1` |
 | IAP `com.rocktier.deeplog.pro` | `APPROVED`（非消耗型，$6.99） |
 | 上线方式 | `releaseType=AFTER_APPROVAL`，过审即上架，无需手动操作 |
-| 1.2 | `WAITING_FOR_REVIEW`（2026-12-03 15:55 提审，build 5，`AFTER_APPROVAL` → 过审自动上线） |
+| 1.2 | **`READY_FOR_SALE`**，2026-12-03T18:30:37Z（北京 12-04 02:30）自动上线；美区商店已返回 `version 1.2` |
 
 **查状态的正确姿势（不用登录 ASC）**：
 

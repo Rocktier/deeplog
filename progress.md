@@ -1,5 +1,32 @@
 # Progress Log
 
+## Session: 2026-12-04（1.2 上线 · 迁移工具 · paywall 用例排障）
+
+### 1.2 已上线（2026-12-04 02:30 北京）
+- ASC API（run `47243142270`）：`1.2 | IOS | READY_FOR_SALE | AFTER_APPROVAL`，build 5 VALID，IAP APPROVED
+- 美区商店（`itunes lookup`）：`version 1.2`，`currentVersionReleaseDate 2026-12-03T18:30:37Z`，
+  What's New 与提交稿一致，截图 10 张 1320×2868
+- Ego Lite 后台复核（用户已登录）：版本页左侧 **1.2 可分发**；价格与销售范围 **175 个国家或地区 / 1 个未供应**
+  （即剔除中国大陆）；评价 0 条（刚上线）
+- 后台两条**中国大陆合规横幅**（安全评估 / AIGC 声明）：因中国大陆不在销售范围，**不需处理**；
+  若将来上架大陆，注意「现有 App 2027-01-31 前补齐」的期限
+- 内购列表页在浏览器里是 canvas 空壳（ASC 老毛病），改用 ASC API 确认 `APPROVED`
+
+### paywall UI 用例排障（唯一在修的东西）
+- 现象：`storekit-test` 的 paywall 点击用例连红 5 次；产品侧无问题（1.2 已过审，付费墙代码未变）
+- 第一次尝试：等待窗 25s → 45s（launch 慢是真的，但不解决根因）
+- 第二次尝试（错）：把 `-uiTestPaywall` 弹窗提前到 `store.configure()` 之前 → run `47161115796` 跑 73s、
+  `47161461029` 跑 112s 仍然空等。根因是 **onboarding 退场动画与第二个 sheet 抢同一帧**，付费墙被 UIKit 丢弃
+- 已改回「`store.configure()` 之后弹」+ 45s 窗口（`3d7db21`），验证 run `47243288731`
+- 教训：ASC 的两个 sheet 不能在同一帧交接；慢机器会把「足够长的等待」变成唯一可靠手段
+
+### App Group 迁移工具（交互式 Widget 前置）
+- 方案文档 `docs/plans/2026-12-04-app-group-store-migration.md`
+- `StoreMigrator`（`e447186`）：并行改名保留旧库、幂等、失败清临时文件且源库零改动
+- DataTests 69 → 84；**切换开关待真机**
+
+---
+
 ## Session: 2026-12-03（1.2 提审成功 · WAITING_FOR_REVIEW）
 
 ### 1.2 全量提审收口（15:55）
