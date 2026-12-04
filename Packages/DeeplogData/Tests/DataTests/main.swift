@@ -357,4 +357,103 @@ do {
     TestRunner.check(result.rows[0].note == "first line\nsecond line", "往返保住含换行的备注")
 }
 
+// MARK: - Store 迁移（App Group 前置）
+
+do {
+    print("[StoreMigrator]")
+
+    let fm = FileManager.default
+    let root = fm.temporaryDirectory.appendingPathComponent("deeplog-migrator-\(UUID().uuidString)")
+    try? fm.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: root) }
+
+    let appDir = root.appendingPathComponent("app")
+    let groupDir = root.appendingPathComponent("group")
+    try? fm.createDirectory(at: appDir, withIntermediateDirectories: true)
+
+    let source = appDir.appendingPathComponent("default.store")
+    let destination = groupDir.appendingPathComponent("default.store")
+
+    // 新装：没有源库
+    let fresh = try StoreMigrator.migrateIfNeeded(source: source, destination: destination)
+    TestRunner.check(fresh == .nothingToMigrate, "新装用户没有旧库：nothingToMigrate")
+    TestRunner.check(!fm.fileExists(atPath: destination.path), "不该凭空创建目标库")
+
+    // 真库：主文件 + WAL + SHM
+    try Data("main-db".utf8).write(to: source)
+    try Data("wal-log".utf8).write(to: URL(fileURLWithPath: source.path + "-wal"))
+    try Data("shm".utf8).write(to: URL(fileURLWithPath: source.path + "-shm"))
+
+    let outcome = try StoreMigrator.migrateIfNeeded(
+        source: source,
+        destination: destination,
+        now: Date(timeIntervalSince1970: 1_800_000_000)
+    )
+    guard case .migrated(let backupURL) = outcome else {
+        TestRunner.check(false, "有旧库时应迁移，实际 \(outcome)")
+        throw NSError(domain: "test", code: 1)
+    }
+    TestRunner.check(true, "有旧库时迁移成功")
+    let mainBytes = String(decoding: try Data(contentsOf: destination), as: UTF8.self)
+    let walBytes = String(decoding: try Data(contentsOf: URL(fileURLWithPath: destination.path + "-wal")), as: UTF8.self)
+    TestRunner.check(mainBytes == "main-db", "主库字节一致")
+    TestRunner.check(walBytes == "wal-log", "WAL 一起搬走（少了它就丢最近几条记录）")
+    TestRunner.check(
+        fm.fileExists(atPath: destination.path + "-shm"),
+        "SHM 一起搬走"
+    )
+    TestRunner.check(!fm.fileExists(atPath: source.path), "源库已改名，不再占用原位")
+    TestRunner.check(backupURL != nil && fm.fileExists(atPath: backupURL!.path), "旧库改名保留，可人工回滚")
+    TestRunner.check(
+        backupURL!.lastPathComponent.contains(".pre-migration-"),
+        "备份名带时间戳，重名不覆盖"
+    )
+
+    // 幂等：再跑一次
+    let again = try StoreMigrator.migrateIfNeeded(source: source, destination: destination)
+    let afterBytes = String(decoding: try Data(contentsOf: destination), as: UTF8.self)
+    TestRunner.check(again == .alreadyMigrated, "重复迁移是幂等的")
+    TestRunner.check(afterBytes == "main-db", "重复运行不改目标库内容")
+
+    // 只有主文件、无旁路文件：不生成空 sidecar
+    let appDir2 = root.appendingPathComponent("app2")
+    let groupDir2 = root.appendingPathComponent("group2")
+    try? fm.createDirectory(at: appDir2, withIntermediateDirectories: true)
+    let source2 = appDir2.appendingPathComponent("default.store")
+    let destination2 = groupDir2.appendingPathComponent("default.store")
+    try Data("only-main".utf8).write(to: source2)
+    _ = try StoreMigrator.migrateIfNeeded(source: source2, destination: destination2)
+    TestRunner.check(
+        !fm.fileExists(atPath: destination2.path + "-wal"),
+        "没有旧 WAL 就不该造一个空 WAL"
+    )
+
+    // 写不进去时：源库保持原样，目标目录不留半成品
+    let appDir3 = root.appendingPathComponent("app3")
+    let groupDir3 = root.appendingPathComponent("group3")
+    try? fm.createDirectory(at: appDir3, withIntermediateDirectories: true)
+    try? fm.createDirectory(at: groupDir3, withIntermediateDirectories: true)
+    try? fm.setAttributes([.posixPermissions: 0o500], ofItemAtPath: groupDir3.path)
+    let source3 = appDir3.appendingPathComponent("default.store")
+    let destination3 = groupDir3.appendingPathComponent("default.store")
+    try Data("keep-me".utf8).write(to: source3)
+
+    var failed = false
+    do {
+        _ = try StoreMigrator.migrateIfNeeded(source: source3, destination: destination3)
+    } catch is StoreMigrationError {
+        failed = true
+    } catch {
+        failed = true
+    }
+    try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: groupDir3.path)
+    let keptBytes = String(decoding: try Data(contentsOf: source3), as: UTF8.self)
+    TestRunner.check(failed, "目标不可写时报错，而不是静默成功")
+    TestRunner.check(keptBytes == "keep-me", "迁移失败时源库原样保留")
+    TestRunner.check(
+        !fm.fileExists(atPath: destination3.path),
+        "迁移失败时目标位置没有半成品库"
+    )
+}
+
 TestRunner.finish()
