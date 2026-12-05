@@ -169,7 +169,7 @@ jobs:
             -default-test-execution-time-allowance 120 \
             -maximum-test-execution-time-allowance 180 \
             -resultBundlePath PaywallTap.xcresult \
-            2>&1 | tee paywall-tap.log | tail -60
+            2>&1 | tee paywall-tap.log
 
       - name: Export widget renders
         # 组件三尺寸的 PNG 是 XCTAttachment，躺在 xcresult 里。导出来才能真看。

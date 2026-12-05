@@ -74,7 +74,7 @@ final class SimulatorCoverageUITests: XCTestCase {
         XCTAssertTrue(projectsTab.waitForExistence(timeout: 15), "底部 Tab 应有 Projects")
         projectsTab.tap()
 
-        let piano = app.staticTexts["Piano"].firstMatch
+        let piano = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Piano'")).firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: 10), "Projects 列表应有种子项目 Piano")
 
         // ProjectsView 要求长按 0.45s 进入 EditMode 才展示 Done 按钮与排序手柄

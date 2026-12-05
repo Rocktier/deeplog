@@ -89,9 +89,9 @@ struct DeeplogApp: App {
                     if uiTestSkipOnboarding {
                         onboardingDone = true
                     }
-                    // 先完成本地权益判定（毫秒级），商品拉取放后台异步：
-                    // Product.products(for:) 在无账号模拟器可能阻塞数十秒，不能卡死后续弹窗触发。
-                    await store.configure(loadProduct: false)
+                    // 先同步确定本地试用状态并在后台配置 StoreKit：
+                    // 不让任何 StoreKit XPC 等待阻塞 -uiTestPaywall 或 -uiTestCompletion 弹窗。
+                    store.applyUITestFlags()
                     Task { await store.configure(loadProduct: true) }
                     if uiTestPaywall {
                         try? await Task.sleep(nanoseconds: 600_000_000)

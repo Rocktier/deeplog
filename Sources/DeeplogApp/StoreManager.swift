@@ -51,18 +51,30 @@ final class StoreManager {
         return max(0, remaining)
     }
 
-    func configure(loadProduct: Bool = true) async {
-        // 把本地状态清干净，模拟「一次全新安装」。必须在读 trialKey 之前，
-        // 否则清完立刻又被写回。
+    /// 同步注入测试用本地状态，避免首屏界面等 StoreKit XPC 返回前就出现不一致状态。
+    func applyUITestFlags() {
         if ProcessInfo.processInfo.arguments.contains("-uiTestResetStore") {
             UserDefaults.standard.removeObject(forKey: trialKey)
             UserDefaults.standard.removeObject(forKey: legacyUnlockKey)
         }
-        // CI 走查注入口：新装 app 默认 trialing（isUnlocked=true，免费限制全 bypass，
-        // 付费墙永远弹不出——run17 的 90-d7 实锤）。回拨首启日期即可模拟试用过期
         if ProcessInfo.processInfo.arguments.contains("-uiTestTrialExpired") {
             UserDefaults.standard.set(Date().addingTimeInterval(-4 * 86400), forKey: trialKey)
         }
+        // 仅依据本地标记先定初始试用/遗留状态，后续 refreshEntitlement 再以交易为准
+        if UserDefaults.standard.bool(forKey: legacyUnlockKey) {
+            state = .purchased
+            return
+        }
+        let first = UserDefaults.standard.object(forKey: trialKey) as? Date ?? {
+            let d = Date()
+            UserDefaults.standard.set(d, forKey: trialKey)
+            return d
+        }()
+        state = Date().timeIntervalSince(first) < 3 * 86400 ? .trialing : .expired
+    }
+
+    func configure(loadProduct: Bool = true) async {
+        applyUITestFlags()
         await refreshEntitlement()
         // 后台监听购买状态变化（退款 / 家庭共享 / 跨设备同步）
         Task { [weak self] in
@@ -76,29 +88,15 @@ final class StoreManager {
             }
         }
         if loadProduct {
-            do {
-                product = try await fetchProduct(timeoutSeconds: 8)
-            } catch {
-                lastError = error.localizedDescription
-            }
+            product = await fetchProduct(timeoutSeconds: 6)
         }
     }
 
-    /// 带超时的商品拉取：模拟器无账号或 storekitd 拥堵时 Product.products 可能挂起数分钟，
-    /// 超时后及时退出，避免拖死首屏启动与付费墙点击反馈窗口。
-    private func fetchProduct(timeoutSeconds: UInt64 = 8) async throws -> Product? {
+    /// 硬超时拉取商品：保证在 PaywallTapUITests 15 秒反馈窗内必定返回（不因底层 XPC 挂死拖垮）。
+    private func fetchProduct(timeoutSeconds: UInt64 = 6) async -> Product? {
         let productID = Self.productID
-        return try await withThrowingTaskGroup(of: Product?.self) { group in
-            group.addTask {
-                try await Product.products(for: [productID]).first
-            }
-            group.addTask {
-                try await Task.sleep(nanoseconds: timeoutSeconds * 1_000_000_000)
-                return nil
-            }
-            let result = try await group.next() ?? nil
-            group.cancelAll()
-            return result
+        return await withHardTimeout(seconds: timeoutSeconds, fallback: nil) {
+            try? await Product.products(for: [productID]).first
         }
     }
 
@@ -137,7 +135,7 @@ final class StoreManager {
 
     func purchase() async throws {
         if product == nil {
-            product = try await fetchProduct(timeoutSeconds: 8)
+            product = await fetchProduct(timeoutSeconds: 6)
         }
         guard let product else {
             throw PurchaseError.productUnavailable

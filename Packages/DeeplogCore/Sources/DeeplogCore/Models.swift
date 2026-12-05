@@ -2,7 +2,7 @@ import Foundation
 
 /// 一个长期投入项目。targetHours 为 nil 表示纯累计模式（不设目标）。
 /// goal 是用户的个人目标（why），展示在 Home 副标题；nil = 不展示。
-public struct Project: Identifiable, Codable, Sendable, Equatable {
+public struct Project: Identifiable, Codable, Sendable, Equatable, Hashable {
     public let id: UUID
     public var title: String
     public var goal: String?

@@ -38,7 +38,7 @@ struct ProjectDetailView: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.background)
-        .navigationTitle("")
+        .navigationTitle(project.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -106,19 +106,20 @@ struct ProjectDetailView: View {
         }
     }
 
-    // MARK: ① 头部：名 + goal + 小环（总进度；环色随 App 主题保持一屏一色）
+    // MARK: ① 头部：goal / 目标 + 小环（总进度；标题在导航栏展示不重复，环色随 App 主题）
 
     private var headerSection: some View {
         Section {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(project.title)
-                        .font(.title2.weight(.semibold))
                     if let goal = project.goal {
                         Text(goal)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline)
+                            .foregroundStyle(.primary)
                     }
+                    Text(project.targetHours.map { "Target \(Int($0)) h" } ?? "Cumulative log")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 ProgressRing(

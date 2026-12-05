@@ -9,9 +9,9 @@ struct ProjectsView: View {
 
     @State private var showNewProject = false
     @State private var showArchived = false
+    @State private var selectedProject: Project?
     /// 排序必须进 EditMode 才生效：List 的 onMove 在 iOS 上只承认编辑态的拖拽，
-    /// 非编辑态的长按只是视觉跟随，松手不落库。所以这里不给常驻 EditButton，
-    /// 改成「长按任意项目 → 进入排序」，编辑时右上角换成 Done。
+    /// 改为普通 Button + navigationDestination，避免 NavigationLink 吞掉长按手势。
     @State private var editMode: EditMode = .inactive
 
     var body: some View {
@@ -50,16 +50,29 @@ struct ProjectsView: View {
         List {
             Section {
                 ForEach(app.activeProjects) { project in
-                    NavigationLink {
-                        ProjectDetailView(project: project)
-                    } label: {
-                        ProjectRow(project: project, hours: app.totalHours(of: project))
-                    }
-                    .onLongPressGesture(minimumDuration: 0.45) {
+                    Button {
                         guard !editMode.isEditing else { return }
-                        withAnimation { editMode = .active }
-                        Haptics.selectionTick()
+                        selectedProject = project
+                    } label: {
+                        HStack(spacing: 8) {
+                            ProjectRow(project: project, hours: app.totalHours(of: project))
+                            if !editMode.isEditing {
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .simultaneousGesture(
+                            LongPressGesture(minimumDuration: 0.45)
+                                .onEnded { _ in
+                                    guard !editMode.isEditing else { return }
+                                    withAnimation { editMode = .active }
+                                    Haptics.selectionTick()
+                                }
+                        )
                     }
+                    .buttonStyle(.plain)
                 }
                 .onMove { from, to in
                     Haptics.selectionTick()
@@ -102,6 +115,9 @@ struct ProjectsView: View {
         }
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
+        .navigationDestination(item: $selectedProject) { project in
+            ProjectDetailView(project: project)
+        }
     }
 }
 

@@ -3,10 +3,10 @@
 ## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 CI 验证）
 
 ### 修复内容
-- **定位 `47366287661` `storekit-live` 超时**：iOS 18.6 编译 + 模拟器冷启动占用约 15 分钟，叠加首个用例 `Transaction.currentEntitlements` 首次唤醒 `storekitd` 阻塞超 5 分钟，耗尽 25 分钟 step 预算。
-- **`EntitlementSource.swift`**：`StoreKitEntitlementSource.currentEntitlements()` 新增 `withTaskGroup` 15 秒超时兜底，正常毫秒级返回，冷启动挂起时及时退出。
-- **`StoreKitLiveTests.swift`**：新增 `refreshUntilPurchased` 短轮询，抗首次入列延迟。
-- **`.github/workflows/ci.yml`**：`storekit-live` 拆分 `build-for-testing` 与 `test-without-building`（各自 25 分钟预算，不再由编译吃掉测试时限）。
+- **定位 `47366287661` 与 `47470031666` 根因**：
+  1. `withTaskGroup` 结构化并发会死等所有子任务退出，导致对 StoreKit XPC 的超时包装形同虚设；改为非结构化 `Task` + `TimeoutResumeGate` 硬超时（`EntitlementSource.swift` 15s、`StoreManager.fetchProduct` 6s），并解耦 `DeeplogApp` 首屏弹窗对 StoreKit 的阻塞。
+  2. `SimulatorCoverageUITests` 中杀进程计时恢复已通过；`testLongPressEntersReorderMode` 抓出真 Bug——`ProjectsView` 的 `NavigationLink` 吞掉了外层 `.onLongPressGesture`。改为 `Button` + `.navigationDestination(item:)` + `.simultaneousGesture(LongPressGesture(minimumDuration: 0.45))` 并保留 `ProjectDetailView` 导航标题兼容走查锚点。
+- **`.github/workflows/ci.yml`**：`storekit-live` 拆分 `build-for-testing` 与 `test-without-building`（各自 25 分钟预算）。
 
 ---
 

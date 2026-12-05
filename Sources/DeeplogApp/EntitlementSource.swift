@@ -32,33 +32,63 @@ protocol EntitlementSource: Sendable {
     func currentEntitlements() async -> [EntitlementRecord]
 }
 
+/// 非结构化硬超时竞态：withTaskGroup 会死等子任务返回，若 StoreKit XPC 在底层挂起
+/// 且不响应协作式取消，结构化并发仍会卡死。用独立 Task + 单次 resume 保证按时返回 fallback。
+private actor TimeoutResumeGate<Value: Sendable> {
+    private var continuation: CheckedContinuation<Value, Never>?
+    private var resolved = false
+
+    func register(_ continuation: CheckedContinuation<Value, Never>) {
+        if resolved { return }
+        self.continuation = continuation
+    }
+
+    func finish(_ value: Value) {
+        guard !resolved else { return }
+        resolved = true
+        continuation?.resume(returning: value)
+        continuation = nil
+    }
+}
+
+func withHardTimeout<Value: Sendable>(
+    seconds: UInt64,
+    fallback: Value,
+    operation: @escaping @Sendable () async -> Value
+) async -> Value {
+    let gate = TimeoutResumeGate<Value>()
+    return await withCheckedContinuation { continuation in
+        Task {
+            await gate.register(continuation)
+            Task.detached {
+                let value = await operation()
+                await gate.finish(value)
+            }
+            Task.detached {
+                try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
+                await gate.finish(fallback)
+            }
+        }
+    }
+}
+
 /// 生产实现：StoreKit 2 当前有效的交易。
-/// 加 15 秒超时兜底：iOS 18.6 模拟器冷启动 storekitd 时偶发在枚举边界永久挂起，
-/// 正常场景毫秒级返回，超时后及时退出避免拖死启动与测试进程。
+/// 加 15 秒硬超时兜底：iOS 18.6 模拟器冷启动 storekitd 时偶发在枚举边界永久挂起，
+/// 正常场景毫秒级返回，超时后立即脱身避免拖死启动与测试进程。
 struct StoreKitEntitlementSource: EntitlementSource {
     func currentEntitlements() async -> [EntitlementRecord] {
-        await withTaskGroup(of: [EntitlementRecord]?.self) { group in
-            group.addTask {
-                var records: [EntitlementRecord] = []
-                for await result in Transaction.currentEntitlements {
-                    if Task.isCancelled { break }
-                    guard case .verified(let transaction) = result else { continue }
-                    records.append(
-                        EntitlementRecord(
-                            productID: transaction.productID,
-                            isRevoked: transaction.revocationDate != nil
-                        )
+        await withHardTimeout(seconds: 15, fallback: []) {
+            var records: [EntitlementRecord] = []
+            for await result in Transaction.currentEntitlements {
+                guard case .verified(let transaction) = result else { continue }
+                records.append(
+                    EntitlementRecord(
+                        productID: transaction.productID,
+                        isRevoked: transaction.revocationDate != nil
                     )
-                }
-                return records
+                )
             }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: 15_000_000_000)
-                return nil
-            }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first ?? []
+            return records
         }
     }
 }
