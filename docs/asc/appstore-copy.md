@@ -70,7 +70,41 @@ practice,timer,willpower,discipline,focus,habits,tracker,deliberate,consistency,
 
 ## What's New
 
-### 1.2（待提交）
+### 1.3
+
+**en-US**
+```
+Your practice rhythm, clearer.
+• Time-of-day breakdown (morning, afternoon, evening, night) and Deep Mode commitment rate in Insights
+• Monthly review summary with a shareable poster ("Share month")
+
+Backup and import.
+• Export a versioned JSON backup and restore missing sessions without overwriting existing records
+• Import CSV logs from Toggl, generic tables, or Deeplog exports
+
+Calmer everyday flow.
+• End or discard a paused session directly without resuming first
+• Reorder active projects from the context menu or Reorder button
+• Subtle tactile feedback across timer transitions and an optional Completion chime in Settings (off by default)
+```
+
+**zh-Hans**（ASC 里若已有简中本地化就填这段）
+```
+节律与回顾更清晰
+· 洞察新增练习时段分布（晨/午/晚/夜）与 Deep Mode 承诺完成比
+· 新增月度回顾与可分享月报海报（Share month）
+
+备份与数据导入
+· 支持版本化 JSON 备份与「只补缺失、不覆盖」的恢复方式
+· 支持导入 CSV（兼容 Toggl、通用表格与 Deeplog 自导出文件）
+
+更顺手的日常体验
+· 暂停中的会话可直接结束或丢弃，不必先恢复再操作
+· 支持通过长按菜单或 Reorder 按钮调整在练项目顺序
+· 计时关键节点加入克制触觉反馈；设置中新增默认关闭的到点提示音
+```
+
+### 1.2（已发布）
 
 **en-US**
 ```
