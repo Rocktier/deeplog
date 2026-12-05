@@ -77,13 +77,19 @@ final class SimulatorCoverageUITests: XCTestCase {
         let piano = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Piano'")).firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: 10), "Projects 列表应有种子项目 Piano")
 
-        // ProjectsView 要求长按 0.45s 进入 EditMode 才展示 Done 按钮与排序手柄
-        piano.press(forDuration: 0.7)
+        // 长按触发原生 contextMenu，点击 Reorder projects 进入编辑排序态
+        piano.press(forDuration: 1.0)
+        let reorderAction = app.buttons["Reorder projects"]
+        XCTAssertTrue(
+            reorderAction.waitForExistence(timeout: 5),
+            "长按项目行应弹出原生上下文菜单 Reorder projects"
+        )
+        reorderAction.tap()
 
         let done = app.buttons["projects-reorder-done"]
         XCTAssertTrue(
             done.waitForExistence(timeout: 5),
-            "长按项目行后右上角应出现 Done（projects-reorder-done）进入排序编辑态"
+            "进入排序编辑态后右上角应出现 Done（projects-reorder-done）"
         )
         done.tap()
     }

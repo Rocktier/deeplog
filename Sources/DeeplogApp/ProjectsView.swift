@@ -63,25 +63,41 @@ struct ProjectsView: View {
                             }
                         }
                         .contentShape(Rectangle())
-                        .simultaneousGesture(
-                            LongPressGesture(minimumDuration: 0.45)
-                                .onEnded { _ in
-                                    guard !editMode.isEditing else { return }
-                                    withAnimation { editMode = .active }
-                                    Haptics.selectionTick()
-                                }
-                        )
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if app.activeProjects.count > 1, !editMode.isEditing {
+                            Button {
+                                withAnimation { editMode = .active }
+                                Haptics.selectionTick()
+                            } label: {
+                                Label("Reorder projects", systemImage: "arrow.up.arrow.down")
+                            }
+                        }
+                    }
                 }
                 .onMove { from, to in
                     Haptics.selectionTick()
                     Task { await app.moveProject(activeAt: from.first ?? 0, to: to) }
                 }
             } header: {
-                Text("ACTIVE")
+                HStack {
+                    Text("ACTIVE")
+                    Spacer()
+                    if app.activeProjects.count > 1, !editMode.isEditing {
+                        Button("Reorder") {
+                            withAnimation { editMode = .active }
+                            Haptics.selectionTick()
+                        }
+                        .font(.caption.weight(.medium))
+                        .textCase(nil)
+                        .accessibilityIdentifier("projects-reorder-toggle")
+                    }
+                }
             } footer: {
-                Text("Long-press and drag to reorder")
+                if app.activeProjects.count > 1 {
+                    Text("Press and hold a project or tap Reorder to sort")
+                }
             }
 
             if !app.archivedProjects.isEmpty {

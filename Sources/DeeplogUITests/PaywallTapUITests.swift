@@ -40,19 +40,23 @@ final class PaywallTapUITests: XCTestCase {
 
     func testTapBuyButtonProducesFeedback() throws {
         let app = XCUIApplication()
+        // 清理前序 DeeplogTests（TEST_HOST）可能留下的宿主进程状态，确保带参冷启动
+        app.terminate()
         // -uiTestPaywall：开屏直达付费墙（真实产品路径要 8 步，由截图走查看护）
         // -uiTestSkipOnboarding：否则 onboarding sheet 会盖在上面
-        app.launchArguments += ["-uiTestSkipOnboarding", "-uiTestPaywall"]
+        app.launchArguments = ["-uiTestSkipOnboarding", "-uiTestPaywall"]
         print("UITEST-LAUNCH-ARGS:", app.launchArguments)
         app.launch()
 
-        // 兜底：可访问性树显示过引导页压在付费墙上面（run 47248482211）。
-        // 引导页若仍出现就先跳过它——这条测的是购买点击链路，不是 onboarding。
+        // 兜底：若冷启首次仍弹出引导页（Xcode 偶发未送达 launchArguments），重拉一次带参冷启动
         let skip = app.buttons["Skip"]
-        if skip.waitForExistence(timeout: 8) {
-            print("UITEST-NOTE: onboarding still visible; tapping Skip")
-            skip.tap()
-            _ = app.buttons["Continue"].waitForExistence(timeout: 2)
+        if skip.waitForExistence(timeout: 6) {
+            print("UITEST-NOTE: onboarding still visible on launch 1; relaunching with args")
+            app.terminate()
+            app.launch()
+            if skip.waitForExistence(timeout: 4) {
+                skip.tap()
+            }
         }
 
         // 1 · 付费墙必须在，按钮必须可点

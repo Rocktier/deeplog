@@ -3,9 +3,10 @@
 ## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 CI 验证）
 
 ### 修复内容
-- **定位 `47366287661` 与 `47470031666` 根因**：
+- **定位 `47366287661` 与 `47471498771` 根因**：
   1. `withTaskGroup` 结构化并发会死等所有子任务退出，导致对 StoreKit XPC 的超时包装形同虚设；改为非结构化 `Task` + `TimeoutResumeGate` 硬超时（`EntitlementSource.swift` 15s、`StoreManager.fetchProduct` 6s），并解耦 `DeeplogApp` 首屏弹窗对 StoreKit 的阻塞。
-  2. `SimulatorCoverageUITests` 中杀进程计时恢复已通过；`testLongPressEntersReorderMode` 抓出真 Bug——`ProjectsView` 的 `NavigationLink` 吞掉了外层 `.onLongPressGesture`。改为 `Button` + `.navigationDestination(item:)` + `.simultaneousGesture(LongPressGesture(minimumDuration: 0.45))` 并保留 `ProjectDetailView` 导航标题兼容走查锚点。
+  2. `PaywallTapUITests` 日志实锤 `Skip` 在 `-uiTestSkipOnboarding` 下仍首次弹出（紧接 `DeeplogTests` `TEST_HOST` 后首启未带入参数）：改用先 `terminate()` 再冷启，若首启仍见 `Skip` 则重拉一次确保带参启动。
+  3. `SimulatorCoverageUITests` 中杀进程计时恢复已通过（`testKillAndRelaunchPreservesRunningTimer` 35.7s 绿）；长按排序在 `List` `.onMove` 下被系统 `UICollectionView` 拖拽手势拦截——改为原生 `.contextMenu`（「Reorder projects」）+ `ACTIVE` section header 克制 `Reorder` 按钮，既可靠触发编辑排序态又保留 `ProjectDetailView` 导航标题兼容走查锚点。
 - **`.github/workflows/ci.yml`**：`storekit-live` 拆分 `build-for-testing` 与 `test-without-building`（各自 25 分钟预算）。
 
 ---
