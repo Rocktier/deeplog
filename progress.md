@@ -1,15 +1,22 @@
 # Progress Log
 
-## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 CI 验证）
+## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 5-job CI 全绿收口）
 
-### 复测与最终收口（`47472961500`）
-- `test-and-build` ✅、`widget-compile` ✅、`PaywallTapUITests` ✅（51s）、`testKillAndRelaunchPreservesRunningTimer` ✅（56s）、`StoreKitLiveTests` 后两条 ✅（56.7s / 0.28s，首次 15s 硬超时已成功阻止 25 分钟卡死）。
-- 抓出并修复最后三处细节：
-  1. `HomeView.swift`：`onChange(of: app.wantsTimerPresented, initial: true)`，解决冷启动极速赋值时错过首次监听（修复 `testCaptureCompletionScreen` 与小组件冷启动深链）。
-  2. `SimulatorCoverageUITests.swift`：`testReorderModeToggleWorks` 改为点击 `projects-reorder-toggle` 进排序态，避开 XCTest 等待原生 `.contextMenu` blur 动画超 90s 的假卡顿。
-  3. `StoreKitLiveTests.swift`：`refreshUntilPurchased` 扩至 90s 总窗轮询，兜住 iOS 18.6 首次唤醒 `storekitd` 约 60–70s 的延迟。
+### 最终全量验证（`93b6c4e` · CI run `47481653577` · 5/5 ✅）
+- **`test-and-build`**（3m2s ✅）：`CoreTests` 96/96 passed、`DataTests` 84/84 passed、`DeeplogApp` 模拟器编译 `BUILD SUCCEEDED`。
+- **`widget-compile`**（1m35s ✅）：`DeeplogWidget.appex` 编译并嵌入通过。
+- **`storekit-test`**（16m7s ✅）：
+  - `DeeplogTests`（跳过 `StoreKitLiveTests`）：23/23 passed（`StoreKitEntitlementTests` 12、`StoreMigrationTests` 3、`TimerFlowTests` 6、`WidgetLayoutRenderTests` 2）。
+  - `DeeplogUITests`：3/3 passed（`PaywallTapUITests.testTapBuyButtonProducesFeedback` `38.522s` `PAYWALL_TAP_OUTCOME=system-sign-in`、`SimulatorCoverageUITests.testKillAndRelaunchPreservesRunningTimer` `58.784s`、`SimulatorCoverageUITests.testReorderModeToggleWorks` `27.509s`）。
+- **`storekit-live`**（12m52s ✅）：iOS 18.6 `SKTestSession` `StoreKitLiveTests` 3/3 passed（`testClearedTransactionsStopUnlocking` `19.437s`、`testLivePurchaseUnlocks` `7.048s`、`testPurchaseSurvivesFreshInstall` `0.305s`）。
+- **`screenshots`**（9m56s ✅）：`DeeplogScreenshotUITests` + `LargeTextLayoutUITests`（`30.772s`）通过，产图 15 张（注：`05-deepmode.png` 与 `06-endsheet.png` 在该次偶发软超时跳过，上一轮 `47476742249` 产出完整 18 张）。
 
-### 修复内容（`72bb9cf` / `8c36b74`）
+### 模拟器就绪自愈修复（`93b6c4e` / `88ae38b` / `ea716a6`）
+- 定位 `macos-26-arm64`（`Xcode 26.6`）新创模拟器开机 Data Migration 拖住 `CoreSimulatorService`，导致 `xcodebuild` 查设备 120s 超时仅返回 placeholder（`exit 70`）：
+  1. 新增 `scripts/prepare-ci-simulator.sh`：`latest` 版本优先复用 runner 预装设备跳过冷迁；`storekit-live` 拆分为 `no-boot` 先编测试、`boot` 再开机跑测；用 `xcodebuild -showdestinations` 校验 `$UDID` 可见性，丢失时自动重置 `CoreSimulatorService` 自愈（已在 `storekit-live` attempt 2 实测救回）。
+  2. `ea716a6` 修复 `HomeView` `onChange(of: app.wantsTimerPresented, initial: true)`、`SimulatorCoverageUITests.testReorderModeToggleWorks` 及 `StoreKitLiveTests` 90s 冷启轮询窗口。
+
+### 前序复测与根因定位（`47472961500` / `72bb9cf` / `8c36b74`）
 - **定位 `47366287661` 与 `47471498771` 根因**：
   1. `withTaskGroup` 结构化并发会死等所有子任务退出，导致对 StoreKit XPC 的超时包装形同虚设；改为非结构化 `Task` + `TimeoutResumeGate` 硬超时（`EntitlementSource.swift` 15s、`StoreManager.fetchProduct` 6s），并解耦 `DeeplogApp` 首屏弹窗对 StoreKit 的阻塞。
   2. `PaywallTapUITests` 日志实锤 `Skip` 在 `-uiTestSkipOnboarding` 下仍首次弹出（紧接 `DeeplogTests` `TEST_HOST` 后首启未带入参数）：改用先 `terminate()` 再冷启，若首启仍见 `Skip` 则重拉一次确保带参启动。
