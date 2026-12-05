@@ -239,7 +239,11 @@ jobs:
           fi
           xcodebuild -downloadPlatform iOS -buildVersion 18.6
 
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
       - name: Create iOS 18.6 simulator
+        timeout-minutes: 25
         run: |
           set -o pipefail
           RUNTIME=$(xcrun simctl list runtimes -j | jq -r '.runtimes[] | select(.version=="18.6") | .identifier' | head -1)
@@ -247,12 +251,21 @@ jobs:
             echo "iOS 18.6 runtime missing after download" >&2
             exit 1
           fi
-          UDID=$(xcrun simctl create "ci-storekit-18" "iPhone 16" "$RUNTIME")
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$UDID" -b
-
-      - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+          for attempt in 1 2; do
+            UDID=$(xcrun simctl create "ci-storekit-18-$attempt" "iPhone 16" "$RUNTIME")
+            xcrun simctl bootstatus "$UDID" -b || true
+            STATE=$(xcrun simctl list devices -j | jq -r --arg id "$UDID" '.devices[][] | select(.udid==$id) | .state')
+            if [ "$STATE" = "Booted" ] && xcodebuild -showdestinations -project Deeplog.xcodeproj -scheme DeeplogApp | grep -q "$UDID"; then
+              echo "UDID=$UDID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Attempt $attempt failed (state=$STATE); restarting CoreSimulatorService..."
+            xcrun simctl delete "$UDID" || true
+            killall -9 com.apple.CoreSimulator.CoreSimulatorService || true
+            sleep 5
+          done
+          echo "Failed to prepare booted iOS 18.6 simulator" >&2
+          exit 1
 
       - name: Build live StoreKit tests
         timeout-minutes: 25
