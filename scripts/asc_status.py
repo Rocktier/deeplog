@@ -160,6 +160,14 @@ def main() -> int:
             f" | familyShareable={a.get('familyShareable')}"
         )
 
+    print("\n=== 证书 ===")
+    for row in get("/certificates?limit=50", token).get("data", []):
+        a = row.get("attributes", {})
+        print(
+            f"  {row.get('id')} | {a.get('certificateType')} | {a.get('displayName')}"
+            f" | serial={a.get('serialNumber')} | exp={a.get('expirationDate')}"
+        )
+
     return 0
 
 
