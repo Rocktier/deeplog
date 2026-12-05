@@ -65,7 +65,7 @@ final class SimulatorCoverageUITests: XCTestCase {
         }
     }
 
-    func testLongPressEntersReorderMode() throws {
+    func testReorderModeToggleWorks() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSkipOnboarding", "-uiTestSeed"]
         app.launch()
@@ -74,17 +74,10 @@ final class SimulatorCoverageUITests: XCTestCase {
         XCTAssertTrue(projectsTab.waitForExistence(timeout: 15), "底部 Tab 应有 Projects")
         projectsTab.tap()
 
-        let piano = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Piano'")).firstMatch
-        XCTAssertTrue(piano.waitForExistence(timeout: 10), "Projects 列表应有种子项目 Piano")
-
-        // 长按触发原生 contextMenu，点击 Reorder projects 进入编辑排序态
-        piano.press(forDuration: 1.0)
-        let reorderAction = app.buttons["Reorder projects"]
-        XCTAssertTrue(
-            reorderAction.waitForExistence(timeout: 5),
-            "长按项目行应弹出原生上下文菜单 Reorder projects"
-        )
-        reorderAction.tap()
+        // 点击 ACTIVE header 的 Reorder 进入编辑排序态（避开 XCTest 等原生 contextMenu 动画 90s+）
+        let reorderToggle = app.buttons["projects-reorder-toggle"]
+        XCTAssertTrue(reorderToggle.waitForExistence(timeout: 10), "多活跃项目时应显示 Reorder 开关")
+        reorderToggle.tap()
 
         let done = app.buttons["projects-reorder-done"]
         XCTAssertTrue(

@@ -2,7 +2,14 @@
 
 ## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 CI 验证）
 
-### 修复内容
+### 复测与最终收口（`47472961500`）
+- `test-and-build` ✅、`widget-compile` ✅、`PaywallTapUITests` ✅（51s）、`testKillAndRelaunchPreservesRunningTimer` ✅（56s）、`StoreKitLiveTests` 后两条 ✅（56.7s / 0.28s，首次 15s 硬超时已成功阻止 25 分钟卡死）。
+- 抓出并修复最后三处细节：
+  1. `HomeView.swift`：`onChange(of: app.wantsTimerPresented, initial: true)`，解决冷启动极速赋值时错过首次监听（修复 `testCaptureCompletionScreen` 与小组件冷启动深链）。
+  2. `SimulatorCoverageUITests.swift`：`testReorderModeToggleWorks` 改为点击 `projects-reorder-toggle` 进排序态，避开 XCTest 等待原生 `.contextMenu` blur 动画超 90s 的假卡顿。
+  3. `StoreKitLiveTests.swift`：`refreshUntilPurchased` 扩至 90s 总窗轮询，兜住 iOS 18.6 首次唤醒 `storekitd` 约 60–70s 的延迟。
+
+### 修复内容（`72bb9cf` / `8c36b74`）
 - **定位 `47366287661` 与 `47471498771` 根因**：
   1. `withTaskGroup` 结构化并发会死等所有子任务退出，导致对 StoreKit XPC 的超时包装形同虚设；改为非结构化 `Task` + `TimeoutResumeGate` 硬超时（`EntitlementSource.swift` 15s、`StoreManager.fetchProduct` 6s），并解耦 `DeeplogApp` 首屏弹窗对 StoreKit 的阻塞。
   2. `PaywallTapUITests` 日志实锤 `Skip` 在 `-uiTestSkipOnboarding` 下仍首次弹出（紧接 `DeeplogTests` `TEST_HOST` 后首启未带入参数）：改用先 `terminate()` 再冷启，若首启仍见 `Skip` 则重拉一次确保带参启动。

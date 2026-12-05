@@ -41,8 +41,9 @@ struct HomeView: View {
             TimerView()
                 .modifier(DynamicTypeOverride())
         }
-        // 小组件「Start」深链进来：会话已在 AppModel 起好，这里只负责把计时页顶上来
-        .onChange(of: app.wantsTimerPresented) { _, wants in
+        // 小组件「Start」深链与 -uiTestCompletion 进来：若在 HomeView 首次挂载前即已置 true，
+        // 必须加 initial: true，否则会错过初始赋值。
+        .onChange(of: app.wantsTimerPresented, initial: true) { _, wants in
             if wants {
                 timerPresented = true
                 app.wantsTimerPresented = false

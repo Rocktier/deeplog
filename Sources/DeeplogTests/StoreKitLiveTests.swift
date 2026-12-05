@@ -75,12 +75,13 @@ final class StoreKitLiveTests: XCTestCase {
         XCTAssertEqual(fresh.state, .purchased, "重装后靠 StoreKit 记录恢复解锁")
     }
 
-    /// 首次唤醒 storekitd 后交易入列偶发延迟，短轮询最多 3 次。
+    /// 首次唤醒 storekitd 后交易入列在冷启动时可能需 60–75 秒，用 90 秒总窗轮询兜底。
     private func refreshUntilPurchased(_ manager: StoreManager) async {
-        for _ in 0..<3 {
+        let deadline = Date().addingTimeInterval(90)
+        while Date() < deadline {
             await manager.refreshEntitlement()
             if manager.state == .purchased { return }
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
         }
     }
 }
