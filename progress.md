@@ -1,5 +1,13 @@
 # Progress Log
 
+## Session: 2026-12-05（下午 · 1.3 打包上传与 ASC 提审收口 · WAITING_FOR_REVIEW）
+- 版本号改动 `3087d78`（`project.yml` → `1.3` + `appstore-copy.md` 1.3 What's New + `release-1.3-checklist.md`）通过 `ci.yml` run `47498947346`（`test-and-build` 3m30s / `widget-compile` 1m37s / `storekit-test` 15m56s）。
+- 首次 `release.yml`（`47500418222`）因账号 `Created via API` `DEVELOPMENT` 证书达上限（10 张孤儿证书）失败；通过 `ego-browser` 在 Apple Developer Portal 逐一吊销全部 10 张旧 API 开发证书（保留个人 3 张与托管分发证），重跑 `release.yml`（`47501956420`）成功上传 `build 6`。
+- 通过 `ego-browser` 在 ASC 建 `1.3` 版本页、填写 `en-US` 1.3 What's New（650 字）、选 `build 6` 并提交审核（沿用 `AFTER_APPROVAL` 与现有 6.9" 截图）。
+- `asc-status.yml`（`47502735125`）复核：**`1.3 | IOS | WAITING_FOR_REVIEW | releaseType=AFTER_APPROVAL`**、`build 6 | VALID`、`com.rocktier.deeplog.pro | APPROVED`。
+
+---
+
 ## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 5-job CI 全绿收口）
 
 ### 最终全量验证（`93b6c4e` · CI run `47481653577` · 5/5 ✅）

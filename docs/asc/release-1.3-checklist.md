@@ -1,7 +1,8 @@
 # Deeplog 1.3 提审清单
 
-> 创建于 2026-12-05。基于 `93b6c4e` 全量 5-job CI 绿灯（run `47481653577`）切入发版。
-> 上一版本 1.2 已 `READY_FOR_SALE`，build 已用到 5，1.3 从 **build 6** 起。
+> 创建于 2026-12-05。**1.3 已于 2026-12-05 17:09 提审成功**：ASC API run `47502735125`
+> 确认 `1.3 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`，`build 6 VALID`，IAP `APPROVED`。
+> 发布打包经 `release.yml` run `47501956420` 完成；此前版本号改动 CI run `47498947346` 全绿。
 
 ---
 
@@ -10,11 +11,12 @@
 | 项 | 值 | 状态 |
 |---|---|---|
 | `CFBundleShortVersionString` | `1.3` | ✅ 已改（`project.yml:71`） |
-| `CFBundleVersion`（build） | **6** | ⬜ ASC 现有 build 1–5（1.2 用 5），1.3 从 6 起 |
+| `CFBundleVersion`（build） | **6** | ✅ 已上传并 `VALID`（run `47501956420`） |
 | 基线 CI | `47481653577` 5-job 全绿（Core 96 / Data 84 / StoreKit 23 / UI 3 / Live 3 / Widget 编译 / 截图走查） | ✅ |
-| 版本号改动后 CI | `project.yml` 修改后重跑验证工程生成与编译/测试 | ⬜ |
+| 版本号改动后 CI | `3087d78` 的 `47498947346` 三 job 全绿（`test-and-build` / `widget-compile` / `storekit-test`） | ✅ |
 | IAP | `com.rocktier.deeplog.pro` 已 `APPROVED` | ✅ |
 | 商店截图 | 沿用 1.2 已上传的 10 张 1320×2868（6.9" 大屏槽位） | ✅ |
+| ASC 提交状态 | `1.3 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`（`47502735125`） | ✅ |
 
 ---
 
