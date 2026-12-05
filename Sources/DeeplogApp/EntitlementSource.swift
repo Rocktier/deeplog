@@ -33,18 +33,32 @@ protocol EntitlementSource: Sendable {
 }
 
 /// 生产实现：StoreKit 2 当前有效的交易。
+/// 加 15 秒超时兜底：iOS 18.6 模拟器冷启动 storekitd 时偶发在枚举边界永久挂起，
+/// 正常场景毫秒级返回，超时后及时退出避免拖死启动与测试进程。
 struct StoreKitEntitlementSource: EntitlementSource {
     func currentEntitlements() async -> [EntitlementRecord] {
-        var records: [EntitlementRecord] = []
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            records.append(
-                EntitlementRecord(
-                    productID: transaction.productID,
-                    isRevoked: transaction.revocationDate != nil
-                )
-            )
+        await withTaskGroup(of: [EntitlementRecord]?.self) { group in
+            group.addTask {
+                var records: [EntitlementRecord] = []
+                for await result in Transaction.currentEntitlements {
+                    if Task.isCancelled { break }
+                    guard case .verified(let transaction) = result else { continue }
+                    records.append(
+                        EntitlementRecord(
+                            productID: transaction.productID,
+                            isRevoked: transaction.revocationDate != nil
+                        )
+                    )
+                }
+                return records
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? []
         }
-        return records
     }
 }

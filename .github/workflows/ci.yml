@@ -254,20 +254,31 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
+      - name: Build live StoreKit tests
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            2>&1 | tee build-live-storekit.log | tail -60
+
       - name: Run live StoreKit tests
         timeout-minutes: 25
         run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,id=$UDID" \
             -only-testing:DeeplogTests/StoreKitLiveTests \
+            -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 300 \
-            -maximum-test-execution-time-allowance 360 \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
             -resultBundlePath StoreKitLive.xcresult \
-            2>&1 | tee live-storekit.log | tail -80
+            2>&1 | tee live-storekit.log
 
       - name: Upload live StoreKit results
         if: always()

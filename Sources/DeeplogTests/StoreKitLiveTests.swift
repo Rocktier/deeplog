@@ -39,7 +39,7 @@ final class StoreKitLiveTests: XCTestCase {
         XCTAssertFalse(manager.state == .purchased, "新装不应已解锁")
 
         try await session.buyProduct(identifier: StoreManager.productID)
-        await manager.refreshEntitlement()
+        await refreshUntilPurchased(manager)
 
         XCTAssertEqual(manager.state, .purchased, "真实购买后必须解锁")
         XCTAssertTrue(manager.isUnlocked)
@@ -52,7 +52,7 @@ final class StoreKitLiveTests: XCTestCase {
         print("LIVE-STEP: buy")
         try await session.buyProduct(identifier: StoreManager.productID)
         print("LIVE-STEP: refresh after buy")
-        await manager.refreshEntitlement()
+        await refreshUntilPurchased(manager)
         XCTAssertEqual(manager.state, .purchased)
 
         // 撤销/退款之后 StoreKit 不再交这条记录：本地任何标记都不该继续放行
@@ -71,7 +71,16 @@ final class StoreKitLiveTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: "firstLaunchDate")
         let fresh = StoreManager()
         await fresh.configure(loadProduct: false)
-        await fresh.refreshEntitlement()
+        await refreshUntilPurchased(fresh)
         XCTAssertEqual(fresh.state, .purchased, "重装后靠 StoreKit 记录恢复解锁")
+    }
+
+    /// 首次唤醒 storekitd 后交易入列偶发延迟，短轮询最多 3 次。
+    private func refreshUntilPurchased(_ manager: StoreManager) async {
+        for _ in 0..<3 {
+            await manager.refreshEntitlement()
+            if manager.state == .purchased { return }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
     }
 }

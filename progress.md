@@ -1,5 +1,15 @@
 # Progress Log
 
+## Session: 2026-12-05（上午 · 根治 storekit-live 超时 + 全量 CI 验证）
+
+### 修复内容
+- **定位 `47366287661` `storekit-live` 超时**：iOS 18.6 编译 + 模拟器冷启动占用约 15 分钟，叠加首个用例 `Transaction.currentEntitlements` 首次唤醒 `storekitd` 阻塞超 5 分钟，耗尽 25 分钟 step 预算。
+- **`EntitlementSource.swift`**：`StoreKitEntitlementSource.currentEntitlements()` 新增 `withTaskGroup` 15 秒超时兜底，正常毫秒级返回，冷启动挂起时及时退出。
+- **`StoreKitLiveTests.swift`**：新增 `refreshUntilPurchased` 短轮询，抗首次入列延迟。
+- **`.github/workflows/ci.yml`**：`storekit-live` 拆分 `build-for-testing` 与 `test-without-building`（各自 25 分钟预算，不再由编译吃掉测试时限）。
+
+---
+
 ## Session: 2026-12-04（晚 · 修两处 StoreKit CI 阻塞 + 模拟器替代真机测试补全）
 
 ### 根因定位与修复（`47283917517` / `47283920615` 两处红灯）
