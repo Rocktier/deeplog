@@ -49,13 +49,7 @@ jobs:
         run: xcodegen generate --spec project.yml
 
       - name: Create iOS simulator
-        run: |
-          xcrun simctl list runtimes
-          RUNTIME_ID=$(xcrun simctl list runtimes -j | jq -r '.runtimes | map(select(.identifier | test("SimRuntime[.]iOS-"))) | sort_by(.version) | last | .identifier')
-          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 Pro Max (" | sed 's/.*(//; s/)//')
-          UDID=$(xcrun simctl create "ci-iphone" "$DEVICE_TYPE" "$RUNTIME_ID")
-          xcrun simctl bootstatus "$UDID" -b
-          echo "SIM_NAME=ci-iphone" >> "$GITHUB_ENV"
+        run: scripts/prepare-ci-simulator.sh latest ci-iphone "iPhone 17 Pro Max" boot
 
       - name: Run UI screenshot walkthrough
         run: |
@@ -69,7 +63,7 @@ jobs:
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
-            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -resultBundlePath TestResults.xcresult \
             -only-testing:DeeplogUITests/DeeplogScreenshotUITests \
             -only-testing:DeeplogUITests/LargeTextLayoutUITests \
@@ -120,15 +114,7 @@ jobs:
         run: xcodegen generate --spec project.yml
 
       - name: Create iOS simulator
-        run: |
-          RUNTIME_ID=$(xcrun simctl list runtimes -j | jq -r '.runtimes | map(select(.identifier | test("SimRuntime[.]iOS-"))) | sort_by(.version) | last | .identifier')
-          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "iPhone 17 Pro Max (" | sed 's/.*(//; s/)//')
-          # 兜底：runner 镜像换代后机型名可能变，取最后一个 iPhone 机型
-          [ -z "$DEVICE_TYPE" ] && DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.name | test("^iPhone"))] | last | .identifier')
-          echo "runtime=$RUNTIME_ID device=$DEVICE_TYPE"
-          UDID=$(xcrun simctl create "ci-storekit" "$DEVICE_TYPE" "$RUNTIME_ID")
-          xcrun simctl bootstatus "$UDID" -b
-          echo "SIM_NAME=ci-storekit" >> "$GITHUB_ENV"
+        run: scripts/prepare-ci-simulator.sh latest ci-storekit "iPhone 17 Pro Max" boot
 
       - name: Run StoreKit entitlement tests
         # 25 而不是 15：1.2 之后这里多了三尺寸组件的 ImageRenderer 渲染，
@@ -142,7 +128,7 @@ jobs:
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
-            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -only-testing:DeeplogTests \
             -skip-testing:DeeplogTests/StoreKitLiveTests \
             -test-timeouts-enabled YES \
@@ -162,7 +148,7 @@ jobs:
           xcodebuild test \
             -project Deeplog.xcodeproj \
             -scheme DeeplogApp \
-            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -destination "platform=iOS Simulator,id=$UDID" \
             -only-testing:DeeplogUITests/PaywallTapUITests \
             -only-testing:DeeplogUITests/SimulatorCoverageUITests \
             -test-timeouts-enabled YES \
@@ -242,30 +228,8 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
-      - name: Create iOS 18.6 simulator
-        timeout-minutes: 25
-        run: |
-          set -o pipefail
-          RUNTIME=$(xcrun simctl list runtimes -j | jq -r '.runtimes[] | select(.version=="18.6") | .identifier' | head -1)
-          if [ -z "$RUNTIME" ]; then
-            echo "iOS 18.6 runtime missing after download" >&2
-            exit 1
-          fi
-          for attempt in 1 2; do
-            UDID=$(xcrun simctl create "ci-storekit-18-$attempt" "iPhone 16" "$RUNTIME")
-            xcrun simctl bootstatus "$UDID" -b || true
-            STATE=$(xcrun simctl list devices -j | jq -r --arg id "$UDID" '.devices[][] | select(.udid==$id) | .state')
-            if [ "$STATE" = "Booted" ] && xcodebuild -showdestinations -project Deeplog.xcodeproj -scheme DeeplogApp | grep -q "$UDID"; then
-              echo "UDID=$UDID" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "Attempt $attempt failed (state=$STATE); restarting CoreSimulatorService..."
-            xcrun simctl delete "$UDID" || true
-            killall -9 com.apple.CoreSimulator.CoreSimulatorService || true
-            sleep 5
-          done
-          echo "Failed to prepare booted iOS 18.6 simulator" >&2
-          exit 1
+      - name: Prepare iOS 18.6 simulator (no-boot)
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" no-boot
 
       - name: Build live StoreKit tests
         timeout-minutes: 25
@@ -276,6 +240,10 @@ jobs:
             -scheme DeeplogApp \
             -destination "platform=iOS Simulator,id=$UDID" \
             2>&1 | tee build-live-storekit.log | tail -60
+
+      - name: Boot iOS 18.6 simulator
+        timeout-minutes: 25
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" boot
 
       - name: Run live StoreKit tests
         timeout-minutes: 25
