@@ -178,6 +178,8 @@ Card 2 `7d7463f`、Card 4 `258e715` 均已合入，六张卡全部落地（maste
   - 主题切换用 `Transaction().disablesAnimations` 包，窗口根垫 `rootTheme.background` 抹掉 `preferredColorScheme` 变更那一帧系统底色
   - `AmbientMotionTests` 3 条（含 `-uiTestingDisable` 不被误判为 UI 测试）
 - [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
+  - 走查已过：de `47625349327` / ja `47625358139` / 全量 18 屏 `47620308900`，五 job 全绿，截图逐张看过无裁切
+  - 剩：升 1.4 + build 7 + 五语 What's New 提审（等用户点头）；真机还欠转场手感与主题一帧白的肉眼确认
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）

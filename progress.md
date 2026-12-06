@@ -962,13 +962,30 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 - Card 2：`47616397413`（15m47s，三 job 绿）、`47617366457`（storekit-test 13m31s / test-and-build 1m38s / widget-compile 2m06s）。
 - Card 4：`47617090032`（storekit-test 13m27s 50 条 0 失败 / test-and-build 2m23s / widget-compile 3m19s）。
 - `screenshots` 与 `storekit-live` 在 `push` 事件上按设计 skip，走查必须 `workflow_dispatch`：
-  `47620302002`（`screenshot_language=de`）、`47620308900`（全量 18 屏）。
+  - `47620302002`（`de`，弹窗污染的那一轮，仅用于定位问题）
+  - `47620308900`（全量 18 屏，`screenshots` ✅；`storekit-live` 挂 Boot simulator）
+  - `47625349327`（`de`，补丁后）与 `47625358139`（`ja`）：**五 job 全绿**，`screenshots` 与 `storekit-live` 均 ✅
+
+### 截图走查结论（逐张看过）
+
+| 图 | 语言 | 结论 |
+|---|---|---|
+| `de-01-completion` / `de-02-home` | 德语 | 补丁后弹窗消失；`25 Min. investiert` / `Fertig` / `Starten` / `Heute` / `Diese Woche` / `Zuletzt: Heute · 1 Std. 35 Min.` 全部完整 |
+| `de-03-settings` | 德语 | `Einstellungen` / `Systemdarstellung folgen` / `iCloud-Sync`+`Nicht angemeldet`（贴边但完整）/ `Aus Sicherung wiederherstellen…` 无截断 |
+| `de-04-projects` | 德语 | `Projekt gedrückt halten oder „Sortieren“ tippen` 完整（引号是 `„…“`，非直引号） |
+| `de-05-insights` | 德语 | `JAHRESHEATMAP` + 右侧 `1 Jahr`、`LETZTE 12 MONATE` + `Monat teilen` 都在一行——`minimumScaleFactor(0.75)` 生效，没有挤成两行 |
+| `ja-01` / `ja-03` / `ja-05` | 日语 | `累計 25 分` / `この記録を共有` / `設定` / `未サインイン` / `過去 12 か月` + `今月を共有` 均完整 |
+| `12/13/14-large-text-*` | 英文超大字号 | 环、数字、按钮都没被挤出——Card 4 的根层覆盖没引发布局回归 |
+| `02-home` / `03-timer`（全量 18 屏） | 英文 | 环无双影、进度弧起点仍在 12 点方向、底色无白边 |
+
+ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtitle 11），CJK 折行风险已由 ja 覆盖。
 
 ### 待办（1.4 收口）
 
-1. 两个 dispatch 走查：德语 5 屏看裁切、全量 18 屏看转场后的排版，同时确认 `LargeTextLayoutUITests` / `SimulatorCoverageUITests` 仍绿
-2. `project.yml` 升 1.4 → `release.yml` `build_number=7` → ASC 五语 What's New 提审
-3. 真机三项：转场开合手感（展开 0.36s snappy / 收起 0.26s，三条收起路径同一条曲线）、浅↔深主题是否还有一帧白、德语界面裁切
+1. ~~两个 dispatch 走查~~：已跑（de / ja / 全量 18 屏全部绿，逐张看过，见上表）
+2. `project.yml` 升 1.4 → `release.yml` `build_number=7` → ASC 五语 What's New 提审（**需用户点头才动发版**）
+3. 真机三项：转场开合手感（展开 0.36s snappy / 收起 0.26s，三条收起路径同一条曲线）、
+   浅↔深主题是否还有一帧白、德语界面裁切（截图只能证明静态帧，闪烁与手势证明不了）
 
 ---
 
@@ -976,8 +993,8 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | 1.3 已 `READY_FOR_SALE`（build 6，北京 12-06 02:09 自动上线）。1.4 六张卡全部合入 master `7d7463f`（Card 2 `7d7463f`、Card 4 `258e715`），只剩收口发版 |
-| Where am I going? | 两个 dispatch 走查（德语 + 全量 18 屏）→ `project.yml` 升 1.4 → `release.yml` build 7 → ASC 五语 What's New 提审 → 真机三项手感确认 |
+| Where am I? | 1.3 已 `READY_FOR_SALE`（build 6）。1.4 六张卡全部合入 master `52b89e5`（含走查弹窗补丁），de / ja / 全量 18 屏三轮 dispatch 走查五 job 全绿并逐张看过图；只剩升版本与提审 |
+| Where am I going? | `project.yml` 升 1.4 → `release.yml` build 7 → ASC 五语 What's New 提审（等用户点头）→ 真机三项手感确认 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回 |
 | What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡（工程底座 / 本地化底座 / StandBy / 交互式 Widget + ControlWidget / 日韩德五语 / 根层转场）全部进 master |

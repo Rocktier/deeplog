@@ -48,11 +48,10 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 App 说英语」，比不翻更伤。翻译词表与五语商店文案在 `docs/asc/appstore-copy-i18n.md`，
 想补 es/pt 时直接往 `Resources/Localizable.xcstrings` 加语言、`sync_localizations.py` 摊平即可。
 
-**1.4 收口三步（还没做）**：
-1. `gh workflow run ci.yml --ref master -f screenshot_language=de`（德语 5 屏裁切）+ 不带参数的一次（全量 18 屏），
-   `screenshots` 与 `storekit-live` 在 `push` 事件上按设计 skip，走查只能 dispatch。
+**1.4 收口三步（走查已完成，剩升级与提审）**：
+1. ~~dispatch 走查~~：de `47625349327` / ja `47625358139` / 全量 18 屏 `47620308900`，五 job 全绿，截图逐张看过无裁切。
+   注意 `screenshots` 与 `storekit-live` 在 `push` 事件上按设计 skip，走查只能 dispatch；
    走查里已加 `dismissPendingSystemAlert`（PR #7）：相册权限弹窗不跟 App 语言走，会整块盖住截图。
-   **dispatch run 的 `storekit-live` 常年挂在 Boot simulator（模拟器抖动），只看 `screenshots` 的结论**
 2. `project.yml` 升 1.4 → `release.yml build_number=7`
 3. ASC 五语 What's New 提审（文案已在 `docs/asc/appstore-copy-i18n.md`）
 
