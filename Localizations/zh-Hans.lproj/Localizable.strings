@@ -247,6 +247,7 @@
 "e.g. 100" = "例如：100";
 "e.g. Piano" = "例如：钢琴";
 "finishing the session" = "结束计时";
+"h today" = "小时";
 "hours total" = "小时累计";
 "iCloud Sync" = "iCloud 同步";
 "iOS doesn't allow apps to lock the device, so Deep Mode is honest: leaving the app marks the session interrupted — no punishment." = "iOS 不允许 App 锁定设备，所以深度模式是诚实的：离开 App 会把这次记录标记为中断 —— 不惩罚。";

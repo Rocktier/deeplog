@@ -29,7 +29,9 @@ if ! xcrun xcresulttool export attachments --path "$BUNDLE" --output-path "$OUT"
 fi
 
 # 导出出来的文件名是编号，manifest.json 里才有挂附件时起的名字
-# （widget-small / widget-medium / widget-large / widget-medium-empty）。
+# （widget-small / widget-medium / widget-large / widget-medium-empty，
+#  以及 1.4 的 StandBy 与锁屏卡片：widget-standby / widget-standby-accented /
+#  widget-lockscreen / widget-glance-standby）。
 # 注意 xcresulttool 会在语义名后面再拼 `_0_<UUID>`，这里一并剥掉。
 python3 - "$OUT" <<'PY'
 import json
