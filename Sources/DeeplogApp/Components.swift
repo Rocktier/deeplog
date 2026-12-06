@@ -267,7 +267,9 @@ struct ThemeChip: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Theme \(theme.name)")
+        // 用 Text 重载（LocalizedStringKey）而不是字符串字面量：
+        // accessibilityLabel(String) 是不查表的原文直出，读屏会一直读英文。
+        .accessibilityLabel(Text("Theme \(theme.name)"))
     }
 }
 

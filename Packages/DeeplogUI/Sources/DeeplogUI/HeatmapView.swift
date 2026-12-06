@@ -72,6 +72,7 @@ public struct HeatmapView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Practice heatmap for the last \(days) days")
+        // 显式 Text 重载：字符串重载是原文直出，读屏不会查表
+        .accessibilityLabel(Text("Practice heatmap for the last \(days) days"))
     }
 }

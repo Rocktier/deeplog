@@ -130,7 +130,7 @@ struct SharePosterSheet: View {
                             .aspectRatio(contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 18))
                             .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
-                            .accessibilityLabel("Practice poster preview")
+                            .accessibilityLabel(Text("Practice poster preview"))
 
                         if let milestoneLine {
                             Text(milestoneLine)
@@ -157,7 +157,7 @@ struct SharePosterSheet: View {
                                 Button {
                                     saveToPhotos(image)
                                 } label: {
-                                    Label(saveState == .saved ? "Saved" : "Save", systemImage: saveState == .saved ? "checkmark" : "square.and.arrow.down")
+                                    Label(saveState == .saved ? LocalizedStringKey("Saved") : LocalizedStringKey("Save"), systemImage: saveState == .saved ? "checkmark" : "square.and.arrow.down")
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.bordered)

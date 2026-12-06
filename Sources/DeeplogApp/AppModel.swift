@@ -73,7 +73,7 @@ final class AppModel {
             projects = try await projectRepository.allProjects()
             sessions = try await sessionRepository.allSessions()
         } catch {
-            setLastError(error, context: "加载数据")
+            setLastError(error, context: String(localized: "loading your data"))
         }
         now = Date()
         autoFinishDeepModeIfNeeded()
@@ -300,7 +300,7 @@ final class AppModel {
         do {
             try await projectRepository.save(project: project)
         } catch {
-            setLastError(error, context: "保存项目")
+            setLastError(error, context: String(localized: "saving the project"))
         }
         projects.append(project)
         return true
@@ -310,7 +310,7 @@ final class AppModel {
         do {
             try await projectRepository.save(project: project)
         } catch {
-            setLastError(error, context: "保存项目")
+            setLastError(error, context: String(localized: "saving the project"))
         }
         replace(project)
         updateWidgetSnapshot()
@@ -348,7 +348,7 @@ final class AppModel {
             do {
                 try await sessionRepository.save(session: session)
             } catch {
-                setLastError(error, context: "结束旧会话")
+                setLastError(error, context: String(localized: "closing the previous session"))
                 continue
             }
             replace(session)
@@ -370,7 +370,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)  // 状态变化立即落盘
         } catch {
-            setLastError(error, context: "开始计时")
+            setLastError(error, context: String(localized: "starting the timer"))
         }
         sessions.append(session)
         now = t
@@ -406,7 +406,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)
         } catch {
-            setLastError(error, context: "开始 Deep Mode")
+            setLastError(error, context: String(localized: "starting Deep Mode"))
         }
         sessions.append(session)
         now = t
@@ -434,7 +434,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: running)
         } catch {
-            setLastError(error, context: "暂停计时")
+            setLastError(error, context: String(localized: "pausing the timer"))
         }
         replace(running)
         now = t
@@ -464,7 +464,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: open)
         } catch {
-            setLastError(error, context: "恢复计时")
+            setLastError(error, context: String(localized: "resuming the timer"))
         }
         replace(open)
         now = t
@@ -503,7 +503,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)
         } catch {
-            setLastError(error, context: "保存焦点")
+            setLastError(error, context: String(localized: "saving your focus"))
         }
         replace(session)
     }
@@ -520,7 +520,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)
         } catch {
-            setLastError(error, context: "结束计时")
+            setLastError(error, context: String(localized: "finishing the session"))
         }
         replace(session)
         now = t
@@ -543,7 +543,7 @@ final class AppModel {
         do {
             try await sessionRepository.delete(session: session)
         } catch {
-            setLastError(error, context: "丢弃会话")
+            setLastError(error, context: String(localized: "discarding the session"))
         }
         sessions.removeAll { $0.id == session.id }
         syncTicker()
@@ -566,7 +566,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)
         } catch {
-            setLastError(error, context: "添加记录")
+            setLastError(error, context: String(localized: "adding a session"))
         }
         sessions.append(session)
         sessions.sort { $0.startedAt > $1.startedAt }
@@ -578,7 +578,7 @@ final class AppModel {
         do {
             try await sessionRepository.save(session: session)
         } catch {
-            setLastError(error, context: "保存记录")
+            setLastError(error, context: String(localized: "saving the session"))
         }
         replace(session)
         updateWidgetSnapshot()
@@ -619,7 +619,7 @@ final class AppModel {
                 do {
                     try await projectRepository.save(project: created)
                 } catch {
-                    setLastError(error, context: "导入项目")
+                    setLastError(error, context: String(localized: "importing projects"))
                     continue
                 }
                 projects.append(created)
@@ -639,7 +639,7 @@ final class AppModel {
             do {
                 try await sessionRepository.save(session: imported)
             } catch {
-                setLastError(error, context: "导入会话")
+                setLastError(error, context: String(localized: "importing sessions"))
                 continue
             }
             sessions.append(imported)
@@ -703,7 +703,7 @@ final class AppModel {
             try await projectRepository.save(project: piano)
             try await projectRepository.save(project: language)
         } catch {
-            setLastError(error, context: "种子数据")
+            setLastError(error, context: String(localized: "preparing sample data"))
         }
         projects.append(contentsOf: [piano, language])
 
@@ -832,7 +832,7 @@ final class AppModel {
             interrupted: TimerEngine.isInterrupted(finished),
             keepOnLockScreen: true
         )
-        persistInBackground(finished, context: "保存 Deep Mode")
+        persistInBackground(finished, context: String(localized: "saving Deep Mode"))
         CompletionChime.shared.playIfEnabled()
     }
 
@@ -847,7 +847,7 @@ final class AppModel {
             lastResumedAt: running.lastResumedAt,
             interrupted: true
         )
-        persistInBackground(running, context: "标记中断")
+        persistInBackground(running, context: String(localized: "marking the session interrupted"))
     }
 
     /// 后台路径用：内存状态已更新，持久化异步补齐（系统给的收尾时间很短）。
@@ -920,7 +920,7 @@ final class AppModel {
     }
 
     private func setLastError(_ error: Error, context: String) {
-        lastError = "\(context)失败：\(error.localizedDescription)"
+        lastError = String(localized: "Something went wrong while \(context): \(error.localizedDescription)")
     }
 
     /// 视图展示错误后调用（私有 setter 的对外清理入口）。

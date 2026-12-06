@@ -128,10 +128,18 @@ struct MediumView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(snapshot.isRunning ? "\(snapshot.projectTitle) · running" : snapshot.projectTitle)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.foreground.opacity(0.75))
-                        .lineLimit(1)
+                    // 三元里混了插值会被推成 String → Text(String) 不查表，拆两支。
+                    if snapshot.isRunning {
+                        Text("\(snapshot.projectTitle) · running")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.foreground.opacity(0.75))
+                            .lineLimit(1)
+                    } else {
+                        Text(snapshot.projectTitle)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.foreground.opacity(0.75))
+                            .lineLimit(1)
+                    }
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(WidgetFormat.hourValue(snapshot.todayHours))
                             .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -350,16 +358,17 @@ private enum WidgetFormat {
         String(format: "%.0f", value)
     }
 
+    /// 组件里是 String（不是 Text），单位必须整句查表；扩展 bundle 有自己的目录。
     static func duration(_ seconds: TimeInterval) -> String {
         let mins = Int(max(0, seconds) / 60)
-        if mins < 60 { return "\(mins) min" }
-        return "\(mins / 60) h \(String(format: "%02d", mins % 60))"
+        if mins < 60 { return String(localized: "\(mins) min") }
+        return String(localized: "\(mins / 60) h \(String(format: "%02d", mins % 60))")
     }
 
     static func relativeDay(_ date: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "Today" }
-        if cal.isDateInYesterday(date) { return "Yest." }
+        if cal.isDateInToday(date) { return String(localized: "Today") }
+        if cal.isDateInYesterday(date) { return String(localized: "Yest.") }
         let df = DateFormatter()
         df.dateFormat = "MMM d"
         return df.string(from: date)
@@ -370,8 +379,12 @@ private enum WidgetFormat {
         let cal = Calendar.current
         guard let day = cal.date(byAdding: .day, value: -offsetFromToday, to: Date()) else { return "" }
         let idx = cal.component(.weekday, from: day) - 1
-        let letters = ["S", "M", "T", "W", "T", "F", "S"]
-        return letters[max(0, min(6, idx))]
+        // 用系统的 veryShort 星期符号而不是写死 ["S","M","T","W","T","F","S"]：
+        // 英文输出逐字相同，中文自动变成「日 一 二 三 四 五 六」，
+        // 也避开了 "S"/"T" 在 key 里重复、无法一一对应译文的问题。
+        let symbols = cal.veryShortWeekdaySymbols
+        guard symbols.indices.contains(idx) else { return "" }
+        return symbols[idx]
     }
 }
 

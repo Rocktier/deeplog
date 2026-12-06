@@ -16,6 +16,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Check localization tables match the catalog
+        # Localizations/*.lproj/Localizable.strings 由 Resources/Localizable.xcstrings 生成。
+        # 改了源目录忘记重新生成，包里就会缺译文，而这种漏翻在编译期是绿的。
+        run: python3 scripts/sync_localizations.py --check
+
       - name: Run pure-Swift unit tests (Core + Data)
         run: |
           swift run --package-path Packages/DeeplogCore CoreTests

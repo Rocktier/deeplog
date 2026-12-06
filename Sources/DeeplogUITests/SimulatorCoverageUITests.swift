@@ -12,6 +12,9 @@ final class SimulatorCoverageUITests: XCTestCase {
     func testKillAndRelaunchPreservesRunningTimer() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSkipOnboarding", "-uiTestSeed"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         // 1 · 从 Home 开练
@@ -32,6 +35,8 @@ final class SimulatorCoverageUITests: XCTestCase {
         // 4 · 冷重启，检查正在进行的会话依然存在且继续累计后台/杀进程期间的时间
         let relaunched = XCUIApplication()
         relaunched.launchArguments += ["-uiTestSkipOnboarding"]
+        // 冷重生也要钉 en（新实例不继承前一个 app 的 launchArguments）
+        relaunched.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         relaunched.launch()
 
         let resumeOrTimer = relaunched.buttons["Timer"]
@@ -68,6 +73,9 @@ final class SimulatorCoverageUITests: XCTestCase {
     func testReorderModeToggleWorks() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSkipOnboarding", "-uiTestSeed"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         let projectsTab = app.tabBars.buttons["Projects"]

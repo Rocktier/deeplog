@@ -39,9 +39,11 @@ public enum BackupError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notADeeplogBackup:
-            return "This file is not a Deeplog backup."
+            return String(localized: "This file is not a Deeplog backup.")
         case .unsupportedVersion(let found, let supported):
-            return "This backup was made by a newer Deeplog (format \(found), this build reads up to \(supported)). Update the app first."
+            return String(
+                localized: "This backup was made by a newer Deeplog (format \(found), this build reads up to \(supported)). Update the app first."
+            )
         }
     }
 }

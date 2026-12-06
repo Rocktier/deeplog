@@ -40,8 +40,10 @@ final class DeepModeNotifier {
         guard await requestAuthorizationIfNeeded() else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "Deep Mode complete"
-        content.body = "\(minutes) min on \(projectTitle). Logged to your record."
+        // 通知正文不是 SwiftUI，UNMutableNotificationContent 收的是 String，必须显式查表。
+        // 扩展/主 App 两份 bundle 都有同一份 Localizable.xcstrings。
+        content.title = String(localized: "Deep Mode complete")
+        content.body = String(localized: "\(minutes) min on \(projectTitle). Logged to your record.")
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)

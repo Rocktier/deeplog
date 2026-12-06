@@ -45,6 +45,9 @@ final class PaywallTapUITests: XCTestCase {
         // -uiTestPaywall：开屏直达付费墙（真实产品路径要 8 步，由截图走查看护）
         // -uiTestSkipOnboarding：否则 onboarding sheet 会盖在上面
         app.launchArguments = ["-uiTestSkipOnboarding", "-uiTestPaywall"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         print("UITEST-LAUNCH-ARGS:", app.launchArguments)
         app.launch()
 

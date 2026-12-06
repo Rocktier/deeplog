@@ -47,7 +47,7 @@ struct ProjectDetailView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("Add manual session")
+                .accessibilityLabel(Text("Add manual session"))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -55,13 +55,16 @@ struct ProjectDetailView: View {
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel("Share poster")
+                .accessibilityLabel(Text("Share poster"))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("Edit project") { showEdit = true }
+                    // 三元两支显式标 LocalizedStringKey（同上：避免与 Button(String) 重载撞歧义）
                     Button(
-                        project.isArchived ? "Restore project" : "Archive project",
+                        project.isArchived
+                            ? LocalizedStringKey("Restore project")
+                            : LocalizedStringKey("Archive project"),
                         role: project.isArchived ? nil : .destructive
                     ) {
                         if project.isArchived {
@@ -73,7 +76,7 @@ struct ProjectDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
-                .accessibilityLabel("Project options")
+                .accessibilityLabel(Text("Project options"))
             }
         }
         .sheet(isPresented: $showManual) {
@@ -117,9 +120,16 @@ struct ProjectDetailView: View {
                             .font(.subheadline)
                             .foregroundStyle(.primary)
                     }
-                    Text(project.targetHours.map { "Target \(Int($0)) h" } ?? "Cumulative log")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    // 三元里混了插值会被推成 String，Text(String) 不查表 → 拆成两支。
+                    if let target = project.targetHours {
+                        Text("Target \(Int(target)) h")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Cumulative log")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
                 ProgressRing(
@@ -140,10 +150,12 @@ struct ProjectDetailView: View {
 
     private var statsSection: some View {
         Section {
+            // TripleStatsRow 的 label 是 String（StatBlock 内部 Text(value) 直出），
+            // 不走自动查表，这里显式取译文。
             TripleStatsRow(values: [
-                ("\(Format.hours(app.totalHours(of: project))) h", "Total"),
-                ("\(Format.hours(monthHours)) h", "This month"),
-                ("\(app.streakDays(for: project)) d", "Streak"),
+                ("\(Format.hours(app.totalHours(of: project))) h", String(localized: "Total")),
+                ("\(Format.hours(monthHours)) h", String(localized: "This month")),
+                ("\(app.streakDays(for: project)) d", String(localized: "Streak")),
             ])
             .padding(.vertical, 6)
         }

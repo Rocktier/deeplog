@@ -129,7 +129,9 @@ final class StoreManager {
         case productUnavailable
 
         var errorDescription: String? {
-            "Unable to reach the App Store. Please check your connection and try again."
+            // 这句会经 error.localizedDescription 进付费墙 alert 正文，
+            // 是纯文案（不是系统错误），必须在取值处查表。
+            String(localized: "Unable to reach the App Store. Please check your connection and try again.")
         }
     }
 
