@@ -3,13 +3,24 @@ import WidgetKit
 import DeeplogCore
 import DeeplogData
 
-/// Shortcuts / Siri 集成（Phase 2）：
-/// 开始练习、结束会话、查询今日投入。
-/// Intent 可能脱离 App 生命周期独立执行：自建仓库实例（同一 SQLite 容器），
-/// 不依赖 AppModel；写操作后 reloadAllTimelines 让小组件同步。
+/// Shortcuts / Siri / 桌面组件 / 控制中心共用的 intent。
+///
+/// **为什么这个文件在 `Sources/DeeplogShared/`**：交互式 Widget（原地 Start / Pause）
+/// 与 ControlWidget 的按钮都在**扩展进程**里执行 intent，扩展必须编译同一份
+/// `AppIntent` 定义。而 intent 一旦脱离 App 生命周期独立执行，就没有 `AppModel`
+/// 可用，只能自己开一条通往同一个 store 的仓库——所以 `Persistence.swift` 与
+/// `Formatters.swift` 也一起挪进了共享目录。
+///
+/// 继 1.3 把 store 迁进 App Group（`Persistence.location(for:)` 优先
+/// `.shared(destination:)`）之后，扩展进程拿到的才是同一份记录；在此之前扩展
+/// 会开自己那个空库，写进去的会话 App 永远看不见。
+///
+/// 写操作后一律 `WidgetCenter.reloadAllTimelines()`，让桌面组件立刻反映新状态。
 
 /// Intent 共享仓库（懒加载单例；ModelContainer 线程安全）。
-private enum IntentStore {
+///
+/// `internal` 而不是 `private`：单元测试要断言「这条路径用的是共享位置而不是旧位置」。
+enum IntentStore {
     static let container = Persistence.makeContainer()
     static let repository = SwiftDataRepository(modelContainer: container)
 }
@@ -148,34 +159,32 @@ struct PracticeTodayIntent: AppIntent {
     }
 }
 
-struct DeeplogShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: StartPracticeIntent(),
-            phrases: [
-                "Start practice in \(.applicationName)",
-                "Begin a session in \(.applicationName)"
-            ],
-            shortTitle: "Start practice",
-            systemImageName: "play.circle"
-        )
-        AppShortcut(
-            intent: FinishSessionIntent(),
-            phrases: [
-                "Finish session in \(.applicationName)",
-                "End practice in \(.applicationName)"
-            ],
-            shortTitle: "Finish session",
-            systemImageName: "stop.circle"
-        )
-        AppShortcut(
-            intent: PracticeTodayIntent(),
-            phrases: [
-                "My practice today in \(.applicationName)",
-                "How much have I practiced in \(.applicationName)"
-            ],
-            shortTitle: "Practice today",
-            systemImageName: "clock.badge.checkmark"
-        )
+/// 暂停：只暂停运行中的会话，不新开一条。
+///
+/// 与 `StartPracticeIntent` 分开是有意的——组件上的「Pause」若复用 Start 的语义，
+/// 用户会得到「暂停旧的 + 立刻开一条新的」这种自相矛盾的结果。
+struct PauseSessionIntent: AppIntent {
+    static let title: LocalizedStringResource = "Pause practice"
+    static let description = IntentDescription(
+        "Pause the running practice session without starting a new one."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let sessions = try await IntentStore.repository.allSessions()
+        guard var running = sessions.first(where: { $0.lastResumedAt != nil }) else {
+            return .result(dialog: "No session is running right now.")
+        }
+        TimerEngine.pause(&running, at: now)
+        try await IntentStore.repository.save(session: running)
+        WidgetCenter.shared.reloadAllTimelines()
+        // 文案只用已有格式化，不引入新词条：intent 的对话是 String 直出，
+        // 新 key 不进目录就会静默回落英文，反而不如报个数。
+        return .result(dialog: "Paused at \(Format.clock(running.accumulatedSeconds)).")
     }
 }
+
+/// Siri / 快捷指令短语注册在 App target：见 `Sources/DeeplogApp/DeeplogShortcuts.swift`。
+/// 那件事属于 App，不属于扩展。
+

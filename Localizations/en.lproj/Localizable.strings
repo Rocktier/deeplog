@@ -141,6 +141,8 @@
 "Open Deeplog to start" = "Open Deeplog to start";
 "Open Settings → Accessibility → Guided Access and turn it on." = "Open Settings → Accessibility → Guided Access and turn it on.";
 "Pause" = "Pause";
+"Pause practice" = "Pause practice";
+"Pause the running practice session without starting a new one." = "Pause the running practice session without starting a new one.";
 "Paused" = "Paused";
 "Pick a theme that matches your iPhone." = "Pick a theme that matches your iPhone.";
 "Practice heatmap for the last %lld days" = "Practice heatmap for the last %lld days";
@@ -193,6 +195,7 @@
 "Start" = "Start";
 "Start Deep Mode" = "Start Deep Mode";
 "Start a practice session for a project. Any running session is paused." = "Start a practice session for a project. Any running session is paused.";
+"Start a practice session from Control Center." = "Start a practice session from Control Center.";
 "Start first session" = "Start first session";
 "Start from a template…" = "Start from a template…";
 "Start practice" = "Start practice";

@@ -81,6 +81,15 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' /tmp/widget-profile.plist
           /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' /tmp/widget-profile.plist
 
+          # 交互式 Widget / 控制中心的 intent 在扩展里执行，写的是 App Group 里那同一个
+          # store，且必须与 App 用同一套 CloudKit 配置打开它。这两项任何一项缺席都不会
+          # 让构建失败——只会让 intent 静默写进另一个库，只能在这里卡住。
+          echo "==> 扩展 profile 里的 iCloud（Card 3 起必需）"
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-services' /tmp/widget-profile.plist \
+            || { echo "ERROR: 扩展 profile 没有 icloud-services —— App ID com.rocktier.deeplog.widget 的 iCloud capability 没开"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-container-identifiers' /tmp/widget-profile.plist \
+            || { echo "ERROR: 扩展 profile 没有 icloud-container-identifiers"; exit 1; }
+
           echo "==> archive 签名链路校验通过"
 
       - name: Upload archive (no ipa)

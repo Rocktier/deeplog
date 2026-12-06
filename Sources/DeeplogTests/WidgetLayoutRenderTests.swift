@@ -234,6 +234,48 @@ final class WidgetLayoutRenderTests: XCTestCase {
         add(attachment)
     }
 
+    // MARK: - 原地动作按钮（Card 3）
+
+    /// 中号 / 大号的 Start / Pause 现在是 `Button(intent:)`：点了在桌面原地执行，
+    /// 不用先打开 App。渲染图要证明两件事——按钮仍在**右上角**（没被新布局挤走），
+    /// 且运行态与空闲态各画各的字。
+    ///
+    /// 判据用「与背景的对比」而不是绝对亮度：主题可能是深底白字，也可能是米白底，
+    /// 绝对阈值只在深色主题下成立（`inkThreshold` 只用于明确铺黑底的 StandBy 用例）。
+    @MainActor
+    func testActionChipSitsInTopTrailingCorner() throws {
+        let medium = CGSize(width: 364, height: 170)
+        let large = CGSize(width: 364, height: 382)
+        let idle = WidgetSnapshot(
+            projectTitle: "Piano",
+            projectHours: 52.4,
+            targetHours: 100,
+            todayHours: 0,
+            isRunning: false
+        )
+        let cases: [(name: String, family: WidgetFamily, size: CGSize, snapshot: WidgetSnapshot)] = [
+            ("medium-running", .systemMedium, medium, .preview),
+            ("medium-idle", .systemMedium, medium, idle),
+            ("large-running", .systemLarge, large, .preview),
+            ("large-idle", .systemLarge, large, idle),
+        ]
+
+        for item in cases {
+            let image = try render(family: item.family, size: item.size, snapshot: item.snapshot)
+            let map = try luminanceMap(image)
+            let background = backgroundLuminance(in: map)
+            // 胶囊贴着内容区右边、落在顶部那一行：中号画布矮，占比更大
+            let yRange: ClosedRange<Double> = item.family == .systemMedium ? 0...0.32 : 0...0.14
+            let ratio = contrastRatio(
+                in: map, xRange: 0.66...1.0, yRange: yRange, against: background
+            )
+            XCTAssertGreaterThan(
+                ratio, 0.06,
+                "\(item.name) 右上角只有 \(String(format: "%.1f%%", ratio * 100)) 对比像素，动作按钮没画出来"
+            )
+        }
+    }
+
     /// 尺寸 / 非空白这两条共用闸门。
     @MainActor
     private func assertCanvas(_ image: UIImage, size: CGSize, name: String) throws {
@@ -440,5 +482,45 @@ final class WidgetLayoutRenderTests: XCTestCase {
         }
         guard weight > 0 else { return -1 }
         return weighted / weight / Double(map.width - 1)
+    }
+
+    /// 画布背景亮度：左上角 3% 方块的平均值。
+    /// 那里永远是组件的 16pt 内容边距，不会压到字——用一个已知点当基准，
+    /// 比「取全图众数」省事且不受色块影响。
+    @MainActor
+    private func backgroundLuminance(in map: LuminanceMap) -> Double {
+        let width = max(1, Int(Double(map.width) * 0.03))
+        let height = max(1, Int(Double(map.height) * 0.03))
+        var sum = 0.0
+        for y in 0..<height {
+            for x in 0..<width {
+                sum += map.values[y * map.width + x]
+            }
+        }
+        return sum / Double(width * height)
+    }
+
+    /// 与背景亮度差超过 0.2 的像素占比。深浅两种主题都适用——
+    /// `inkRatio` 的绝对阈值只在铺了黑底的场合成立。
+    @MainActor
+    private func contrastRatio(
+        in map: LuminanceMap,
+        xRange: ClosedRange<Double>,
+        yRange: ClosedRange<Double>,
+        against background: Double
+    ) -> Double {
+        let x0 = max(0, Int(xRange.lowerBound * Double(map.width)))
+        let x1 = min(map.width, Int(xRange.upperBound * Double(map.width)))
+        let y0 = max(0, Int(yRange.lowerBound * Double(map.height)))
+        let y1 = min(map.height, Int(yRange.upperBound * Double(map.height)))
+        guard x1 > x0, y1 > y0 else { return 0 }
+
+        var hits = 0
+        for y in y0..<y1 {
+            for x in x0..<x1 where abs(map.values[y * map.width + x] - background) > 0.2 {
+                hits += 1
+            }
+        }
+        return Double(hits) / Double((x1 - x0) * (y1 - y0))
     }
 }

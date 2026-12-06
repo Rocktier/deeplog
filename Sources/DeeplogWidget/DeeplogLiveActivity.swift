@@ -3,12 +3,17 @@ import SwiftUI
 import WidgetKit
 import DeeplogUI
 
-/// Widget 扩展入口：桌面小组件 + Deep Mode / 会话 Live Activity（锁屏与灵动岛）。
+/// Widget 扩展入口：桌面小组件 + Deep Mode / 会话 Live Activity（锁屏与灵动岛）
+/// + 控制中心按钮（iOS 18 起）。
 @main
 struct DeeplogWidgetBundle: WidgetBundle {
     var body: some Widget {
         DeeplogWidget()
         DeeplogSessionActivityWidget()
+        // 控制中心架构 iOS 18 才有；deployment target 仍是 17.0，所以在这里分叉
+        if #available(iOS 18.0, *) {
+            DeeplogSessionControl()
+        }
     }
 }
 

@@ -141,6 +141,8 @@
 "Open Deeplog to start" = "打开 Deeplog 开始";
 "Open Settings → Accessibility → Guided Access and turn it on." = "打开「设置 → 辅助功能 → 引导式访问」并开启。";
 "Pause" = "暂停";
+"Pause practice" = "暂停练习";
+"Pause the running practice session without starting a new one." = "暂停正在运行的练习会话，不另开一条新的。";
 "Paused" = "已暂停";
 "Pick a theme that matches your iPhone." = "选一个配得上你 iPhone 的主题。";
 "Practice heatmap for the last %lld days" = "最近 %lld 天的练习热力图";
@@ -193,6 +195,7 @@
 "Start" = "开始";
 "Start Deep Mode" = "开始深度模式";
 "Start a practice session for a project. Any running session is paused." = "为某个项目开始一次练习。正在运行的会话会先暂停。";
+"Start a practice session from Control Center." = "从控制中心开始一次练习。";
 "Start first session" = "开始第一次记录";
 "Start from a template…" = "从模板开始…";
 "Start practice" = "开始练习";

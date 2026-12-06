@@ -69,23 +69,35 @@ final class AppModel {
     /// 展示层用新的 now 求值即自动还原真实时长。
     /// 但 Deep Mode 有承诺时刻：越过承诺时刻的会话在加载后立刻按承诺时刻收尾。
     func load() async {
-        do {
-            projects = try await projectRepository.allProjects()
-            sessions = try await sessionRepository.allSessions()
-        } catch {
-            setLastError(error, context: String(localized: "loading your data"))
-        }
+        await reloadFromStore()
         now = Date()
         autoFinishDeepModeIfNeeded()
         syncTicker()
         updateWidgetSnapshot()
     }
 
-    func handleForeground() {
+    /// 回到前台：先与库对齐，再看承诺时刻、起 ticker。
+    ///
+    /// **为什么必须重读**：交互式 Widget 与控制中心的 intent 在**扩展进程**里写库
+    /// （Card 3，`Sources/DeeplogShared/AppIntents.swift`）。App 挂起期间内存里的
+    /// `sessions` / `projects` 不会自己更新——不重读就会出现「桌面点了开练，
+    /// 切回 App 却什么都没发生」。全量读一页在这个数据量级（数年 ≈ 数千行）是安全的。
+    func handleForeground() async {
+        await reloadFromStore()
         now = Date()
-        // 后台期间可能已越过承诺时刻（甚至进程被杀过）：回前台先收尾再刷新
         autoFinishDeepModeIfNeeded()
         syncTicker()
+        updateWidgetSnapshot()
+    }
+
+    /// 全量重读。失败只记错误，不把已有内存数据清空（界面宁可旧一点，也别突然空）。
+    private func reloadFromStore() async {
+        do {
+            projects = try await projectRepository.allProjects()
+            sessions = try await sessionRepository.allSessions()
+        } catch {
+            setLastError(error, context: String(localized: "loading your data"))
+        }
     }
 
     func handleBackground() {
@@ -797,7 +809,7 @@ final class AppModel {
         sessions.sort { $0.startedAt > $1.startedAt }
 
         now = Date()
-        handleForeground()
+        await handleForeground()
     }
 
     // MARK: - Deep Mode 收尾与中断

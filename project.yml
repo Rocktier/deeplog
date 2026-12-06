@@ -131,6 +131,12 @@ targets:
       path: Sources/DeeplogWidget/DeeplogWidget.entitlements
       properties:
         com.apple.security.application-groups: [group.com.rocktier.deeplog]
+        # 扩展要与 App 开**同一个** SwiftData 容器：store 在 App Group 里，
+        # 而 ModelConfiguration 的 CloudKit 设置必须两边一致，否则同一个库会被
+        # 以两种配置打开。交互式 Widget / ControlWidget 的 intent 就在扩展里执行。
+        # 对应 App ID com.rocktier.deeplog.widget 的 iCloud/CloudKit capability。
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.deeplog]
+        com.apple.developer.icloud-services: [CloudKit]
     settings:
       base:
         SWIFT_VERSION: 6.0
