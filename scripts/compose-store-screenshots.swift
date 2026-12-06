@@ -119,40 +119,40 @@ let copy: [String: [String: (String, String)]] = [
         "01-onboarding-value": ("Tu práctica, visible", "Cada hora que inviertes, contada."),
         "02-home": ("Tu práctica de un vistazo", "Hoy, esta semana y el largo plazo."),
         "03-timer": ("Inicia una sesión", "Un temporizador silencioso. Nada más."),
-        "15-completion": ("Una sesión, cerrada con honestidad", "Guarda una reflexión o descártala por completo."),
+        "15-completion": ("Cerrar con honestidad", "Guarda una reflexión o descártala por completo."),
         "05-deepmode": ("Quédate con el trabajo", "Concentración a pantalla completa, sin barra de pestañas."),
         "16-completion-share": ("Un registro para ti", "Un póster limpio. Sin rachas ni insignias."),
         "07-projects": ("Registra lo que quieras", "Un proyecto o una docena."),
         "08-project-detail": ("Cada sesión, guardada", "Totales, rachas y el trabajo detrás."),
         "09-insights": ("Ve el patrón", "Mapa de calor, ritmo y adónde fue el tiempo."),
         "10-settings": ("Hazlo tuyo", "Ocho temas. Tus datos, exportables."),
-        "11-paywall": ("Desbloquea el cuadro completo", "Proyectos ilimitados, historial completo, exportación CSV."),
+        "11-paywall": ("El panorama completo", "Proyectos ilimitados, historial completo, exportación CSV."),
     ],
     "pt-BR": [
         "01-onboarding-value": ("Sua prática, visível", "Cada hora investida, registrada."),
         "02-home": ("Sua prática de relance", "Hoje, esta semana e o longo prazo."),
         "03-timer": ("Inicie uma sessão", "Um cronômetro silencioso. Só isso."),
-        "15-completion": ("Uma sessão, encerrada com honestidade", "Salve um registro ou descarte por completo."),
+        "15-completion": ("Encerrar com honestidade", "Salve um registro ou descarte por completo."),
         "05-deepmode": ("Fique com o trabalho", "Foco em tela cheia, sem barra de abas."),
         "16-completion-share": ("Um registro para você", "Um pôster limpo. Sem sequências ou emblemas."),
         "07-projects": ("Registre o que quiser", "Um projeto ou uma dúzia."),
         "08-project-detail": ("Cada sessão, guardada", "Totais, sequências e o trabalho por trás."),
         "09-insights": ("Veja o padrão", "Mapa de calor, ritmo e para onde foi o tempo."),
         "10-settings": ("Faça seu", "Oito temas. Seus dados, exportáveis."),
-        "11-paywall": ("Desbloqueie o quadro completo", "Projetos ilimitados, histórico completo, exportação CSV."),
+        "11-paywall": ("O panorama completo", "Projetos ilimitados, histórico completo, exportação CSV."),
     ],
     "fr": [
         "01-onboarding-value": ("Votre pratique, visible", "Chaque heure investie, comptée."),
         "02-home": ("Votre pratique en un coup d’œil", "Aujourd’hui, cette semaine, et le long terme."),
         "03-timer": ("Démarrer une session", "Un chrono silencieux. Rien de plus."),
-        "15-completion": ("Une session, clôturée honnêtement", "Enregistrez un retour ou supprimez tout."),
+        "15-completion": ("Clôturer honnêtement", "Enregistrez un retour ou supprimez tout."),
         "05-deepmode": ("Restez avec le travail", "Concentration plein écran, sans barre d’onglets."),
         "16-completion-share": ("Un journal pour vous", "Une affiche nette. Pas de séries, pas de badges."),
         "07-projects": ("Suivez ce que vous voulez", "Un projet ou une douzaine."),
         "08-project-detail": ("Chaque session, conservée", "Totaux, séries et le travail derrière."),
         "09-insights": ("Voyez le motif", "Carte de chaleur, rythme et destination du temps."),
         "10-settings": ("Faites-le vôtre", "Huit thèmes. Vos données, exportables."),
-        "11-paywall": ("Débloquez le tableau complet", "Projets illimités, historique complet, export CSV."),
+        "11-paywall": ("Le tableau complet", "Projets illimités, historique complet, export CSV."),
     ],
 ]
 
@@ -248,6 +248,26 @@ func measure(_ string: String, font: CTFont) -> CGFloat {
     return CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(s), .useOpticalBounds).width
 }
 
+/// 把字号缩到能塞进 `maxWidth`，保底 `minSize`。
+///
+/// 标题条是固定 96pt 左右内边距，76pt 的字号对英语刚好，对法语/德语/葡语这类
+/// 长词语言就溢出了（"Une session, clôturée honnêtement" 曾直接切到画布外）。
+/// 字宽与字号近似线性，按比例先一步算准，再逐步收敛防测量误差。
+func fittedFont(_ text: String, name: String, size: CGFloat,
+                maxWidth: CGFloat, minSize: CGFloat) -> CTFont {
+    var fontSize = size
+    var font = CTFontCreateWithName(name as CFString, fontSize, nil)
+    var width = measure(text, font: font)
+    var guardCount = 0
+    while width > maxWidth && fontSize > minSize && guardCount < 24 {
+        fontSize = max(minSize, fontSize * (maxWidth / width) * 0.995)
+        font = CTFontCreateWithName(name as CFString, fontSize, nil)
+        width = measure(text, font: font)
+        guardCount += 1
+    }
+    return font
+}
+
 func drawText(_ string: String, font: CTFont, color: CGColor,
               left: CGFloat, top: CGFloat, alignRight: Bool = false,
               on ctx: CGContext) {
@@ -322,8 +342,12 @@ for shot in walkthrough ? walkthroughShots : shots {
     default:
         titleFontName = "HelveticaNeue-Bold"; subFontName = "HelveticaNeue"
     }
-    let titleFont = CTFontCreateWithName(titleFontName as CFString, 76, nil)
-    let subFont = CTFontCreateWithName(subFontName as CFString, 36, nil)
+    // 标题条左右各留 96pt，可用宽度 1128；留 28pt 余量防最右字形贴边。
+    let textMaxWidth: CGFloat = canvasW - 96 * 2 - 28
+    let titleFont = fittedFont(title, name: titleFontName, size: 76,
+                               maxWidth: textMaxWidth, minSize: 46)
+    let subFont = fittedFont(subtitle, name: subFontName, size: 36,
+                             maxWidth: textMaxWidth, minSize: 26)
     let titleTop: CGFloat = shot.headerH <= 220 ? 28 : 76
     let subTop: CGFloat = shot.headerH <= 220 ? 118 : 170
     drawText(title, font: titleFont, color: ink, left: 96, top: titleTop, on: ctx)
