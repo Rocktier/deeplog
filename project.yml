@@ -40,10 +40,13 @@ targets:
     sources:
       - path: Sources/DeeplogApp
       - path: Sources/DeeplogShared
-      # 本地化目录放仓库根 Resources/（不放 Sources/ 下）：Sources 目录会被 target
-      # 自动收编，App 与 Widget 两个 target 各编译一份、归类重复。这里显式声明资源。
-      - path: Resources/Localizable.xcstrings
-        buildPhase: resources
+      # 本地化构建输入：Localizations/<lang>.lproj/Localizable.strings（脚本生成）。
+      # 为什么不是 .xcstrings 直接进 target：xcodegen 只对普通目录下的 .lproj 生成
+      # PBXVariantGroup 并把语言写进 knownRegions；直接把 .xcstrings 塞进 resources
+      # 得到的是「原样拷贝」，App bundle 里没有 zh-Hans.lproj，运行时回落英文
+      # （CI run 47597488027 实测）。源目录仍是 Resources/Localizable.xcstrings，
+      # 由 scripts/sync_localizations.py 摊平，CI 用 --check 防漂移。
+      - path: Localizations
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData
@@ -106,10 +109,9 @@ targets:
     sources:
       - path: Sources/DeeplogWidget
       - path: Sources/DeeplogShared
-      # 扩展必须有自己那份目录：Widget 运行时读的是扩展 bundle 里的 Localizable.strings，
-      # App 里的那份不在扩展的查找路径上（漏了就会显示英文原文）。
-      - path: Resources/Localizable.xcstrings
-        buildPhase: resources
+      # 扩展必须有自己那份 .lproj：Widget 运行时读的是扩展 bundle 里的
+      # Localizable.strings，App 里的那份不在它的查找路径上（漏了就是英文原文）。
+      - path: Localizations
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData

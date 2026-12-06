@@ -2,15 +2,18 @@ import Foundation
 import XCTest
 @testable import DeeplogApp
 
-/// Localizable.xcstrings 的机器闸门。
+/// Localizable 的机器闸门。
 ///
 /// 存在的理由：SwiftUI 在**缺 key** 时是静默回退英文原文的——漏翻在 CI 里原本是绿的，
 /// 只要界面不崩，没人知道少了一句。只有把打进包里的那份资源读出来逐条校验，
 /// 才能在 CI 里证明「译文真的进了包、且覆盖了每一条 key」。
 ///
-/// 两种打包形态都认：
-/// - 包里有 `Localizable.xcstrings`：直接校 JSON（信息最全，能看 state）。
-/// - Xcode 把它编译成 `<lang>.lproj/Localizable.strings`：校编译产物（证明的就是用户实际拿到的）。
+/// 打包形态说明：构建输入是 `Localizations/<lang>.lproj/Localizable.strings`
+/// （由 `scripts/sync_localizations.py` 从 `Resources/Localizable.xcstrings` 摊平）。
+/// 直接把 `.xcstrings` 塞进 resources 是不行的——xcodegen 不会为它生成变体组，
+/// 也不会把 zh-Hans/zh-Hant 写进 `knownRegions`，包里的 JSON 只是被原样拷进去，
+/// 运行时仍然回落英文（CI run 47597488027 实测）。测试仍保留读 `.xcstrings` 的分支，
+/// 万一以后换回目录形态也不至于失守。
 final class LocalizationCoverageTests: XCTestCase {
 
     /// 允许「译文 == key」的专有名词；除此之外一律算漏翻。
@@ -199,7 +202,32 @@ final class LocalizationCoverageTests: XCTestCase {
         XCTAssertEqual(english, "Start", "英文必须原样输出（基准语言不能被改）")
     }
 
-    /// Widget 扩展读的是**自己 bundle** 里的那份目录：漏了 project.yml 里扩展的资源条目，
+    /// App bundle 里真的要有 zh-Hans / zh-Hant 的 `.lproj` 表。
+    /// 这条专治「目录躺在仓库里但没进包」：失败时先怀疑 `project.yml` 的 `Localizations`
+    /// 条目，再怀疑 `scripts/sync_localizations.py` 没跑。
+    func testAppBundleShipsChineseTables() throws {
+        let bundle = try appBundle()
+        for language in Self.requiredLanguages {
+            let path = bundle.path(
+                forResource: "Localizable",
+                ofType: "strings",
+                inDirectory: nil,
+                forLocalization: language
+            )
+            XCTAssertNotNil(
+                path,
+                """
+                App bundle 里没有 \(language).lproj/Localizable.strings。
+                bundle=\(bundle.bundlePath)
+                可用本地化=\(bundle.localizations.sorted())
+                排查顺序：① project.yml 的 DeeplogApp target 是否含 `- path: Localizations`；
+                ② `python3 scripts/sync_localizations.py` 是否跑过并提交。
+                """
+            )
+        }
+    }
+
+    /// Widget 扩展读的是**自己 bundle** 里的那份表：漏了 project.yml 里扩展的资源条目，
     /// 主 App 全中文、桌面组件仍是英文。扩展没嵌进测试宿主时跳过（不让它假红）。
     func testWidgetExtensionShipsItsOwnCatalog() throws {
         let bundle = try appBundle()
@@ -207,20 +235,20 @@ final class LocalizationCoverageTests: XCTestCase {
               let widget = Bundle(url: plugins.appendingPathComponent("DeeplogWidget.appex")) else {
             throw XCTSkip("测试宿主里没有嵌入 DeeplogWidget.appex（跳过，不判失败）")
         }
-        let shippedHere = widget.url(forResource: "Localizable", withExtension: "xcstrings") != nil
-        let compiled = widget.path(
-            forResource: "Localizable",
-            ofType: "strings",
-            inDirectory: nil,
-            forLocalization: "zh-Hans"
-        ) != nil
-        XCTAssertTrue(
-            shippedHere || compiled,
-            """
-            DeeplogWidget.appex 里没有 zh-Hans 的 Localizable：project.yml 的 DeeplogWidget target
-            少了一条 Resources/Localizable.xcstrings（buildPhase: resources）。
-            """
-        )
+        for language in Self.requiredLanguages {
+            XCTAssertNotNil(
+                widget.path(
+                    forResource: "Localizable",
+                    ofType: "strings",
+                    inDirectory: nil,
+                    forLocalization: language
+                ),
+                """
+                DeeplogWidget.appex 里没有 \(language) 的 Localizable.strings：
+                project.yml 的 DeeplogWidget target 少了 `- path: Localizations`。
+                """
+            )
+        }
     }
 
     // MARK: - 占位符解析
