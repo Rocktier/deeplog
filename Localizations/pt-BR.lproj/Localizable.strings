@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "Modo profundo · %lld min";
 "Deep Mode · %lld min commitment" = "Modo profundo · compromisso de %lld min";
 "Deep Mode ›" = "Modo profundo ›";
+"Delete" = "Excluir";
+"Delete session" = "Excluir a sessão";
+"Delete this session?" = "Excluir esta sessão?";
 "Discard" = "Descartar";
 "Discard removes this session entirely" = "Descartar remove esta sessão por completo";
 "Discard session" = "Descartar sessão";
 "Discarding removes this session entirely. This cannot be undone." = "Descartar remove esta sessão por completo. Isso não pode ser desfeito.";
 "Done" = "Concluído";
+"Duration" = "Duração";
+"Edit" = "Editar";
 "Edit project" = "Editar projeto";
+"Edit record" = "Editar o registro";
+"Editing a record only changes this entry. Nothing else is touched." = "Editar muda só este registro. Nada mais é afetado.";
+"End can't be in the future" = "O fim não pode estar no futuro";
 "End early" = "Encerrar antes";
 "End must be after start" = "O fim deve ser depois do início";
 "End session" = "Encerrar sessão";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "Conclua uma sessão e esta página começa a se preencher: totais, os dias em que você apareceu e para onde foram as horas.";
 "Finish session" = "Concluir sessão";
 "Focus" = "Foco";
+"Focus (optional)" = "Foco (opcional)";
 "Focus · %@" = "Foco · %@";
 "Follow System Appearance" = "Seguir a aparência do sistema";
 "For a true lock-in, use the system's Guided Access:" = "Para um bloqueio real, use o Acesso Guiado do sistema:";
@@ -131,6 +140,7 @@
 "No sessions yet" = "Ainda não há sessões";
 "Not enough entries yet to show when you usually sit down." = "Ainda não há registros suficientes para mostrar quando você costuma começar.";
 "Not signed in" = "Não conectado";
+"Note" = "Nota";
 "Note (optional)" = "Nota (opcional)";
 "Nothing new in this backup — your log already has it all." = "Nada de novo neste backup — seu histórico já tem tudo.";
 "Nothing recorded yet" = "Ainda não há nada registrado";
@@ -181,6 +191,7 @@
 "See your practice compound" = "Veja sua prática crescer";
 "See your practice compound." = "Veja sua prática crescer.";
 "Session focus" = "Foco da sessão";
+"Sessions can be at most %lld hours" = "Uma sessão pode durar no máximo %lld horas";
 "Set a passcode so only you can end the session." = "Defina uma senha para que só você possa encerrar a sessão.";
 "Settings" = "Ajustes";
 "Share" = "Compartilhar";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "Horas meta (opcional)";
 "Theme %@" = "Tema %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "Este backup foi feito por uma versão mais recente do Deeplog (formato %lld, esta versão lê até %lld). Atualize o app primeiro.";
+"This cannot be undone." = "Isso não pode ser desfeito.";
 "This file has no rows." = "Este arquivo não tem linhas.";
 "This file is not a Deeplog backup." = "Este arquivo não é um backup do Deeplog.";
 "This month" = "Este mês";

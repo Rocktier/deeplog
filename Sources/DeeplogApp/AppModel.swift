@@ -574,15 +574,30 @@ final class AppModel {
         liveActivity.end(finalSeconds: 0)
     }
 
-    /// 手动补录（忘记点开始；R2Q3 入口在详情页）：起止时间 + 可选备注。
-    func addManualSession(project: Project, start: Date, end: Date, note: String?) async {
-        guard end > start else { return }
+    /// 手动补录（忘记点开始；R2Q3 入口在详情页）：起止时间 + 可选焦点 / 备注。
+    ///
+    /// 校验统一走 `SessionEditing`：拒绝倒挂、拒绝未来时间、拒绝超 24 小时。
+    /// 补录的一律 `deepMode = false` —— 这条会话没真的在专注模式里跑过，
+    /// 标成专注模式等于替用户编了一段他没经历的体验。
+    @discardableResult
+    func addManualSession(
+        project: Project,
+        start: Date,
+        end: Date,
+        note: String?,
+        focus: String? = nil
+    ) async -> SessionEditIssue? {
+        if let issue = SessionEditing.validate(start: start, end: end, now: now) {
+            return issue
+        }
         let session = PracticeSession(
             projectId: project.id,
             startedAt: start,
             endedAt: end,
             accumulatedSeconds: end.timeIntervalSince(start),
-            note: normalized(note)
+            note: normalized(note),
+            focus: normalized(focus),
+            deepMode: false
         )
         do {
             try await sessionRepository.save(session: session)
@@ -592,6 +607,7 @@ final class AppModel {
         sessions.append(session)
         sessions.sort { $0.startedAt > $1.startedAt }
         updateWidgetSnapshot()
+        return nil
     }
 
     /// 编辑已有会话（起止 / 累计 / 备注）。
@@ -602,6 +618,37 @@ final class AppModel {
             setLastError(error, context: String(localized: "saving the session"))
         }
         replace(session)
+        updateWidgetSnapshot()
+    }
+
+    /// 编辑历史会话的起止时间（保留 id / 创建时间 / 专注模式标记）。
+    ///
+    /// 与 `updateSession` 的区别：这条自己拼新值并校验，UI 只需要交两个 Date。
+    @discardableResult
+    func editSession(_ session: PracticeSession, start: Date, end: Date) async -> SessionEditIssue? {
+        if let issue = SessionEditing.validate(start: start, end: end, now: now) {
+            return issue
+        }
+        var updated = session
+        updated.startedAt = start
+        updated.endedAt = end
+        updated.accumulatedSeconds = end.timeIntervalSince(start)
+        // 起止被改写后，原先的「首次离开」与「恢复时刻」不再对得上，
+        // 留着会让中断判定凭空生效。清掉，让这条记录退回「一段确定的时间」。
+        updated.leftAppAt = nil
+        updated.lastResumedAt = nil
+        await updateSession(updated)
+        return nil
+    }
+
+    /// 删除单条历史会话。误录 / 手滑双击开始，用户得能自己收场。
+    func deleteSession(_ session: PracticeSession) async {
+        do {
+            try await sessionRepository.delete(session: session)
+        } catch {
+            setLastError(error, context: String(localized: "deleting a session"))
+        }
+        sessions.removeAll { $0.id == session.id }
         updateWidgetSnapshot()
     }
 

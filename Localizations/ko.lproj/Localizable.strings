@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "딥 모드 · %lld분";
 "Deep Mode · %lld min commitment" = "딥 모드 · %lld분 약속";
 "Deep Mode ›" = "딥 모드 ›";
+"Delete" = "삭제";
+"Delete session" = "이 기록 삭제";
+"Delete this session?" = "이 기록을 삭제할까요?";
 "Discard" = "버리기";
 "Discard removes this session entirely" = "버리면 이 기록이 완전히 삭제돼요";
 "Discard session" = "기록 버리기";
 "Discarding removes this session entirely. This cannot be undone." = "버리면 이 기록이 완전히 삭제되고 되돌릴 수 없어요.";
 "Done" = "완료";
+"Duration" = "소요 시간";
+"Edit" = "수정";
 "Edit project" = "프로젝트 편집";
+"Edit record" = "기록 수정";
+"Editing a record only changes this entry. Nothing else is touched." = "수정해도 이 기록만 바뀌고 다른 기록은 그대로입니다.";
+"End can't be in the future" = "종료 시간은 지금보다 늦을 수 없습니다";
 "End early" = "일찍 종료";
 "End must be after start" = "종료 시간은 시작 시간보다 늦어야 해요";
 "End session" = "기록 종료";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "기록을 한 번 마치면 이 페이지가 채워지기 시작해요 — 총합, 나타난 날, 시간이 간 곳.";
 "Finish session" = "기록 마치기";
 "Focus" = "집중";
+"Focus (optional)" = "집중 내용(선택)";
 "Focus · %@" = "집중 · %@";
 "Follow System Appearance" = "시스템 화면 설정 따르기";
 "For a true lock-in, use the system's Guided Access:" = "완전히 고정하려면 시스템의 안내 모드를 사용하세요:";
@@ -131,6 +140,7 @@
 "No sessions yet" = "아직 기록이 없어요";
 "Not enough entries yet to show when you usually sit down." = "기록이 아직 부족해서 평소 언제 앉는지 알 수 없어요.";
 "Not signed in" = "로그인 안 됨";
+"Note" = "메모";
 "Note (optional)" = "메모 (선택)";
 "Nothing new in this backup — your log already has it all." = "이 백업에 새 내용은 없어요 — 기록에 이미 다 있어요.";
 "Nothing recorded yet" = "아직 기록이 없어요";
@@ -181,6 +191,7 @@
 "See your practice compound" = "쌓여가는 연습 보기";
 "See your practice compound." = "쌓여가는 연습을 보세요.";
 "Session focus" = "세션 집중";
+"Sessions can be at most %lld hours" = "한 번의 기록은 최대 %lld시간입니다";
 "Set a passcode so only you can end the session." = "암호를 설정하면 본인만 세션을 끝낼 수 있어요.";
 "Settings" = "설정";
 "Share" = "공유";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "목표 시간 (선택)";
 "Theme %@" = "테마 %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "이 백업은 더 새로운 Deeplog에서 만들어졌어요(형식 %lld, 이 버전은 %lld까지 읽어요). 먼저 앱을 업데이트하세요.";
+"This cannot be undone." = "이 작업은 되돌릴 수 없습니다.";
 "This file has no rows." = "이 파일에는 행이 없어요.";
 "This file is not a Deeplog backup." = "이 파일은 Deeplog 백업이 아니에요.";
 "This month" = "이번 달";
