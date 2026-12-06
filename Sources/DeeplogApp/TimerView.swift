@@ -4,10 +4,18 @@ import DeeplogUI
 
 /// 全屏沉浸计时页：环 + 时钟 + Pause/End + focus 行 + Deep Mode 入口。
 /// 离开页面（‹）不结束会话（R1Q2）；跳字不加动画（monospacedDigit）。
+///
+/// Card 4 起它不是 `fullScreenCover`，而是 `ContentView` 根层 ZStack 里的一层覆盖：
+/// 所以「返回」不再走 `@Environment(\.dismiss)`（覆盖层没有呈现事务，dismiss 是空操作），
+/// 而是回调 `onClose`，由 ContentView 把 `isTimerPresented` 置回 false。
 struct TimerView: View {
+    /// 与 Home 的大环共用的命名空间；nil = ReduceMotion，只做淡入淡出。
+    let ringNamespace: Namespace.ID?
+    /// 收起覆盖层。会话结束/丢弃后的自动退出也走它。
+    let onClose: () -> Void
+
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
 
     @State private var focusText = ""
     @State private var showEndSheet = false
@@ -18,6 +26,11 @@ struct TimerView: View {
 
     /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
     @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 48
+
+    init(ringNamespace: Namespace.ID? = nil, onClose: @escaping () -> Void = {}) {
+        self.ringNamespace = ringNamespace
+        self.onClose = onClose
+    }
 
     var body: some View {
         Group {
@@ -37,13 +50,13 @@ struct TimerView: View {
             } else if let completed = app.justCompletedDeepMode {
                 // Deep Mode 到点已自动收尾（数据已按承诺时刻落盘）：
                 // 停留展示完成态，等用户 Done，而不是把人踢回 Home
-                DeepModeCompletionView(session: completed)
+                DeepModeCompletionView(session: completed, onDone: onClose)
             } else if posterData != nil {
                 // 会话已保存：停留展示海报分享（不立刻踢回 Home）
                 Color.clear
             } else {
-                // 无运行会话：直接返回 Home
-                Color.clear.onAppear { dismiss }
+                // 无运行会话：直接收起覆盖层（回 Home）
+                Color.clear.onAppear { onClose() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -72,7 +85,7 @@ struct TimerView: View {
         }
         // 注意：大字号覆盖不能挂在这里。修饰器加在 body 上只会作用于 body 的内容，
         // 读不到 TimerView 自己的 @Environment / @ScaledMetric（实测字高没变）。
-        // 挂在呈现它的那一侧：见 HomeView 的 fullScreenCover。
+        // 挂在承载它的那一侧：见 ContentView 根层 ZStack 里的 `.modifier(DynamicTypeOverride())`。
     }
 
     @ViewBuilder
@@ -84,7 +97,7 @@ struct TimerView: View {
             // 顶部：返回 + 项目名
             HStack {
                 Button {
-                    dismiss()
+                    onClose()
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.title3)
@@ -105,7 +118,13 @@ struct TimerView: View {
             Spacer(minLength: 24)
 
             // 沉浸环：运行段无固定比例，只画轨道；Deep Mode 走 DeepModeView 的倒计时环
-            ImmersiveRing(accent: theme.accent, trackOpacity: isPaused ? 0.12 : 0.18) {
+            ImmersiveRing(
+                accent: theme.accent,
+                trackOpacity: isPaused ? 0.12 : 0.18,
+                // 自由计时没有比例可看，「时间在走」就只剩数字在跳。给轨道一点低频呼吸，
+                // 是这一页唯一不靠数字表达「还活着」的方式。暂停即停。
+                breathes: !isPaused
+            ) {
                 VStack(spacing: 6) {
                     Text(Format.clock(elapsed))
                         .font(.system(size: min(clockSize, 64), weight: .semibold))
@@ -127,6 +146,9 @@ struct TimerView: View {
                 }
                 .padding(28)
             }
+            // 转场的「目标」：Home 那颗 240pt 环长成这一颗 280pt 环。
+            // 只标环，不标整页——速度曲线由发起方那一侧的 withAnimation 决定。
+            .modifier(SessionRingMatch(namespace: ringNamespace, isSource: false))
 
             Text("Today \(Format.hours(app.todayHours())) h · Total \(Format.hours(project.map { app.totalHours(of: $0) } ?? 0)) h")
                 .font(.caption)

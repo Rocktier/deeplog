@@ -112,11 +112,25 @@ struct SettingsView: View {
     private var appearanceSection: some View {
         Section {
             ThemePickerGrid(current: theme) { selected in
-                themeController.select(selected)
+                // 主题切换必须一步到位（Card 4）。
+                // 走默认动画的话，底色与文字色会在两套主题之间**插值**：
+                // 中间那几帧既不是旧主题也不是新主题，浅深切换时看起来就是闪了一下。
+                // 关掉这一笔动画，等于让系统一次重绘到位。
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    themeController.select(selected)
+                }
             }
             Toggle(isOn: .init(
                 get: { themeController.followSystem },
-                set: { themeController.setFollowSystem($0) }
+                set: { newValue in
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        themeController.setFollowSystem(newValue)
+                    }
+                }
             )) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Follow System Appearance")

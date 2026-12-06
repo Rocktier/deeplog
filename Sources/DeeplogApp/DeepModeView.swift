@@ -122,10 +122,14 @@ struct DeepModeView: View {
 struct DeepModeCompletionView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let session: PracticeSession
+
+    /// 关闭整个计时覆盖面。Card 4 之后计时页不再是 `fullScreenCover`，
+    /// `@Environment(\.dismiss)` 在覆盖层里是空操作——必须由上层给回调，
+    /// 否则「Done」按下去数据已经收尾、界面却停在原地。
+    var onDone: () -> Void = {}
 
     @State private var ringDrawn = false
     @State private var posterData: EndedPosterData?
@@ -284,7 +288,7 @@ struct DeepModeCompletionView: View {
 
     private func finish() {
         app.dismissCompletedDeepMode()
-        dismiss()
+        onDone()
     }
 }
 
