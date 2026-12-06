@@ -33,6 +33,29 @@ final class DeeplogScreenshotUITests: XCTestCase {
         element.waitForExistence(timeout: timeout) && element.isHittable
     }
 
+    /// 关掉系统权限弹窗（相册写入、通知等），否则它会盖住整张截图。
+    ///
+    /// 2026-12-06 实锤：德语裁切走查的 `de-01-completion` / `de-02-home` 两张图被
+    /// 「Deeplog would like to add to your Photos」整块盖住。这条弹窗的文字来自 Info.plist
+    /// 的 `NSPhotoLibraryAddUsageDescription`，**不跟着 App 语言走**（德语界面也弹英文），
+    /// 而且它是「未作答就一直弹」：上一次 run 里点了分享但没人回答，这次启动又弹出来。
+    /// 所以每张走查图之前都必须把它清掉，而不是靠运气。
+    ///
+    /// TCC 弹窗在 iOS 上有时挂在被测 App 上、有时挂在 SpringBoard 上，两边都查。
+    /// 点**最后一个**按钮（Allow / 允许）：选「不允许」会让后续保存静默失败，
+    /// 反而把「保存成功」这条路径的截图废掉。
+    private func dismissPendingSystemAlert(in app: XCUIApplication, timeout: TimeInterval = 1.5) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for candidate in [app, springboard] {
+            let alert = candidate.alerts.firstMatch
+            guard alert.waitForExistence(timeout: timeout) else { continue }
+            let buttons = alert.buttons
+            guard buttons.count > 0 else { continue }
+            buttons.element(boundBy: buttons.count - 1).tap()
+            return
+        }
+    }
+
     /// dismiss 键盘教学浮层 + 收起键盘（若在屏）。
     private func dismissKeyboardClutter() {
         let tutorial = app.buttons["Continue"]
@@ -73,6 +96,8 @@ final class DeeplogScreenshotUITests: XCTestCase {
         // 试用过期（新装默认 trialing=isUnlocked，免费限制全 bypass，付费墙永远弹不出）
         app.launchArguments += ["-uiTestTrialExpired"]
         app.launch()
+        // 首启先清一次系统弹窗：只要这里点了「允许」，本轮后续启动不会再弹
+        dismissPendingSystemAlert(in: app)
 
         // 01 · Onboarding 价值页（未跳过 onboarding 的首启画面）
         waitAnchor(app.staticTexts["See your practice compound."], timeout: 10)
@@ -295,6 +320,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         // 又是唯一一种**不会**留下运行中会话的进法。
         app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding", "-uiTestCompletion"] + languageArguments
         app.launch()
+        dismissPendingSystemAlert(in: app)
 
         if waitAnchor(app.buttons["completion-share"], timeout: 25) {
             sleep(1)
@@ -305,6 +331,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding"] + languageArguments
         app.launch()
+        dismissPendingSystemAlert(in: app)
 
         guard waitAnchor(app.buttons["home-ring-button"], timeout: 20) else {
             snap("\(code)-90-no-home")
@@ -325,6 +352,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         // 换一次干净启动再看两个 tab：从设置页按返回要依赖 locale 文案，不值得
         app.terminate()
         app.launch()
+        dismissPendingSystemAlert(in: app)
         guard waitAnchor(app.buttons["home-ring-button"], timeout: 20) else { return }
         sleep(1)
 
@@ -353,12 +381,21 @@ final class DeeplogScreenshotUITests: XCTestCase {
     /// 2. 点分享后海报 sheet 起来，且 sheet 里也有那行字（证明「分享出去的是这次练习，
     ///    里程碑只是附带说明」这条设计被落实了，而不是画进了图片里）。
     func testCaptureCompletionScreen() throws {
+        // 与 testCaptureAllScreens 互斥：这条按英文文案断言（milestone-line 的 "Total " 前缀、
+        // "Practice poster preview"），本地化轮里跑它只有两种结果——挂掉，或者把英文界面
+        // 混进德语走查的 artifact。2026-12-06 的德语 run 就是后者：它点开分享后留下的
+        // 相册权限弹窗，盖住了 `de-01-completion` 与 `de-02-home`。
+        try XCTSkipIf(
+            ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"]?.isEmpty == false,
+            "本轮是本地化裁切走查（SCREENSHOT_LANGUAGE 已指定），跳过英文完成态"
+        )
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding", "-uiTestCompletion"]
         // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
         // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
+        dismissPendingSystemAlert(in: app)
 
         // 完成态的锚点：那句 Total。它出现说明收尾已经发生、界面拿到会话。
         let totalLine = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Total '")).firstMatch
