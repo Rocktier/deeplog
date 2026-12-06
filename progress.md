@@ -1,5 +1,45 @@
 # Progress Log
 
+## Session: 2026-12-06（1.4 · Card 5 StandBy 合入）
+
+### Card 5 落码（PR #3，squash 为 `44c6b67`）
+| 提交 | 内容 | 证据 |
+|---|---|---|
+| `77439f1`（分支首提交） | `SessionGlance` / `GlanceLayout` / `SessionGlanceView` 抽成纯值；`WidgetEntryView` 加 `showsContainerBackgroundOverride` / `renderingModeOverride`；`StandByView` 不画底色；Live Activity 按 `activityFamily` 切排布 | CI `47605362337` 三 job 全绿 |
+| `f64b276` | StandBy 数字独占一行（单位与 running 降到下一行） | 同上 |
+
+- **两次 CI 都全绿**：`test-and-build` 1m37s / `widget-compile` 2m22s / `storekit-test` 18m3s（首轮，34 → 38 条单测）；
+  修排版后第二轮 `test-and-build` 1m37s / `widget-compile` 1m35s / `storekit-test` 14m30s。
+- **渲染图真的看了**（`widget-renders` artifact 拉本地逐张看）：
+  - `widget-standby` 第一版：数字 `1.5` 被 `h today` 挤到中线左侧约 40pt。**断言全过**（整组是居中的），
+    是把图拉下来看才发现的 → 改成数字独占一行，`h today · running` 降到下一行，与锁屏/床头卡片同一种读法。
+  - `widget-lockscreen`：左侧「脑图标 + Piano / Scales in C major / Deep Mode · 50 min」，右侧 `12:34` 未裁切。
+  - `widget-glance-standby`：`12:34` 64pt 居中，标题与状态上下两行。
+  - `widget-standby-accented`：与全彩图几乎一致——`ImageRenderer` 画不出 vibrancy，这张只能证明分支跑得通。
+
+### 这卡真正解决的事
+`ActivityViewContext` 只有扩展进程造得出来，锁屏/床头卡片过去是「写完没人看得见」的黑盒。
+把要显示的事抽成 `SessionGlance` 纯值之后，App target 也能构造它来 `ImageRenderer` 出图，
+于是 StandBy 排布第一次有了非真机证据。
+
+### 新增闸门（4 条，都在 `WidgetLayoutRenderTests`）
+1. `testStandByWidgetLeavesBackdropToHost`：尺寸/非空白/跨度 >0.25；**四角墨迹 <2%**（画了底色就露馅）；墨迹重心 0.5±0.06。
+2. `testStandByAccentedModeStillRenders`：`.accented` 路径不塌。
+3. `testLockScreenGlanceKeepsTimerOnTrailingEdge`：左半有墨 + **右侧 0.68–0.98 有墨**（计时被挤出画布是锁屏最现实的翻车）。
+4. `testStandByGlanceCentersTheBigNumber`：64pt 数字居中。
+- 附：亮度采样从「只算跨度」升级成整张亮度图（`LuminanceMap`），`spread` / `inkRatio` / `inkCentroidX` 共用一次采样。
+
+### 顺带
+- 补 `"h today"` 简繁中（Card 5 新引入的 key，缺了运行时会静默回落英文）；目录 271 → 272 条。
+- 渲染测试用 `Theme.midnight` 写死，不再走 `WidgetTheme.resolved`：后者读 App Group 用户选择，测试会随上次手点的主题飘。
+- **`git push` 又被代理掐断**（`HTTP2 framing` / `CONNECT 502`）。Git Data API 推送脚本第一版把 `scripts/*.sh`
+  一律写成 `100644`，远端树与本地树 SHA 对不上；改成照抄 `git ls-tree` 的 mode 后一致（`100755`）。
+
+### 待办
+1. **Card 3 阻塞在用户**：登录 Developer Portal 给 `com.rocktier.deeplog.widget` 开 iCloud/CloudKit capability（点 Save 后还要点二次 Confirm）。
+2. Card 2（日/韩/德 + ASC 五语文案）→ Card 4（`matchedGeometryEffect` 转场，需真眼看动效）。
+3. 1.4 收口：5-job 全绿 → `project.yml` 升 1.4 → `release.yml build_number=7` → ASC 多语言 What's New 提审。
+
 ## Session: 2026-12-06（早 · 1.3 正式上线 READY_FOR_SALE）
 - `asc-status.yml`（run `47593863306`）：**`1.3 | IOS | READY_FOR_SALE | releaseType=AFTER_APPROVAL`**、`build 6 | VALID`、`com.rocktier.deeplog.pro | APPROVED`；账号现有证书仅 4 张（含 `BG329XD677` API 开发证 1 张，配额充足）。
 - 美区 `itunes lookup`：已返回 `version 1.3`，`currentVersionReleaseDate 2026-12-05T18:09:48Z`（北京 `12-06 02:09`），`releaseNotes` 与提审稿一致。

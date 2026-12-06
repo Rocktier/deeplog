@@ -13,8 +13,10 @@
 ## Current Phase
 
 Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
-按 `deeplog-v1.4-task-cards.md` 派单：Card 0（工程底座）已合入 `d4beecf`；Card 1（本地化底座 + 简繁中）
-在进行；Card 5 → Card 3 因都改 `WidgetViews.swift` 改为串行，Card 2 / 4 依赖 Card 1。
+按 `deeplog-v1.4-task-cards.md` 派单：Card 0 已合入 `d4beecf`、Card 1 已合入 `b106dd3`、Card 5 已合入 `44c6b67`。
+Card 5 → Card 3 因都改 `WidgetViews.swift` 串行，Card 3 卡在用户登录 Developer Portal 给 widget 开
+iCloud/CloudKit capability；Card 2 / 4 依赖 Card 1（已解除）。下一步：Card 2（纯内容、CI 可验），
+Card 4 的转场动效本机无模拟器，只能靠 CI 静态截图 + 用户真眼看。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -142,11 +144,20 @@ Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审
   - `PersistenceOptions` / `StoreLocation` 抽出，`-legacyStore` 回滚分支 6 条用例（含真开库验「不在共享位置建库、不搬旧库」）
   - `CompletionChime` 缓冲 4 条用例（默认关、约 600ms、峰值非零不削波）
   - `scripts/prune_api_dev_certs.py` + `release.yml` 打包前清理 `Created via API` 的孤儿开发证（只认 DEVELOPMENT + 精确 displayName）
-- [ ] **Card 1 本地化底座 + 简繁中**（子代理进行中，分支 `feat/card-1-l10n-base`）
-- [ ] **Card 5 StandBy 横屏适配**（依赖 Card 1，冲突在 `WidgetViews.swift`）
+- [x] **Card 1 本地化底座 + 简繁中**（PR #2 → `b106dd3`，CI `47600627717` / `47601919675` 全绿，单测 34 → 38 条）：
+  - `Resources/Localizable.xcstrings` 为唯一可编辑源，`scripts/sync_localizations.py` 摊平成 `.lproj`（xcodegen 只认普通目录下的 `.lproj`）
+  - 两个 target 补 `CFBundleLocalizations`（缺了文件在包里也不切中文），`knownRegions` / `DEVELOPMENT_LANGUAGE: en`
+  - 4 条闸门：全条目简繁中 translated、占位符多重集一致、App/扩展各自 shipment、运行时开子 bundle 查得到
+  - 覆盖 249 → 271 条（含 `AppModel` 18 处错误上下文、`Backup` / `CSVImporter` 4 条 `LocalizedError`）
+- [x] **Card 5 StandBy 横屏适配**（PR #3 → `44c6b67`，CI `47605362337` 三 job 全绿，单测 34 → 38 条 0 失败）：
+  - `SessionGlance` / `GlanceLayout` / `SessionGlanceView` 抽成纯值，锁屏/床头卡片第一次有非真机证据
+  - `WidgetEntryView` 认 `showsWidgetContainerBackground == false` 即 StandBy：不画底色、白+强调色、数字独占一行居中
+  - Live Activity 按 `activityFamily`（iOS 18）在 `.medium` 切床头排布，iOS 17 保持锁屏排布
+  - 4 条渲染闸门（四角干净 / 重心居中 / accented 不塌 / 锁屏计时不被挤出）+ PNG 进 artifact；**图逐张看过**
+  - 补 `"h today"` 简繁中（目录 271 → 272 条）
 - [ ] **Card 3 交互式 Widget + ControlWidget**（依赖 Card 5；**前置：用户登录 Developer Portal 开 iCloud/CloudKit capability**）
 - [ ] **Card 2 日/韩/德 + ASC 多语言文案**（依赖 Card 1）
-- [ ] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（依赖 Card 1）
+- [ ] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（依赖 Card 1；动效观感需真眼看，本机无模拟器）
 - [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
