@@ -2993,6 +2993,22 @@
         }
       }
     },
+    "Something went wrong while %@: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@时出错：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@時出錯：%@"
+          }
+        }
+      }
+    },
     "Sound": {
       "localizations": {
         "zh-Hans": {
@@ -3229,6 +3245,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "主題 %@"
+          }
+        }
+      }
+    },
+    "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份备份由更新版本的 Deeplog 生成（格式 %lld，当前版本最高支持 %lld）。请先更新 App。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這份備份由更新版本的 Deeplog 產生（格式 %lld，目前版本最高支援 %lld）。請先更新 App。"
+          }
+        }
+      }
+    },
+    "This file has no rows.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个文件里没有记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個檔案裡沒有紀錄。"
+          }
+        }
+      }
+    },
+    "This file is not a Deeplog backup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 Deeplog 的备份文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是 Deeplog 的備份檔案。"
           }
         }
       }
@@ -3585,6 +3649,22 @@
         }
       }
     },
+    "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法识别这些列。支持 Toggl 导出，或 Date / Project / Duration 三列。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法辨識這些欄位。支援 Toggl 匯出，或 Date / Project / Duration 三欄。"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "zh-Hans": {
@@ -3761,6 +3841,54 @@
         }
       }
     },
+    "adding a session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补录记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補登紀錄"
+          }
+        }
+      }
+    },
+    "closing the previous session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭上一次记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉上一次紀錄"
+          }
+        }
+      }
+    },
+    "discarding the session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃这次记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捨棄這次紀錄"
+          }
+        }
+      }
+    },
     "e.g. 100": {
       "localizations": {
         "zh-Hans": {
@@ -3789,6 +3917,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "例如：鋼琴"
+          }
+        }
+      }
+    },
+    "finishing the session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束计时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束計時"
           }
         }
       }
@@ -3841,6 +3985,38 @@
         }
       }
     },
+    "importing projects": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入專案"
+          }
+        }
+      }
+    },
+    "importing sessions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入紀錄"
+          }
+        }
+      }
+    },
     "interrupted": {
       "localizations": {
         "zh-Hans": {
@@ -3853,6 +4029,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "中斷"
+          }
+        }
+      }
+    },
+    "loading your data": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加载数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "載入資料"
+          }
+        }
+      }
+    },
+    "marking the session interrupted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记中断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標記中斷"
           }
         }
       }
@@ -3921,6 +4129,38 @@
         }
       }
     },
+    "pausing the timer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停计时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停計時"
+          }
+        }
+      }
+    },
+    "preparing sample data": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备示例数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備範例資料"
+          }
+        }
+      }
+    },
     "record for yourself": {
       "localizations": {
         "zh-Hans": {
@@ -3933,6 +4173,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "為自己的練習留檔"
+          }
+        }
+      }
+    },
+    "resuming the timer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复计时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續計時"
           }
         }
       }
@@ -3965,6 +4221,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "進行中 · 自 %@ 起"
+          }
+        }
+      }
+    },
+    "saving Deep Mode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存深度模式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存深度模式"
+          }
+        }
+      }
+    },
+    "saving the project": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存專案"
+          }
+        }
+      }
+    },
+    "saving the session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存紀錄"
+          }
+        }
+      }
+    },
+    "saving your focus": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存专注内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存專注內容"
+          }
+        }
+      }
+    },
+    "starting Deep Mode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始深度模式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始深度模式"
+          }
+        }
+      }
+    },
+    "starting the timer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始计时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始計時"
           }
         }
       }

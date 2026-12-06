@@ -44,9 +44,11 @@ public enum CSVImportError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .emptyFile:
-            return "This file has no rows."
+            return String(localized: "This file has no rows.")
         case .unrecognizedFormat:
-            return "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns."
+            return String(
+                localized: "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns."
+            )
         }
     }
 }
