@@ -31,7 +31,13 @@ final class LocalizationCoverageTests: XCTestCase {
     /// 否则「中文漏翻」和「德语漏翻」在 CI 里长成同一个失败，排查得重新数。
     private static let cardTwoLanguages = ["ja", "ko", "de"]
 
-    private static var allLanguages: [String] { requiredLanguages + cardTwoLanguages }
+    /// Card A（1.5）的三种新增语言。
+    ///
+    /// 同样单独成组：西/葡/法里 `min` / `Total` / `OK` 这些词与英文同形，
+    /// 最容易被「照抄 key」蒙混过去，独立断言红得更清楚。
+    private static let cardALanguages = ["es", "pt-BR", "fr"]
+
+    private static var allLanguages: [String] { requiredLanguages + cardTwoLanguages + cardALanguages }
 
     // MARK: - 被测资源
 
@@ -149,6 +155,15 @@ final class LocalizationCoverageTests: XCTestCase {
         try assertCoverage(for: Self.cardTwoLanguages)
     }
 
+    /// Card A 的闸门：西语 / 巴西葡语 / 法语。
+    ///
+    /// 判据与中文、德文共用同一套；额外盯同形词——`min`、`Total`、`OK`、
+    /// `Pause`、`Version` 在罗曼语族里拼写与英文一样，照抄 key 会「看起来翻好了」，
+    /// 只有 `value == key` 这条断言能拦住。
+    func testSpanishPortugueseFrenchAreComplete() throws {
+        try assertCoverage(for: Self.cardALanguages)
+    }
+
     private func assertCoverage(for languages: [String]) throws {
         let shipped = try loadShipped()
 
@@ -232,12 +247,12 @@ final class LocalizationCoverageTests: XCTestCase {
         }
     }
 
-    /// 六种语言都要被系统认得，且每张表都真的能查出词条。
+    /// 九种语言都要被系统认得，且每张表都真的能查出词条。
     ///
     /// 这条比中文那条更贪心：逐个语言开 `<lang>.lproj` 子 bundle 查同一个 key，
-    /// 六条都应命中各自的译文。任何一条回落到 "Start"，就说明那门语言的表
+    /// 九条都应命中各自的译文。任何一条回落到 "Start"，就说明那门语言的表
     /// 要么没进包、要么 Info.plist 没声明 `CFBundleLocalizations`（iOS 只认声明过的）。
-    func testAllSixLanguagesResolveAtRuntime() throws {
+    func testAllNineLanguagesResolveAtRuntime() throws {
         let bundle = try appBundle()
         let localizations = bundle.localizations
         for language in Self.allLanguages {
@@ -258,6 +273,9 @@ final class LocalizationCoverageTests: XCTestCase {
             "ja": "開始",
             "ko": "시작",
             "de": "Starten",
+            "es": "Iniciar",
+            "pt-BR": "Iniciar",
+            "fr": "Démarrer",
         ]
         for (language, value) in expected {
             let url = try XCTUnwrap(bundle.url(forResource: language, withExtension: "lproj"), "包里没有 \(language).lproj")
