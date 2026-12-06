@@ -11,7 +11,7 @@
 "%@ hours. The hardest part is behind you." = "%@ heures. Le plus dur est derrière vous.";
 "%@ hours. This is turning into a practice." = "%@ heures. Cela devient une pratique.";
 "%@ hours. You stopped counting a while ago." = "%@ heures. Vous avez cessé de compter il y a longtemps.";
-"%@ · %@ h · %lld days" = "%@ · %@ h · %lld jours";
+"%@ · %@ · %lld days" = "%@ · %@ · %lld jours";
 "%@ · running" = "%@ · en cours";
 "%lld h %@ min" = "%lld h et %@ min";
 "%lld min" = "%lld min.";
@@ -63,7 +63,7 @@
 "Deep Mode" = "Mode profond";
 "Deep Mode & Guided Access" = "Mode profond et Accès guidé";
 "Deep Mode complete" = "Mode profond terminé";
-"Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted." = "Mode profond sur les %lld derniers jours : %lld terminés comme promis · %lld interrompus.";
+"Deep Mode in the last %lld days: %lld completed · %lld ended early." = "Mode profond sur les %lld derniers jours : %lld terminés · %lld arrêtés tôt.";
 "Deep Mode · %lld min" = "Mode profond · %lld min";
 "Deep Mode · %lld min commitment" = "Mode profond · engagement de %lld min";
 "Deep Mode ›" = "Mode profond ›";
@@ -129,7 +129,6 @@
 "Make it yours" = "Faites-le vôtre";
 "Minutes" = "Min.";
 "Morning" = "le matin";
-"Most of your hours land in the %@." = "La majorité de vos heures se situent %@.";
 "Name" = "Nom";
 "New Project" = "Nouveau projet";
 "No practice project yet. Create one in Deeplog first." = "Aucun projet de pratique pour l’instant. Créez-en un d’abord dans Deeplog.";
@@ -204,6 +203,7 @@
 "Something went wrong while %@: %@" = "Une erreur est survenue lors de %@ : %@";
 "Sound" = "Son";
 "Start" = "Démarrer";
+"Start 3-day free trial" = "Démarrer l’essai gratuit de 3 jours";
 "Start Deep Mode" = "Démarrer le mode profond";
 "Start a practice session for a project. Any running session is paused." = "Démarre une session de pratique pour un projet. Toute session en cours est mise en pause.";
 "Start a practice session from Control Center." = "Démarre une session de pratique depuis le Centre de contrôle.";
@@ -223,16 +223,16 @@
 "This file has no rows." = "Ce fichier ne contient aucune ligne.";
 "This file is not a Deeplog backup." = "Ce fichier n’est pas une sauvegarde Deeplog.";
 "This month" = "Ce mois-ci";
-"This month %@ h · %@ h vs the same point last month" = "Ce mois %@ h · %@ h par rapport au même moment le mois dernier";
-"This month %@ h · level with the same point last month" = "Ce mois %@ h · au même niveau qu’au même moment le mois dernier";
+"This month %@ · %@ vs the same point last month" = "Ce mois %@ · %@ par rapport au même moment le mois dernier";
+"This month %@ · level with the same point last month" = "Ce mois %@ · au même niveau qu’au même moment le mois dernier";
 "This time won't be saved" = "Ce temps ne sera pas enregistré";
 "This week" = "Cette semaine";
 "Timer" = "Chronomètre";
 "Today" = "Aujourd’hui";
-"Today %@ h · Total %@ h" = "Aujourd’hui %@ h · Total %@ h";
+"Today %@ · Total %@" = "Aujourd’hui %@ · Total %@";
 "Today, this week, and the hours behind what you're becoming." = "Aujourd’hui, cette semaine, et les heures derrière ce que vous devenez.";
 "Total" = "Total général";
-"Total %@ h in this project" = "Total %@ h sur ce projet";
+"Total %@ in this project" = "Total %@ sur ce projet";
 "Total invested" = "Total investi";
 "Track a few sessions to see your distribution." = "Enregistrez quelques sessions pour voir votre répartition.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "Suivez les heures derrière ce que vous devenez —\nune pratique délibérée, rendue visible.";
@@ -254,6 +254,7 @@
 "Where did you improve today?" = "Où avez-vous progressé aujourd’hui ?";
 "Yest." = "Hier";
 "Yesterday" = "Hier";
+"You log most of your time in the %@." = "Vous enregistrez la plupart de votre temps %@.";
 "Your why — shown on Home" = "Votre pourquoi — affiché sur l’accueil";
 "Your why — shown under the title on Home" = "Votre pourquoi — sous le titre sur l’accueil";
 "adding a session" = "ajout d’une session";

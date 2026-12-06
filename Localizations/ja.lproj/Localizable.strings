@@ -11,7 +11,7 @@
 "%@ hours. The hardest part is behind you." = "%@ 時間。いちばん大変なところは越えました。";
 "%@ hours. This is turning into a practice." = "%@ 時間。これはもう練習になってきています。";
 "%@ hours. You stopped counting a while ago." = "%@ 時間。もう数えるのをやめた頃です。";
-"%@ · %@ h · %lld days" = "%@ · %@ h · %lld 日";
+"%@ · %@ · %lld days" = "%@ · %@ · %lld 日";
 "%@ · running" = "%@ · 進行中";
 "%lld h %@ min" = "%lld h %@ 分";
 "%lld min" = "%lld 分";
@@ -63,7 +63,7 @@
 "Deep Mode" = "ディープモード";
 "Deep Mode & Guided Access" = "ディープモードとアクセスガイド";
 "Deep Mode complete" = "ディープモード完了";
-"Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted." = "直近 %lld 日のディープモード：%lld 回は約束どおり完了 · %lld 回は中断。";
+"Deep Mode in the last %lld days: %lld completed · %lld ended early." = "直近 %lld 日のディープモード：%lld 回完了 · %lld 回途中終了。";
 "Deep Mode · %lld min" = "ディープモード · %lld 分";
 "Deep Mode · %lld min commitment" = "ディープモード · %lld 分の約束";
 "Deep Mode ›" = "ディープモード ›";
@@ -129,7 +129,6 @@
 "Make it yours" = "自分好みに";
 "Minutes" = "分";
 "Morning" = "朝";
-"Most of your hours land in the %@." = "時間の大半は%@に集まっています。";
 "Name" = "名前";
 "New Project" = "新規プロジェクト";
 "No practice project yet. Create one in Deeplog first." = "まだ練習プロジェクトがありません。まず Deeplog で作成してください。";
@@ -204,6 +203,7 @@
 "Something went wrong while %@: %@" = "%@ に失敗しました：%@";
 "Sound" = "サウンド";
 "Start" = "開始";
+"Start 3-day free trial" = "3日間の無料トライアルを開始";
 "Start Deep Mode" = "ディープモードを開始";
 "Start a practice session for a project. Any running session is paused." = "プロジェクトの練習セッションを開始します。実行中のセッションは一時停止します。";
 "Start a practice session from Control Center." = "コントロールセンターから練習セッションを開始します。";
@@ -223,16 +223,16 @@
 "This file has no rows." = "このファイルには行がありません。";
 "This file is not a Deeplog backup." = "このファイルは Deeplog のバックアップではありません。";
 "This month" = "今月";
-"This month %@ h · %@ h vs the same point last month" = "今月 %@ h · 先月の同時点と比べて %@ h";
-"This month %@ h · level with the same point last month" = "今月 %@ h · 先月の同時点と同じ";
+"This month %@ · %@ vs the same point last month" = "今月 %@ · 先月の同時点と比べて %@";
+"This month %@ · level with the same point last month" = "今月 %@ · 先月の同時点と同じ";
 "This time won't be saved" = "この時間は保存されません";
 "This week" = "今週";
 "Timer" = "タイマー";
 "Today" = "今日";
-"Today %@ h · Total %@ h" = "今日 %@ h · 累計 %@ h";
+"Today %@ · Total %@" = "今日 %@ · 累計 %@";
 "Today, this week, and the hours behind what you're becoming." = "今日、今週、そしてあなたが向かう先の時間。";
 "Total" = "累計";
-"Total %@ h in this project" = "このプロジェクトの累計 %@ h";
+"Total %@ in this project" = "このプロジェクトの累計 %@";
 "Total invested" = "累計投入";
 "Track a few sessions to see your distribution." = "数回記録すると分布が見えてきます。";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "あなたが向かう先の時間を記録 —\n意図的な練習を、見える形に。";
@@ -254,6 +254,7 @@
 "Where did you improve today?" = "今日はどこが上達しましたか？";
 "Yest." = "昨日";
 "Yesterday" = "昨日";
+"You log most of your time in the %@." = "記録時間の多くは%@に集中しています。";
 "Your why — shown on Home" = "あなたの理由 — ホームに表示";
 "Your why — shown under the title on Home" = "あなたの理由 — ホームのタイトルの下に表示";
 "adding a session" = "記録の追加";

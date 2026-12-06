@@ -8,6 +8,7 @@ import Observation
 final class StoreManager {
     enum Entitlement {
         case unknown
+        case free
         case trialing
         case expired
         case purchased
@@ -16,6 +17,7 @@ final class StoreManager {
         var probeName: String {
             switch self {
             case .unknown: return "unknown"
+            case .free: return "free"
             case .trialing: return "trialing"
             case .expired: return "expired"
             case .purchased: return "purchased"
@@ -43,6 +45,17 @@ final class StoreManager {
 
     var isUnlocked: Bool { state == .purchased || state == .trialing }
 
+    /// 尚未开启过 3 天试用，且未买断。
+    var canStartTrial: Bool { state == .free }
+
+    /// 按需激活 3 天免费试用（首次触发 Pro 入口由用户主动开启）。
+    func startTrial() {
+        guard state != .purchased else { return }
+        guard UserDefaults.standard.object(forKey: trialKey) == nil else { return }
+        UserDefaults.standard.set(Date(), forKey: trialKey)
+        state = .trialing
+    }
+
     /// 试用剩余整天数（trialing 时非 nil）。付费墙一行小字用，不打断。
     var trialDaysLeft: Int? {
         guard state == .trialing else { return nil }
@@ -65,11 +78,10 @@ final class StoreManager {
             state = .purchased
             return
         }
-        let first = UserDefaults.standard.object(forKey: trialKey) as? Date ?? {
-            let d = Date()
-            UserDefaults.standard.set(d, forKey: trialKey)
-            return d
-        }()
+        guard let first = UserDefaults.standard.object(forKey: trialKey) as? Date else {
+            state = .free
+            return
+        }
         state = Date().timeIntervalSince(first) < 3 * 86400 ? .trialing : .expired
     }
 
@@ -117,11 +129,10 @@ final class StoreManager {
             state = .purchased
             return
         }
-        let first = UserDefaults.standard.object(forKey: trialKey) as? Date ?? {
-            let d = Date()
-            UserDefaults.standard.set(d, forKey: trialKey)
-            return d
-        }()
+        guard let first = UserDefaults.standard.object(forKey: trialKey) as? Date else {
+            state = .free
+            return
+        }
         state = Date().timeIntervalSince(first) < 3 * 86400 ? .trialing : .expired
     }
 

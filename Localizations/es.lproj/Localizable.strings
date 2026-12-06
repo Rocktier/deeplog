@@ -11,7 +11,7 @@
 "%@ hours. The hardest part is behind you." = "%@ horas. Lo más difícil ya quedó atrás.";
 "%@ hours. This is turning into a practice." = "%@ horas. Esto se está convirtiendo en una práctica.";
 "%@ hours. You stopped counting a while ago." = "%@ horas. Dejaste de contar hace tiempo.";
-"%@ · %@ h · %lld days" = "%@ · %@ h · %lld días";
+"%@ · %@ · %lld days" = "%@ · %@ · %lld días";
 "%@ · running" = "%@ · en curso";
 "%lld h %@ min" = "%lld h y %@ min";
 "%lld min" = "%lld min.";
@@ -63,7 +63,7 @@
 "Deep Mode" = "Modo profundo";
 "Deep Mode & Guided Access" = "Modo profundo y Acceso guiado";
 "Deep Mode complete" = "Modo profundo completado";
-"Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted." = "Modo profundo en los últimos %lld días: %lld terminados como se prometió · %lld interrumpidos.";
+"Deep Mode in the last %lld days: %lld completed · %lld ended early." = "Modo profundo en los últimos %lld días: %lld completados · %lld finalizados antes.";
 "Deep Mode · %lld min" = "Modo profundo · %lld min";
 "Deep Mode · %lld min commitment" = "Modo profundo · compromiso de %lld min";
 "Deep Mode ›" = "Modo profundo ›";
@@ -129,7 +129,6 @@
 "Make it yours" = "Hazlo tuyo";
 "Minutes" = "Minutos";
 "Morning" = "por la mañana";
-"Most of your hours land in the %@." = "La mayoría de tus horas caen en %@.";
 "Name" = "Nombre";
 "New Project" = "Nuevo proyecto";
 "No practice project yet. Create one in Deeplog first." = "Aún no tienes un proyecto de práctica. Crea uno primero en Deeplog.";
@@ -204,6 +203,7 @@
 "Something went wrong while %@: %@" = "Algo salió mal al %@: %@";
 "Sound" = "Sonido";
 "Start" = "Iniciar";
+"Start 3-day free trial" = "Iniciar prueba gratis de 3 días";
 "Start Deep Mode" = "Iniciar modo profundo";
 "Start a practice session for a project. Any running session is paused." = "Inicia una sesión de práctica para un proyecto. Cualquier sesión en curso se pausa.";
 "Start a practice session from Control Center." = "Inicia una sesión de práctica desde el Centro de control.";
@@ -223,16 +223,16 @@
 "This file has no rows." = "Este archivo no tiene filas.";
 "This file is not a Deeplog backup." = "Este archivo no es una copia de Deeplog.";
 "This month" = "Este mes";
-"This month %@ h · %@ h vs the same point last month" = "Este mes %@ h · %@ h frente al mismo punto del mes pasado";
-"This month %@ h · level with the same point last month" = "Este mes %@ h · igual al mismo punto del mes pasado";
+"This month %@ · %@ vs the same point last month" = "Este mes %@ · %@ frente al mismo punto del mes pasado";
+"This month %@ · level with the same point last month" = "Este mes %@ · igual al mismo punto del mes pasado";
 "This time won't be saved" = "Este tiempo no se guardará";
 "This week" = "Esta semana";
 "Timer" = "Cronómetro";
 "Today" = "Hoy";
-"Today %@ h · Total %@ h" = "Hoy %@ h · Total %@ h";
+"Today %@ · Total %@" = "Hoy %@ · Total %@";
 "Today, this week, and the hours behind what you're becoming." = "Hoy, esta semana y las horas detrás de lo que estás llegando a ser.";
 "Total" = "Total general";
-"Total %@ h in this project" = "Total %@ h en este proyecto";
+"Total %@ in this project" = "Total %@ en este proyecto";
 "Total invested" = "Total invertido";
 "Track a few sessions to see your distribution." = "Registra algunas sesiones para ver tu distribución.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "Registra las horas detrás de lo que estás llegando a ser:\npráctica deliberada, hecha visible.";
@@ -254,6 +254,7 @@
 "Where did you improve today?" = "¿En qué mejoraste hoy?";
 "Yest." = "Ayer";
 "Yesterday" = "Ayer";
+"You log most of your time in the %@." = "Registras la mayor parte de tu tiempo en %@.";
 "Your why — shown on Home" = "Tu motivo, visible en Inicio";
 "Your why — shown under the title on Home" = "Tu motivo, bajo el título en Inicio";
 "adding a session" = "añadir una sesión";

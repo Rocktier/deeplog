@@ -54,7 +54,7 @@ struct InsightsView: View {
     private func monthlyPosterNote(review: MonthlyReview, topTitle: String?) -> String? {
         guard let topTitle else { return nil }
         // 海报上的一行小字：项目名是用户数据，只有框架文字需要翻译。
-        return String(localized: "\(topTitle) · \(Format.hours(review.topProjectHours)) h · \(review.activeDays) days")
+        return String(localized: "\(topTitle) · \(Format.naturalDuration(hours: review.topProjectHours)) · \(review.activeDays) days")
     }
 
     /// 全空时不做零值仪表盘：一张全是 0 的图表比没有图表更让人失去信心。
@@ -78,7 +78,7 @@ struct InsightsView: View {
     private var totalSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
-                StatBlock(value: "\(Format.hours(totalAll)) h", label: String(localized: "Total invested"))
+                StatBlock(value: Format.naturalDuration(hours: totalAll), label: String(localized: "Total invested"))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 StatBlock(value: "\(app.activeDays())", label: String(localized: "Active days"))
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -171,18 +171,18 @@ struct InsightsView: View {
     private var monthToDateLine: String {
         let comparison = app.monthToDate()
         let delta = comparison.delta
-        let thisMonth = Format.hours(comparison.thisMonth)
+        let thisMonth = Format.naturalDuration(hours: comparison.thisMonth)
         // 两种整句（持平 / 有增减），同样是避免把 "level with" / "+1.2 h vs"
         // 这种半句当积木拼——中文要整句重排。英文输出与拆分前一致。
         if abs(delta) < 0.05 {
-            return String(localized: "This month \(thisMonth) h · level with the same point last month")
+            return String(localized: "This month \(thisMonth) · level with the same point last month")
         }
         let sign = delta >= 0 ? "+" : "−"
-        let amount = Format.hours(abs(delta))
+        let amount = Format.naturalDuration(hours: abs(delta))
         // 先拼成一个变量再插值：两个相邻插值会生成两个占位符（%@%@），
         // 译文没法把它们合回一处。
         let change = "\(sign)\(amount)"
-        return String(localized: "This month \(thisMonth) h · \(change) h vs the same point last month")
+        return String(localized: "This month \(thisMonth) · \(change) vs the same point last month")
     }
 
     // MARK: ③c 节律画像（1.4：对标 Gentler Streak 的客观叙事）
@@ -194,7 +194,7 @@ struct InsightsView: View {
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader("RHYTHM")
             if let dominant {
-                Text("Most of your hours land in the \(dominant.label.lowercased()).")
+                Text("You log most of your time in the \(dominant.label.lowercased()).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -204,7 +204,7 @@ struct InsightsView: View {
             }
             // 只给账本数字：完成几次、中断几次。不给分数、不加评语。
             if commitment.total > 0 {
-                Text("Deep Mode in the last \(window) days: \(commitment.completed) finished as promised · \(commitment.interrupted) interrupted.")
+                Text("Deep Mode in the last \(window) days: \(commitment.completed) completed · \(commitment.interrupted) ended early.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

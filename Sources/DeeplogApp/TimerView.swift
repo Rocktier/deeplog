@@ -150,7 +150,7 @@ struct TimerView: View {
             // 只标环，不标整页——速度曲线由发起方那一侧的 withAnimation 决定。
             .modifier(SessionRingMatch(namespace: ringNamespace, isSource: false))
 
-            Text("Today \(Format.hours(app.todayHours())) h · Total \(Format.hours(project.map { app.totalHours(of: $0) } ?? 0)) h")
+            Text("Today \(Format.naturalDuration(hours: app.todayHours())) · Total \(Format.naturalDuration(hours: project.map { app.totalHours(of: $0) } ?? 0))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 36)

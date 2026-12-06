@@ -53,11 +53,22 @@ final class StoreKitEntitlementTests: XCTestCase {
     // MARK: - 试用
 
     @MainActor
-    func testFreshInstallStartsTrialing() async {
+    func testFreshInstallStartsFreeWithoutAutoTrial() async {
         let manager = await makeManager()
-        XCTAssertTrue(isTrialing(manager), "新装应为 trialing，实际 \(manager.state)")
+        XCTAssertTrue(isFree(manager), "新装未触发 Pro 能力前应为 free，实际 \(manager.state)")
+        XCTAssertFalse(manager.isUnlocked, "新装未开启试用前 Pro 能力应由付费墙引导开启")
+        XCTAssertTrue(manager.canStartTrial, "新装应可随时开启 3 天试用")
+        XCTAssertNil(manager.trialDaysLeft, "未开启试用时不应有倒计时")
+    }
+
+    @MainActor
+    func testStartingTrialUnlocksForThreeDays() async {
+        let manager = await makeManager()
+        manager.startTrial()
+        XCTAssertTrue(isTrialing(manager), "开启试用后应为 trialing，实际 \(manager.state)")
         XCTAssertTrue(manager.isUnlocked, "试用期内应放行")
-        XCTAssertEqual(manager.trialDaysLeft, 3, "新装剩余整天数应为 3")
+        XCTAssertFalse(manager.canStartTrial, "已开启过试用不应再次允许开启")
+        XCTAssertEqual(manager.trialDaysLeft, 3, "新开启试用剩余整天数应为 3")
     }
 
     @MainActor
@@ -185,6 +196,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     func testRefundDuringTrialReturnsToTrialing() async {
         let source = StubEntitlementSource([.pro])
         let manager = StoreManager(entitlements: source)
+        UserDefaults.standard.set(Date(), forKey: trialKey)
         await manager.configure()
 
         await source.set([])
@@ -220,6 +232,12 @@ final class StoreKitEntitlementTests: XCTestCase {
     @MainActor
     private func makeManager() async -> StoreManager {
         await makeManager(with: [])
+    }
+
+    @MainActor
+    private func isFree(_ m: StoreManager) -> Bool {
+        if case .free = m.state { return true }
+        return false
     }
 
     @MainActor
