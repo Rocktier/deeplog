@@ -8,7 +8,9 @@
 // 布局：1320×2868（6.9"）。原图铺满 → 顶部不透明标题条 → 留白处 0-2 条引线注释。
 //
 // 用法：
-//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录>
+//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码]
+// 语言码省略 = en；支持 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr。
+// 标题与副标题按语种从本文件顶部的 `copy` 表读取，缺失回落 en。
 
 import CoreGraphics
 import CoreText
@@ -20,11 +22,136 @@ let canvasW: CGFloat = 1320
 let canvasH: CGFloat = 2868
 
 guard CommandLine.arguments.count >= 3 else {
-    print("用法: swift compose-store-screenshots.swift <截图目录> <输出目录>")
+    print("用法: swift compose-store-screenshots.swift <截图目录> <输出目录> [语言码]")
     exit(2)
 }
 let srcDir = CommandLine.arguments[1]
 let outDir = CommandLine.arguments[2]
+let lang = CommandLine.arguments.count >= 4 ? CommandLine.arguments[3] : "en"
+
+// ---------- 多语言文案 ----------
+// Card D · 多语言宣传图标题表
+// 结构: [语言: [文件名(去掉 .png): (title, subtitle)]]
+// 未列出的语言回落到 en；未列出的文件用该语言的通用回落。
+let copy: [String: [String: (String, String)]] = [
+    "en": [
+        "01-onboarding-value": ("Practice, made visible", "Every hour you put in, counted."),
+        "02-home": ("Your practice, at a glance", "Today, this week, and the long game."),
+        "03-timer": ("Start a session", "A quiet timer. Nothing else."),
+        "15-completion": ("A session, closed honestly", "Save a reflection, or discard it entirely."),
+        "05-deepmode": ("Stay with the work", "Full-screen focus, no tab bar."),
+        "16-completion-share": ("A record for yourself", "One clean poster. No streaks, no badge walls."),
+        "07-projects": ("Track anything", "One project or a dozen."),
+        "08-project-detail": ("Every session, kept", "Totals, streaks, and the work behind them."),
+        "09-insights": ("See the pattern", "Heatmap, rhythm, and where the time went."),
+        "10-settings": ("Make it yours", "Eight themes. Your data, exportable."),
+        "11-paywall": ("Unlock the full picture", "Unlimited projects, full history, CSV export."),
+    ],
+    "zh-Hans": [
+        "01-onboarding-value": ("让投入看得见", "你付出的每一小时，都算数。"),
+        "02-home": ("一眼看清你的练习", "今天、本周，还有更长的路。"),
+        "03-timer": ("开始一次练习", "安静的计时器，仅此而已。"),
+        "15-completion": ("如实收尾", "写下复盘，或彻底丢弃。"),
+        "05-deepmode": ("专注在手头的事", "全屏专注，没有标签栏。"),
+        "16-completion-share": ("留给自己的记录", "一张干净的海报，没有连胜和徽章墙。"),
+        "07-projects": ("什么都能练", "一个项目，或十几个。"),
+        "08-project-detail": ("每一次都留着", "总量、连续天数，和背后的功夫。"),
+        "09-insights": ("看见规律", "热力图、节律，以及时间去了哪里。"),
+        "10-settings": ("按你的方式来", "八款主题，数据可导出。"),
+        "11-paywall": ("解锁完整图景", "无限项目、完整历史、CSV 导出。"),
+    ],
+    "zh-Hant": [
+        "01-onboarding-value": ("讓投入看得見", "你付出的每一小時，都算數。"),
+        "02-home": ("一眼看清你的練習", "今天、本週，還有更長的路。"),
+        "03-timer": ("開始一次練習", "安靜的計時器，僅此而已。"),
+        "15-completion": ("如實收尾", "寫下回顧，或徹底丟棄。"),
+        "05-deepmode": ("專注在手頭的事", "全螢幕專注，沒有標籤欄。"),
+        "16-completion-share": ("留給自己的記錄", "一張乾淨的海報，沒有連續天數和徽章牆。"),
+        "07-projects": ("什麼都能練", "一個專案，或十幾個。"),
+        "08-project-detail": ("每一次都留著", "總量、連續天數，和背後的功夫。"),
+        "09-insights": ("看見規律", "熱力圖、節律，以及時間去了哪裡。"),
+        "10-settings": ("按你的方式來", "八款主題，資料可匯出。"),
+        "11-paywall": ("解鎖完整圖景", "無限專案、完整歷史、CSV 匯出。"),
+    ],
+    "ja": [
+        "01-onboarding-value": ("積み上げが見える", "入れた時間は、すべて数えます。"),
+        "02-home": ("練習がひと目でわかる", "今日、今週、そして長い先まで。"),
+        "03-timer": ("セッションを始める", "静かなタイマー。それだけ。"),
+        "15-completion": ("正直に締めくくる", "振り返りを書くか、完全に捨てるか。"),
+        "05-deepmode": ("作業に留まる", "全画面の集中。タブバーはありません。"),
+        "16-completion-share": ("自分のための記録", "一枚のきれいなポスター。連続記録もバッジもなし。"),
+        "07-projects": ("何でも記録", "ひとつでも、十個でも。"),
+        "08-project-detail": ("毎回が残る", "合計、継続、そしてその裏の積み上げ。"),
+        "09-insights": ("傾向が見える", "ヒートマップ、リズム、時間の行方。"),
+        "10-settings": ("自分らしく", "8 つのテーマ。データは書き出せます。"),
+        "11-paywall": ("全体像を手にする", "プロジェクト無制限、完全な履歴、CSV 書き出し。"),
+    ],
+    "ko": [
+        "01-onboarding-value": ("쌓임이 보입니다", "들인 시간은 모두 기록됩니다."),
+        "02-home": ("연습을 한눈에", "오늘, 이번 주, 그리고 더 긴 미래까지."),
+        "03-timer": ("세션 시작", "조용한 타이머. 그게 전부예요."),
+        "15-completion": ("정직하게 마무리", "회고를 남기거나 완전히 버리거나."),
+        "05-deepmode": ("작업에 머무르기", "전체 화면 집중. 탭 바는 없어요."),
+        "16-completion-share": ("나를 위한 기록", "깔끔한 포스터 한 장. 연속 기록도 배지도 없어요."),
+        "07-projects": ("무엇이든 기록", "프로젝트 하나든 열 개든."),
+        "08-project-detail": ("모든 순간이 남아요", "합계, 꾸준함, 그리고 그 뒤의 노력."),
+        "09-insights": ("패턴을 보세요", "히트맵, 리듬, 시간이 어디로 갔는지."),
+        "10-settings": ("내 방식대로", "8가지 테마. 데이터 내보내기 가능."),
+        "11-paywall": ("전체 그림 보기", "프로젝트 무제한, 전체 기록, CSV 내보내기."),
+    ],
+    "de": [
+        "01-onboarding-value": ("Praxis wird sichtbar", "Jede Stunde zählt, die Sie investieren."),
+        "02-home": ("Ihre Praxis auf einen Blick", "Heute, diese Woche und der lange Weg."),
+        "03-timer": ("Session starten", "Ein leiser Timer. Sonst nichts."),
+        "15-completion": ("Ehrlich abgeschlossen", "Rückblick speichern oder ganz verwerfen."),
+        "05-deepmode": ("Bei der Arbeit bleiben", "Vollbild-Fokus, ohne Tab-Leiste."),
+        "16-completion-share": ("Ein Log für sich selbst", "Ein sauberes Plakat. Keine Serien, keine Abzeichen."),
+        "07-projects": ("Alles verfolgen", "Ein Projekt oder ein Dutzend."),
+        "08-project-detail": ("Jede Session bleibt", "Summen, Serien und die Arbeit dahinter."),
+        "09-insights": ("Muster erkennen", "Heatmap, Rhythmus und wohin die Zeit ging."),
+        "10-settings": ("Machen Sie es zu Ihrem", "Acht Designs. Ihre Daten, exportierbar."),
+        "11-paywall": ("Das ganze Bild freischalten", "Unbegrenzte Projekte, voller Verlauf, CSV-Export."),
+    ],
+    "es": [
+        "01-onboarding-value": ("Tu práctica, visible", "Cada hora que inviertes, contada."),
+        "02-home": ("Tu práctica de un vistazo", "Hoy, esta semana y el largo plazo."),
+        "03-timer": ("Inicia una sesión", "Un temporizador silencioso. Nada más."),
+        "15-completion": ("Una sesión, cerrada con honestidad", "Guarda una reflexión o descártala por completo."),
+        "05-deepmode": ("Quédate con el trabajo", "Concentración a pantalla completa, sin barra de pestañas."),
+        "16-completion-share": ("Un registro para ti", "Un póster limpio. Sin rachas ni insignias."),
+        "07-projects": ("Registra lo que quieras", "Un proyecto o una docena."),
+        "08-project-detail": ("Cada sesión, guardada", "Totales, rachas y el trabajo detrás."),
+        "09-insights": ("Ve el patrón", "Mapa de calor, ritmo y adónde fue el tiempo."),
+        "10-settings": ("Hazlo tuyo", "Ocho temas. Tus datos, exportables."),
+        "11-paywall": ("Desbloquea el cuadro completo", "Proyectos ilimitados, historial completo, exportación CSV."),
+    ],
+    "pt-BR": [
+        "01-onboarding-value": ("Sua prática, visível", "Cada hora investida, registrada."),
+        "02-home": ("Sua prática de relance", "Hoje, esta semana e o longo prazo."),
+        "03-timer": ("Inicie uma sessão", "Um cronômetro silencioso. Só isso."),
+        "15-completion": ("Uma sessão, encerrada com honestidade", "Salve um registro ou descarte por completo."),
+        "05-deepmode": ("Fique com o trabalho", "Foco em tela cheia, sem barra de abas."),
+        "16-completion-share": ("Um registro para você", "Um pôster limpo. Sem sequências ou emblemas."),
+        "07-projects": ("Registre o que quiser", "Um projeto ou uma dúzia."),
+        "08-project-detail": ("Cada sessão, guardada", "Totais, sequências e o trabalho por trás."),
+        "09-insights": ("Veja o padrão", "Mapa de calor, ritmo e para onde foi o tempo."),
+        "10-settings": ("Faça seu", "Oito temas. Seus dados, exportáveis."),
+        "11-paywall": ("Desbloqueie o quadro completo", "Projetos ilimitados, histórico completo, exportação CSV."),
+    ],
+    "fr": [
+        "01-onboarding-value": ("Votre pratique, visible", "Chaque heure investie, comptée."),
+        "02-home": ("Votre pratique en un coup d’œil", "Aujourd’hui, cette semaine, et le long terme."),
+        "03-timer": ("Démarrer une session", "Un chrono silencieux. Rien de plus."),
+        "15-completion": ("Une session, clôturée honnêtement", "Enregistrez un retour ou supprimez tout."),
+        "05-deepmode": ("Restez avec le travail", "Concentration plein écran, sans barre d’onglets."),
+        "16-completion-share": ("Un journal pour vous", "Une affiche nette. Pas de séries, pas de badges."),
+        "07-projects": ("Suivez ce que vous voulez", "Un projet ou une douzaine."),
+        "08-project-detail": ("Chaque session, conservée", "Totaux, séries et le travail derrière."),
+        "09-insights": ("Voyez le motif", "Carte de chaleur, rythme et destination du temps."),
+        "10-settings": ("Faites-le vôtre", "Huit thèmes. Vos données, exportables."),
+        "11-paywall": ("Débloquez le tableau complet", "Projets illimités, historique complet, export CSV."),
+    ],
+]
 
 // ---------- 设计_token ----------
 let ink      = CGColor(red: 0.965, green: 0.969, blue: 0.976, alpha: 1)
@@ -45,23 +172,17 @@ struct Note {
 }
 struct Shot {
     let file: String
-    let title: String
-    let subtitle: String
     let notes: [Note]
     var headerH: CGFloat = 330   // 内容顶到上面的图用矮标题条，避免切到 UI
 }
 
 let shots: [Shot] = [
     Shot(file: "01-onboarding-value.png",
-         title: "Practice, made visible",
-         subtitle: "Every hour you put in, counted.",
          notes: [
             Note(text: "Watch the hours add up", anchor: CGPoint(x: 660, y: 1220),
                  label: CGPoint(x: 400, y: 1650), rightAligned: false)
          ]),
     Shot(file: "02-home.png",
-         title: "Your practice, at a glance",
-         subtitle: "Today, this week, and the long game.",
          notes: [
             Note(text: "Today's hours", anchor: CGPoint(x: 330, y: 1430),
                  label: CGPoint(x: 96, y: 1990), rightAligned: false),
@@ -69,49 +190,31 @@ let shots: [Shot] = [
                  label: CGPoint(x: 830, y: 2100), rightAligned: true)
          ]),
     Shot(file: "03-timer.png",
-         title: "Start a session",
-         subtitle: "A quiet timer. Nothing else.",
          notes: [
             Note(text: "Optional focus note", anchor: CGPoint(x: 660, y: 2410),
                  label: CGPoint(x: 96, y: 1930), rightAligned: false)
          ]),
     Shot(file: "15-completion.png",
-         title: "A session, closed honestly",
-         subtitle: "Save a reflection, or discard it entirely.",
          notes: []),
     Shot(file: "05-deepmode.png",
-         title: "Stay with the work",
-         subtitle: "Full-screen focus, no tab bar.",
          notes: [
             Note(text: "Leaving marks it interrupted", anchor: CGPoint(x: 660, y: 2590),
                  label: CGPoint(x: 96, y: 2760), rightAligned: false)
          ]),
     Shot(file: "16-completion-share.png",
-         title: "A record for yourself",
-         subtitle: "One clean poster. No streaks, no badge walls.",
          notes: [], headerH: 205),
     Shot(file: "07-projects.png",
-         title: "Track anything",
-         subtitle: "One project or a dozen.",
          notes: [
             Note(text: "Your projects", anchor: CGPoint(x: 330, y: 720),
                  label: CGPoint(x: 96, y: 1200), rightAligned: false)
          ]),
     Shot(file: "08-project-detail.png",
-         title: "Every session, kept",
-         subtitle: "Totals, streaks, and the work behind them.",
          notes: []),
     Shot(file: "09-insights.png",
-         title: "See the pattern",
-         subtitle: "Heatmap, rhythm, and where the time went.",
          notes: []),
     Shot(file: "10-settings.png",
-         title: "Make it yours",
-         subtitle: "Eight themes. Your data, exportable.",
          notes: []),
     Shot(file: "11-paywall.png",
-         title: "Unlock the full picture",
-         subtitle: "Unlimited projects, full history, CSV export.",
          notes: [
             Note(text: "One-time purchase", anchor: CGPoint(x: 660, y: 2440),
                  label: CGPoint(x: 96, y: 1990), rightAligned: false)
@@ -166,18 +269,39 @@ for shot in shots {
     ctx.setFillColor(headerBG)
     ctx.fill(CGRect(x: 0, y: cgY(headerH), width: canvasW, height: headerH))
 
-    let titleFont = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, 76, nil)
-    let subFont = CTFontCreateWithName("HelveticaNeue" as CFString, 36, nil)
+    // 按语言取文案：先查本语言，缺失回落 en，再缺失用文件名占位（便于发现漏配）
+    let baseName = (shot.file as NSString).deletingPathExtension
+    let pair = copy[lang]?[baseName] ?? copy["en"]?[baseName] ?? ("Deeplog", baseName)
+    let (title, subtitle) = pair
+
+    // CJK 与拉丁分字体：Helvetica Neue 不含 CJK，CoreText 会回退到系统字体，
+    // 但回退字体字重/基线不齐；按语言显式指定才稳。
+    // 简体/繁体共用 PingFang（繁体字形由系统负责），日文用 Hiragino Sans，韩文用 Apple SD Gothic Neo。
+    let titleFontName: String
+    let subFontName: String
+    switch lang {
+    case "zh-Hans", "zh-Hant":
+        titleFontName = "PingFangSC-Semibold"; subFontName = "PingFangSC-Regular"
+    case "ja":
+        titleFontName = "HiraginoSans-W6"; subFontName = "HiraginoSans-W3"
+    case "ko":
+        titleFontName = "AppleSDGothicNeo-Bold"; subFontName = "AppleSDGothicNeo-Regular"
+    default:
+        titleFontName = "HelveticaNeue-Bold"; subFontName = "HelveticaNeue"
+    }
+    let titleFont = CTFontCreateWithName(titleFontName as CFString, 76, nil)
+    let subFont = CTFontCreateWithName(subFontName as CFString, 36, nil)
     let titleTop: CGFloat = shot.headerH <= 220 ? 28 : 76
     let subTop: CGFloat = shot.headerH <= 220 ? 118 : 170
-    drawText(shot.title, font: titleFont, color: ink, left: 96, top: titleTop, on: ctx)
-    drawText(shot.subtitle, font: subFont, color: subink, left: 98, top: subTop, on: ctx)
+    drawText(title, font: titleFont, color: ink, left: 96, top: titleTop, on: ctx)
+    drawText(subtitle, font: subFont, color: subink, left: 98, top: subTop, on: ctx)
 
     // 3. 不做引线注释。真迹截图自带界面文字，引线很容易和它打架；
     //    标题条 + 一句话说明已足以标明这张图讲什么，也是 App Store 主流做法。
 
     guard let image = ctx.makeImage() else { print("\(shot.file) 出图失败"); continue }
-    let url = URL(fileURLWithPath: "\(outDir)/annotated-\(shot.file)")
+    let prefix = lang == "en" ? "annotated" : "annotated-\(lang)"
+    let url = URL(fileURLWithPath: "\(outDir)/\(prefix)-\(shot.file)")
     guard let dest = CGImageDestinationCreateWithURL(url as CFURL,
                                                      UTType.png.identifier as CFString, 1, nil)
     else { print("无法写入 \(url.path)"); continue }
