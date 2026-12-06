@@ -4,6 +4,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   groupSortPosition: top
+  # 基准语言 = 英文。所有英文文案原样保留，zh-Hans / zh-Hant 走 Resources/Localizable.xcstrings
+  developmentLanguage: en
 
 packages:
   DeeplogCore:
@@ -38,6 +40,10 @@ targets:
     sources:
       - path: Sources/DeeplogApp
       - path: Sources/DeeplogShared
+      # 本地化目录放仓库根 Resources/（不放 Sources/ 下）：Sources 目录会被 target
+      # 自动收编，App 与 Widget 两个 target 各编译一份、归类重复。这里显式声明资源。
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData
@@ -49,6 +55,8 @@ targets:
       properties:
         CFBundleDisplayName: Deeplog
         CFBundleIdentifier: com.rocktier.deeplog
+        # 基准语言英文（文案本身就是英文，翻译只加在 zh-Hans / zh-Hant）
+        CFBundleDevelopmentRegion: en
         UILaunchScreen: {}
         # 竖屏专属（产品即 iPhone 竖屏计时器）；UIRequiresFullScreen 使 iPad
         # 多任务校验不要求全四方向（ASC 上传校验 ITMS-90474）
@@ -82,6 +90,7 @@ targets:
         TARGETED_DEVICE_FAMILY: 1
         CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_LANGUAGE: en
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
@@ -97,6 +106,10 @@ targets:
     sources:
       - path: Sources/DeeplogWidget
       - path: Sources/DeeplogShared
+      # 扩展必须有自己那份目录：Widget 运行时读的是扩展 bundle 里的 Localizable.strings，
+      # App 里的那份不在扩展的查找路径上（漏了就会显示英文原文）。
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: DeeplogCore
       - package: DeeplogData
@@ -117,6 +130,7 @@ targets:
         TARGETED_DEVICE_FAMILY: 1
         CURRENT_PROJECT_VERSION: 1
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+        DEVELOPMENT_LANGUAGE: en
       configs:
         Debug:
           CODE_SIGN_STYLE: Automatic
