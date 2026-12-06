@@ -39,6 +39,20 @@ jobs:
       - name: Generate project
         run: xcodegen generate --spec project.yml
 
+      # 全新 runner 的 keychain 里没有开发证书私钥，archive 时 Xcode 会自动新建一张
+      # displayName = `Created via API` 的 DEVELOPMENT 证书。Apple 对这类证书有配额上限，
+      # 连着发几个版本就会占满，下一个版本直接失败在签名环节。
+      # 这里先清掉旧的，让本次 archive 重新建一张；只删 displayName 精确等于
+      # `Created via API` 的 DEVELOPMENT 证书，个人证书与 DISTRIBUTION 一律不碰
+      # （口径见 scripts/prune_api_dev_certs.py 头注）。
+      # continue-on-error：清理失败不该挡住发版——配额真满时 archive 自己会报错。
+      - name: Prune orphan CI development certificates
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/prune_api_dev_certs.py --apply
+
       - name: Archive
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
