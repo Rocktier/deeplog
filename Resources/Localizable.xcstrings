@@ -3937,6 +3937,22 @@
         }
       }
     },
+    "h today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小時"
+          }
+        }
+      }
+    },
     "hours total": {
       "localizations": {
         "zh-Hans": {

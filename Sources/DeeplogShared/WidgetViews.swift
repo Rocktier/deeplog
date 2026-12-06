@@ -21,33 +21,66 @@ struct SimpleEntry: TimelineEntry {
 struct WidgetEntryView: View {
     @Environment(\.widgetFamily) private var environmentFamily
     @Environment(\.colorScheme) private var environmentScheme
+    @Environment(\.showsWidgetContainerBackground) private var environmentShowsBackground
+    @Environment(\.widgetRenderingMode) private var environmentRenderingMode
 
     let entry: SimpleEntry
 
-    /// 只有渲染测试会传这两个值。`EnvironmentValues.widgetFamily` / `.colorScheme`
+    /// 只有渲染测试会传这几个值。`EnvironmentValues` 里的 widgetFamily / colorScheme
     /// 都是只读的（`get` only），没法用 `.environment(\.widgetFamily, ...)` 覆盖，
-    /// 所以尺寸和配色必须能从外面显式给。生产路径留 nil，走环境。
+    /// 所以尺寸、配色、宿主行为必须能从外面显式给。生产路径留 nil，走环境。
     var familyOverride: WidgetFamily?
     var schemeOverride: ColorScheme?
+    /// StandBy 床头模式：系统会把容器背景剥掉（`showsWidgetContainerBackground == false`）
+    var showsContainerBackgroundOverride: Bool?
+    var renderingModeOverride: WidgetRenderingMode?
 
     init(
         entry: SimpleEntry,
         familyOverride: WidgetFamily? = nil,
-        schemeOverride: ColorScheme? = nil
+        schemeOverride: ColorScheme? = nil,
+        showsContainerBackgroundOverride: Bool? = nil,
+        renderingModeOverride: WidgetRenderingMode? = nil
     ) {
         self.entry = entry
         self.familyOverride = familyOverride
         self.schemeOverride = schemeOverride
+        self.showsContainerBackgroundOverride = showsContainerBackgroundOverride
+        self.renderingModeOverride = renderingModeOverride
     }
 
     private var family: WidgetFamily { familyOverride ?? environmentFamily }
     private var scheme: ColorScheme { schemeOverride ?? environmentScheme }
+    private var showsContainerBackground: Bool {
+        showsContainerBackgroundOverride ?? environmentShowsBackground
+    }
+    private var renderingMode: WidgetRenderingMode {
+        renderingModeOverride ?? environmentRenderingMode
+    }
 
     private var theme: Theme { WidgetTheme.resolved(for: scheme) }
 
     var body: some View {
+        if showsContainerBackground {
+            content.containerBackground(for: .widget) {
+                theme.background
+            }
+        } else {
+            // StandBy / 锁屏类宿主不给容器背景：自己画底色就是一块突兀的方砖，
+            // 所以这里改用「高对比、居中、数字最大」的床头排布。
+            content
+        }
+    }
+
+    private var content: some View {
         Group {
-            if let snap = entry.snapshot {
+            if !showsContainerBackground {
+                StandByView(
+                    snapshot: entry.snapshot,
+                    accent: theme.accent,
+                    accentOnly: renderingMode == .accented
+                )
+            } else if let snap = entry.snapshot {
                 switch family {
                 case .systemMedium:
                     MediumView(snapshot: snap, theme: theme)
@@ -60,9 +93,64 @@ struct WidgetEntryView: View {
                 EmptyWidgetView(theme: theme)
             }
         }
-        .containerBackground(for: .widget) {
-            theme.background
+    }
+}
+
+// MARK: - StandBy / 床头模式
+
+/// 床头横放时的组件。系统在这里会剥掉容器背景、整体走 vibrancy，
+/// 所以：不画底色、只用白 + 强调色、字放大、内容居中。
+/// `accentOnly`（`.accented` 渲染模式）下，白与强调色会被系统重映射、透明度差被压缩，
+/// 所以这里把次级文字的不透明度从 0.6 提到 0.8，主次主要靠字号与字重撑住。
+struct StandByView: View {
+    let snapshot: WidgetSnapshot?
+    let accent: Color
+    var accentOnly = false
+
+    private var secondary: Color {
+        accentOnly ? .white.opacity(0.8) : .white.opacity(0.6)
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let snapshot {
+                Text(snapshot.projectTitle)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(secondary)
+                    .lineLimit(1)
+
+                // 数字单独一行、不带任何兄弟视图：单位若跟在同一行，
+                // HStack 会把「数字 + 单位」整体居中，数字本身就被推到中线左边
+                // （渲染图 widget-standby 实测偏左约 40pt）。床头三步之外只认那个数字，
+                // 所以单位与状态降成它下面的一行——与锁屏/床头的会话卡片同一种读法。
+                Text(WidgetFormat.hourValue(snapshot.todayHours))
+                    .font(.system(size: 52, weight: .light, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+
+                HStack(spacing: 6) {
+                    Text("h today")
+                        .font(.footnote)
+                        .foregroundStyle(secondary)
+                    if snapshot.isRunning {
+                        Text("·")
+                            .font(.footnote)
+                            .foregroundStyle(secondary.opacity(0.6))
+                        Text("running")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(accent)
+                    }
+                }
+            } else {
+                Image(systemName: "circle.dashed")
+                    .font(.title3)
+                    .foregroundStyle(accent)
+                Text("Open Deeplog to start")
+                    .font(.caption2)
+                    .foregroundStyle(secondary)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 }
 

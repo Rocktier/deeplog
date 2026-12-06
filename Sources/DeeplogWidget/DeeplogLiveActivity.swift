@@ -18,14 +18,10 @@ struct DeeplogWidgetBundle: WidgetBundle {
 struct DeeplogSessionActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DeeplogSessionAttributes.self) { context in
-            // 锁屏视图
-            LockedView(
-                attributes: context.attributes,
-                state: context.state,
-                theme: WidgetTheme.resolved(for: .dark)
-            )
-            .activityBackgroundTint(Color.black.opacity(0.55))
-            .activitySystemActionForegroundColor(.white)
+            // 锁屏 / StandBy 视图（同一份纯值视图，iOS 18 起按 activityFamily 切排布）
+            SessionLockCard(attributes: context.attributes, state: context.state)
+                .activityBackgroundTint(Color.black.opacity(0.55))
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context -> DynamicIsland in
             let theme = WidgetTheme.resolved(for: .dark)
             return DynamicIsland {
@@ -48,7 +44,7 @@ struct DeeplogSessionActivityWidget: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    timerText(context)
+                    timerText(attributes: context.attributes, state: context.state)
                         .font(.title2.monospacedDigit())
                         .multilineTextAlignment(.trailing)
                 }
@@ -64,12 +60,12 @@ struct DeeplogSessionActivityWidget: Widget {
                 Image(systemName: self.iconName(context.attributes, finished: context.state.finished))
                     .foregroundStyle(theme.accent)
             } compactTrailing: {
-                timerText(context)
+                timerText(attributes: context.attributes, state: context.state)
                     .font(.caption2.monospacedDigit())
                     .multilineTextAlignment(.trailing)
             } minimal: {
                 // 最小态：时间比图标有用——这是唯一能看到进度的位置
-                timerText(context)
+                timerText(attributes: context.attributes, state: context.state)
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(theme.accent)
             }
@@ -102,8 +98,10 @@ struct DeeplogSessionActivityWidget: Widget {
 /// （例如承诺时刻已过、或系统延迟渲染），`Date()...end` 一旦倒序就是
 /// `Fatal error: Range requires lowerBound <= upperBound`——挂的是扩展进程，
 /// 灵动岛和锁屏卡片会当场消失。所以两个方向都要钳制。
-private func timerText(_ context: ActivityViewContext<DeeplogSessionAttributes>) -> Text {
-    let state = context.state
+private func timerText(
+    attributes: DeeplogSessionAttributes,
+    state: DeeplogSessionAttributes.ContentState
+) -> Text {
     let now = Date()
     if state.finished {
         return clockText(state.accumulatedSeconds)
@@ -111,7 +109,7 @@ private func timerText(_ context: ActivityViewContext<DeeplogSessionAttributes>)
     guard let resumed = state.lastResumedAt else {
         return clockText(state.accumulatedSeconds)
     }
-    if context.attributes.deepMode, let minutes = context.attributes.plannedMinutes {
+    if attributes.deepMode, let minutes = attributes.plannedMinutes {
         let end = resumed.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
         return Text(timerInterval: now...max(end, now), countsDown: true)
     }
@@ -131,68 +129,59 @@ private func clockText(_ seconds: TimeInterval) -> Text {
     return Text(str)
 }
 
-private struct LockedView: View {
+/// 把 ActivityKit 的 context 翻成共享视图要的纯值，再交给 `SessionGlanceView`。
+/// iOS 18 起 Live Activity 会出现在 StandBy（横放床头），那里的家族是 `.medium`，
+/// 排布应换成「数字居中放大」；iOS 17 只有锁屏那一种。
+private func makeGlance(
+    attributes: DeeplogSessionAttributes,
+    state: DeeplogSessionAttributes.ContentState
+) -> SessionGlance {
+    SessionGlance(
+        projectTitle: attributes.projectTitle,
+        focus: attributes.focus,
+        isFinished: state.finished,
+        isDeepMode: attributes.deepMode,
+        isInterrupted: state.interrupted,
+        isPaused: state.lastResumedAt == nil,
+        plannedMinutes: attributes.plannedMinutes
+    )
+}
+
+private struct SessionLockCard: View {
+    let attributes: DeeplogSessionAttributes
+    let state: DeeplogSessionAttributes.ContentState
+    private let theme = WidgetTheme.resolved(for: .dark)
+
+    var body: some View {
+        Group {
+            if #available(iOS 18.0, *) {
+                StandByAwareGlanceCard(attributes: attributes, state: state, theme: theme)
+            } else {
+                SessionGlanceView(
+                    glance: makeGlance(attributes: attributes, state: state),
+                    timeText: timerText(attributes: attributes, state: state),
+                    theme: theme,
+                    layout: .lockScreen
+                )
+            }
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct StandByAwareGlanceCard: View {
+    @Environment(\.activityFamily) private var activityFamily
+
     let attributes: DeeplogSessionAttributes
     let state: DeeplogSessionAttributes.ContentState
     let theme: Theme
 
-    private var icon: String {
-        if state.finished { return "checkmark.circle.fill" }
-        return attributes.deepMode ? "brain.head.profile" : "figure.run"
-    }
-
-    /// 同上：String 在 Text(String) 里不查表，逐句显式取译文。
-    private var subtitle: String {
-        if state.finished { return String(localized: "Saved to your record") }
-        if attributes.deepMode {
-            if state.interrupted { return String(localized: "Interrupted · you left the app") }
-            return String(localized: "Deep Mode · \(attributes.plannedMinutes ?? 0) min")
-        }
-        return state.lastResumedAt == nil ? String(localized: "Paused") : String(localized: "Running")
-    }
-
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.title)
-                .foregroundStyle(theme.accent)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(attributes.projectTitle)
-                    .font(.headline)
-                    .lineLimit(1)
-                if let focus = attributes.focus, !focus.isEmpty, !state.finished {
-                    Text(focus)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 3) {
-                if state.finished {
-                    clockText(state.accumulatedSeconds)
-                        .font(.title3.monospacedDigit())
-                } else if let resumed = state.lastResumedAt {
-                    if attributes.deepMode, let minutes = attributes.plannedMinutes {
-                        let end = resumed.addingTimeInterval(TimeInterval(minutes * 60) - state.accumulatedSeconds)
-                        Text(timerInterval: Date()...max(end, Date()), countsDown: true)
-                            .font(.title3.monospacedDigit())
-                    } else {
-                        Text(timerInterval: min(resumed, Date())...Date(), countsDown: false)
-                            .font(.title3.monospacedDigit())
-                    }
-                } else {
-                    clockText(state.accumulatedSeconds)
-                        .font(.title3.monospacedDigit())
-                }
-            }
-        }
-        .padding(16)
+        SessionGlanceView(
+            glance: makeGlance(attributes: attributes, state: state),
+            timeText: timerText(attributes: attributes, state: state),
+            theme: theme,
+            layout: activityFamily == .medium ? .standby : .lockScreen
+        )
     }
 }

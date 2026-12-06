@@ -87,6 +87,162 @@ final class WidgetLayoutRenderTests: XCTestCase {
         add(attachment)
     }
 
+    // MARK: - StandBy（Card 5）
+
+    /// 床头横放：系统**不给**容器背景（`showsWidgetContainerBackground == false`），
+    /// 组件直接铺在黑底上，人躺在那儿三步之外看。
+    ///
+    /// 这也正是最容易翻车的地方：`showsContainerBackground` 为假时若还照桌面那套
+    /// 上底色画圆角，宿主的黑底上就多一块突兀的方砖。所以这里垫纯黑而不是主题
+    /// `background`——底色该由宿主给，组件自己画了就会在四角露出来。
+    @MainActor
+    func testStandByWidgetLeavesBackdropToHost() throws {
+        let size = CGSize(width: 364, height: 170)
+        let image = try renderStandBy(size: size)
+        try assertCanvas(image, size: size, name: "standby")
+
+        let map = try luminanceMap(image)
+        XCTAssertGreaterThan(
+            map.spread, 0.25,
+            "standby 明暗跨度只有 \(String(format: "%.2f", map.spread))，白字可能没压在黑底上"
+        )
+
+        // 1. 四角必须干净：画了底色就会在这里露馅。
+        for (name, x, y) in [
+            ("左上", 0.0, 0.0), ("右上", 0.9, 0.0),
+            ("左下", 0.0, 0.9), ("右下", 0.9, 0.9),
+        ] {
+            let ratio = inkRatio(in: map, xRange: x...(x + 0.1), yRange: y...(y + 0.1))
+            XCTAssertLessThan(
+                ratio, 0.02,
+                "standby \(name)角有 \(String(format: "%.1f%%", ratio * 100)) 墨迹，组件自己画了底色"
+            )
+        }
+
+        // 2. 居中：`52pt` 的今日小时数独占一行，重心该落在中线上。
+        //    早先数字与单位挤同一行（`HStack` 整体居中），数字被推到中线左边约 40pt，
+        //    这条断言照样过（整组是居中的）——是把渲染图拉下来看了一眼才发现的，
+        //    所以「断言通过」不等于「看着对」，图必须有人看。
+        let centroid = inkCentroidX(in: map)
+        XCTAssertEqual(
+            centroid, 0.5, accuracy: 0.06,
+            "standby 墨迹重心在 \(String(format: "%.2f", centroid))，内容没居中"
+        )
+
+        let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+        attachment.name = "widget-standby"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// `.accented` 渲染模式：系统把白与强调色重映射，透明度差被压缩。
+    /// `StandByView` 在这条路上把次级文字的不透明度提到 0.8、主次改由字号与字重撑住，
+    /// 仍需渲得出来、读得出。
+    ///
+    /// **注意这张图证明不了 accented 的真实观感**：vibrancy 是宿主合成阶段做的，
+    /// `ImageRenderer` 只画我们给的色值，所以 `widget-standby-accented.png`
+    /// 与 `widget-standby.png` 几乎一样。这里能证明的只有「那条分支跑得通、布局没塌」。
+    @MainActor
+    func testStandByAccentedModeStillRenders() throws {
+        let size = CGSize(width: 364, height: 170)
+        let image = try renderStandBy(size: size, renderingMode: .accented)
+        try assertCanvas(image, size: size, name: "standby-accented")
+
+        let map = try luminanceMap(image)
+        XCTAssertGreaterThan(
+            map.spread, 0.25,
+            "standby-accented 明暗跨度只有 \(String(format: "%.2f", map.spread))"
+        )
+
+        let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+        attachment.name = "widget-standby-accented"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    // MARK: - 锁屏卡片（Card 5）
+
+    /// 锁屏 Live Activity 的会话卡片。
+    ///
+    /// `ActivityViewContext` 只有扩展进程里造得出来，测试拿不到；但真正画图的
+    /// `SessionGlanceView` 收的是纯值（`SessionGlance` + 一个 `Text`），所以能直接渲。
+    /// 验的是排布：左侧图标+标题组、右侧计时，计时不能被挤出画布。
+    @MainActor
+    func testLockScreenGlanceKeepsTimerOnTrailingEdge() throws {
+        let size = CGSize(width: 364, height: 92)
+        let glance = SessionGlance(
+            projectTitle: "Piano",
+            focus: "Scales in C major",
+            isDeepMode: true,
+            plannedMinutes: 50
+        )
+        let image = try renderGlance(glance: glance, layout: .lockScreen, size: size)
+        try assertCanvas(image, size: size, name: "lockscreen")
+
+        let map = try luminanceMap(image)
+        XCTAssertGreaterThan(
+            map.spread, 0.25,
+            "lockscreen 明暗跨度只有 \(String(format: "%.2f", map.spread))，文字可能和背景同色"
+        )
+
+        // 左边：图标 + 项目名 + focus + 状态行，得有墨。
+        XCTAssertGreaterThan(
+            inkRatio(in: map, xRange: 0.02...0.45), 0.01,
+            "lockscreen 左半没有墨迹，标题组没画出来"
+        )
+        // 右边：计时。挤出去或被裁掉时这片区域是空的——正是要抓的失败。
+        XCTAssertGreaterThan(
+            inkRatio(in: map, xRange: 0.68...0.98), 0.01,
+            "lockscreen 右侧没有墨迹，计时被挤出画布或被裁掉"
+        )
+
+        let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+        attachment.name = "widget-lockscreen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// StandBy 下的 Live Activity：同一份 `SessionGlance`，换成 `.standby` 排布。
+    /// 数字放大到 64pt 居中，标题与状态行降为上下两行——床头只看一眼，不看细节。
+    @MainActor
+    func testStandByGlanceCentersTheBigNumber() throws {
+        let size = CGSize(width: 364, height: 170)
+        let glance = SessionGlance(
+            projectTitle: "Piano",
+            focus: nil,
+            isDeepMode: true,
+            plannedMinutes: 50
+        )
+        let image = try renderGlance(glance: glance, layout: .standby, size: size)
+        try assertCanvas(image, size: size, name: "glance-standby")
+
+        let map = try luminanceMap(image)
+        XCTAssertGreaterThan(
+            map.spread, 0.25,
+            "glance-standby 明暗跨度只有 \(String(format: "%.2f", map.spread))"
+        )
+
+        let centroid = inkCentroidX(in: map)
+        XCTAssertEqual(
+            centroid, 0.5, accuracy: 0.06,
+            "glance-standby 墨迹重心在 \(String(format: "%.2f", centroid))，大数字没居中"
+        )
+
+        let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+        attachment.name = "widget-glance-standby"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// 尺寸 / 非空白这两条共用闸门。
+    @MainActor
+    private func assertCanvas(_ image: UIImage, size: CGSize, name: String) throws {
+        XCTAssertEqual(image.size.width, size.width, accuracy: 1, "\(name) 宽度不对")
+        XCTAssertEqual(image.size.height, size.height, accuracy: 1, "\(name) 高度不对")
+        let png = try XCTUnwrap(image.pngData(), "\(name) 转 PNG 失败")
+        XCTAssertGreaterThan(png.count, 3_000, "\(name) 出图过小（\(png.count) 字节），大概率是空白")
+    }
+
     /// 桌面宿主替组件做的两件事，脱离宿主必须自己补上，否则出图是假象。
     ///
     /// 1. **背景色**：组件靠 `.containerBackground(for: .widget)` 上色，那个修饰符
@@ -122,6 +278,60 @@ final class WidgetLayoutRenderTests: XCTestCase {
         return try XCTUnwrap(renderer.uiImage, "\(family) 渲染返回 nil")
     }
 
+    /// StandBy 出图：**不垫主题底色、不加 16pt 内边距**。
+    ///
+    /// 桌面那套 `render` 是替宿主补「背景 + 内边距」，因为桌面宿主会给。
+    /// StandBy 恰好相反：它剥掉容器背景，组件该自己占满画布，
+    /// 所以这里只铺一层纯黑当床头背景，其余交给组件。
+    @MainActor
+    private func renderStandBy(
+        size: CGSize,
+        snapshot: WidgetSnapshot? = .preview,
+        renderingMode: WidgetRenderingMode? = nil
+    ) throws -> UIImage {
+        let content = WidgetEntryView(
+            entry: SimpleEntry(date: Date(), snapshot: snapshot),
+            familyOverride: .systemMedium,
+            schemeOverride: .dark,
+            showsContainerBackgroundOverride: false,
+            renderingModeOverride: renderingMode
+        )
+            .frame(width: size.width, height: size.height)
+            .background(Color.black)
+
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 3
+        return try XCTUnwrap(renderer.uiImage, "standby 渲染返回 nil")
+    }
+
+    /// 锁屏 / StandBy 的会话卡片出图。
+    ///
+    /// 主题写死 `Theme.midnight` 而不是走 `WidgetTheme.resolved`：后者读 App Group
+    /// 里的用户选择，测试就会随「上一次手工点过的主题」变色，断言跟着飘。
+    /// StandBy 与锁屏卡片本来就只有深色一种观感，取默认深色主题即是真机样子。
+    @MainActor
+    private func renderGlance(
+        glance: SessionGlance,
+        layout: GlanceLayout,
+        size: CGSize
+    ) throws -> UIImage {
+        let content = SessionGlanceView(
+            glance: glance,
+            // 生产路径给 `Text(timerInterval:)` 逐秒自走；这里给静态值——布局才是要验的，
+            // 走秒逻辑在 TimerFlowTests 里另测。
+            timeText: Text("12:34"),
+            theme: Theme.midnight,
+            layout: layout
+        )
+            .frame(width: size.width, height: size.height)
+            .background(Color.black)
+            .environment(\.colorScheme, .dark)
+
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 3
+        return try XCTUnwrap(renderer.uiImage, "\(layout) 渲染返回 nil")
+    }
+
     /// 采样整张图的亮度跨度（最亮 − 最暗，0…1）。
     ///
     /// 按宽高比缩到最长边 320 再统计。**不能缩太狠**：空数据态只有一个小图标
@@ -132,6 +342,24 @@ final class WidgetLayoutRenderTests: XCTestCase {
     /// 内容稀疏但正常的空态约 0.5，两边都不挨着。
     @MainActor
     private func luminanceSpread(_ image: UIImage) throws -> Double {
+        try luminanceMap(image).spread
+    }
+
+    /// 采样后的亮度图（Rec. 709 加权，0…1），最长边压到 320。
+    ///
+    /// 之所以留整张图而不只留跨度：`spread` 只知道「图里有没有对比」，
+    /// 一旦要判「内容在不在中间」「计时在不在右边」，就得按坐标取像素。
+    /// 缩放上限统一 320，理由同上面的采样精度说明。
+    private struct LuminanceMap {
+        var values: [Double]
+        var width: Int
+        var height: Int
+
+        var spread: Double { (values.max() ?? 0) - (values.min() ?? 0) }
+    }
+
+    @MainActor
+    private func luminanceMap(_ image: UIImage) throws -> LuminanceMap {
         let cgImage = try XCTUnwrap(image.cgImage, "取不到 CGImage")
         let sourceWidth = Double(cgImage.width)
         let sourceHeight = Double(cgImage.height)
@@ -155,17 +383,62 @@ final class WidgetLayoutRenderTests: XCTestCase {
         }
         XCTAssertTrue(drawn, "建 CGContext 失败")
 
-        var darkest = 1.0
-        var brightest = 0.0
-        for index in stride(from: 0, to: pixels.count, by: 4) {
-            let red = Double(pixels[index]) / 255
-            let green = Double(pixels[index + 1]) / 255
-            let blue = Double(pixels[index + 2]) / 255
-            // Rec. 709 亮度权重
-            let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-            darkest = min(darkest, luminance)
-            brightest = max(brightest, luminance)
+        var values = [Double](repeating: 0, count: width * height)
+        for index in 0..<(width * height) {
+            let base = index * 4
+            let red = Double(pixels[base]) / 255
+            let green = Double(pixels[base + 1]) / 255
+            let blue = Double(pixels[base + 2]) / 255
+            values[index] = 0.2126 * red + 0.7152 * green + 0.0722 * blue
         }
-        return brightest - darkest
+        return LuminanceMap(values: values, width: width, height: height)
+    }
+
+    /// 「墨迹」阈值：黑底上亮度超过 0.30 算画了东西。
+    /// 默认深色主题里最暗的可见元素（白 60% 的次级文字叠黑 ≈ 0.60）远高于此，
+    /// 而空画布是 0。
+    private static let inkThreshold = 0.30
+
+    /// 指定区域的墨迹占比。`xRange` / `yRange` 用归一化 0…1，跟着画布尺寸走，
+    /// 不写死像素，换画布不必重算。
+    @MainActor
+    private func inkRatio(
+        in map: LuminanceMap,
+        xRange: ClosedRange<Double>,
+        yRange: ClosedRange<Double> = 0...1
+    ) -> Double {
+        let x0 = max(0, Int(xRange.lowerBound * Double(map.width)))
+        let x1 = min(map.width, Int(xRange.upperBound * Double(map.width)))
+        let y0 = max(0, Int(yRange.lowerBound * Double(map.height)))
+        let y1 = min(map.height, Int(yRange.upperBound * Double(map.height)))
+        guard x1 > x0, y1 > y0 else { return 0 }
+
+        var ink = 0
+        for y in y0..<y1 {
+            for x in x0..<x1 where map.values[y * map.width + x] > Self.inkThreshold {
+                ink += 1
+            }
+        }
+        return Double(ink) / Double((x1 - x0) * (y1 - y0))
+    }
+
+    /// 墨迹的横向重心（0…1，0.5 = 画布中线）。
+    ///
+    /// 用重心而不是「最左/最右墨迹」判居中：SwiftUI 的居中是一行一行算的，
+    /// 三行内容各自居中时整体重心必然贴中线，而某一行短一截也不会把它带偏。
+    @MainActor
+    private func inkCentroidX(in map: LuminanceMap) -> Double {
+        var weighted = 0.0
+        var weight = 0.0
+        for y in 0..<map.height {
+            for x in 0..<map.width {
+                let luminance = map.values[y * map.width + x]
+                guard luminance > Self.inkThreshold else { continue }
+                weighted += Double(x) * luminance
+                weight += luminance
+            }
+        }
+        guard weight > 0 else { return -1 }
+        return weighted / weight / Double(map.width - 1)
     }
 }
