@@ -1,3 +1,4 @@
+import AppIntents
 import WidgetKit
 import SwiftUI
 import DeeplogData
@@ -154,6 +155,33 @@ struct StandByView: View {
     }
 }
 
+// MARK: - 组件上的原地动作胶囊
+
+/// Start / Pause 共用的一颗胶囊。
+///
+/// 抽出来是因为中号与大号都要它，而且按钮外观必须一模一样——「同样的动作在不同尺寸里
+/// 长得不一样」是组件最容易犯的错。
+struct ActionChip: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let theme: Theme
+    /// 大号组件的行高更高，胶囊跟着缩一点，免得把那一行撑歪
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: compact ? 8 : 9, weight: .bold))
+            Text(title)
+                .font(compact ? .caption2.weight(.semibold) : .caption.weight(.semibold))
+        }
+        .padding(.horizontal, compact ? 9 : 12)
+        .padding(.vertical, compact ? 5 : 7)
+        .background(Capsule().fill(theme.accent))
+        .foregroundStyle(theme.buttonText)
+    }
+}
+
 // MARK: - 小尺寸：当前项目 + 今日
 
 struct SmallView: View {
@@ -241,18 +269,19 @@ struct MediumView: View {
 
                 Spacer(minLength: 0)
 
-                // 一键开练：把「解锁 → 找 App → 进项目 → 点开始」压成一步
-                Link(destination: URL(string: "deeplog://start")!) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 9, weight: .bold))
-                        Text("Start")
-                            .font(.caption.weight(.semibold))
+                // 原地开练 / 暂停：iOS 17 起 `Button(intent:)` 在桌面直接执行 intent，
+                // 不必先打开 App。旧实现走 `deeplog://start` 深链，等于把「四步」只压成三步；
+                // 现在连 App 都不用起（intent 在扩展进程里写同一个 App Group store）。
+                if snapshot.isRunning {
+                    Button(intent: PauseSessionIntent()) {
+                        ActionChip(icon: "pause.fill", title: "Pause", theme: theme)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(theme.accent))
-                    .foregroundStyle(theme.buttonText)
+                    .buttonStyle(.plain)
+                } else {
+                    Button(intent: StartPracticeIntent()) {
+                        ActionChip(icon: "play.fill", title: "Start", theme: theme)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -298,16 +327,25 @@ struct LargeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
+            // 标题与动作同一行：`alignment: .center` 而不是 `.firstTextBaseline`——
+            // 胶囊没有文字基线，用基线对齐会被当成「底边贴齐」，把标题顶高一截。
+            HStack(alignment: .center) {
                 Text(snapshot.projectTitle)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.foreground)
                     .lineLimit(1)
                 Spacer()
+                // 状态即动作：原来那行小字 "running" 只是陈述，现在同一个位置能按下去
                 if snapshot.isRunning {
-                    Text("running")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(theme.accent)
+                    Button(intent: PauseSessionIntent()) {
+                        ActionChip(icon: "pause.fill", title: "Pause", theme: theme, compact: true)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(intent: StartPracticeIntent()) {
+                        ActionChip(icon: "play.fill", title: "Start", theme: theme, compact: true)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 

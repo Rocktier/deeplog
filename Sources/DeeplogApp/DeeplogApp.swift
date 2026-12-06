@@ -109,7 +109,9 @@ struct DeeplogApp: App {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .active:
-                    appModel?.handleForeground()
+                    // 异步：回前台要重读一次库——桌面组件/控制中心的 intent
+                    // 是在扩展进程里写的，内存里的会话不会自己变（Card 3）
+                    Task { await appModel?.handleForeground() }
                 case .background:
                     appModel?.handleBackground()
                 default:

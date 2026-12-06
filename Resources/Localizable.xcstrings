@@ -2241,6 +2241,38 @@
         }
       }
     },
+    "Pause practice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停练习"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停練習"
+          }
+        }
+      }
+    },
+    "Pause the running practice session without starting a new one.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停正在运行的练习会话，不另开一条新的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停正在執行的練習工作階段，不另開一條新的。"
+          }
+        }
+      }
+    },
     "Paused": {
       "localizations": {
         "zh-Hans": {
@@ -3069,6 +3101,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "為某個專案開始一次練習。正在執行的工作階段會先暫停。"
+          }
+        }
+      }
+    },
+    "Start a practice session from Control Center.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从控制中心开始一次练习。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從控制中心開始一次練習。"
           }
         }
       }
