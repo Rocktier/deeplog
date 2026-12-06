@@ -92,7 +92,7 @@ struct TimerView: View {
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Back")
+                .accessibilityLabel(Text("Back"))
                 Spacer()
                 Text(project?.title ?? "")
                     .font(.headline.weight(.semibold))
@@ -113,7 +113,11 @@ struct TimerView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityIdentifier("timer-clock")
-                    Text(isPaused ? "paused" : "running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))")
+                    // 三元里的两个字面量必须显式标成 LocalizedStringKey：
+                    // 混合了插值的那一支会被推成 String，Text(String) 是原文直出。
+                    Text(isPaused
+                         ? LocalizedStringKey("paused")
+                         : LocalizedStringKey("running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         // 大字号下这行会被环的内径挤成 "since 6:5…"：时间被截掉，
@@ -190,7 +194,7 @@ struct TimerView: View {
                         Task { await app.updateFocus(focusText) }
                     }
                 }
-                .accessibilityLabel("Session focus")
+                .accessibilityLabel(Text("Session focus"))
 
             // Deep Mode 入口（R1Q6：只从计时页进）
             Button {

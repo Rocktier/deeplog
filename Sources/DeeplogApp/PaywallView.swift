@@ -26,7 +26,7 @@ struct PaywallView: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Close")
+                .accessibilityLabel(Text("Close"))
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
@@ -84,7 +84,9 @@ struct PaywallView: View {
                     if purchasing {
                         ProgressView().tint(theme.buttonText)
                     }
-                    Text(store.product.map { "Unlock for \($0.displayPrice)" } ?? "Unlock Deeplog Pro")
+                    // 两段文案各自是完整句式（价格随商品加载与否在两支之间跳），
+                    // 拆成 if/else 而不是运行时拼 key；英文输出与原来逐字一致。
+                    Text(unlockTitle)
                         .font(.headline)
                         .foregroundStyle(theme.buttonText)
                 }
@@ -111,7 +113,13 @@ struct PaywallView: View {
 
             // 试用中：一行小字告知剩余天数（决策点上的相关事实，不打断）
             if let daysLeft = store.trialDaysLeft {
-                Text("Free trial — \(daysLeft) day\(daysLeft == 1 ? "" : "s") left")
+                // 单复数拆成两句整句：原写法把 "day" + "s" 拼在 key 里，
+                // 译文无法处理单复数，也没法重排语序。
+                // 三元两支都显式标 LocalizedStringKey：一个纯字面量、一个带插值，
+                // 留在裸字面量上会和 Text(String) 重载撞成歧义。
+                Text(daysLeft == 1
+                     ? LocalizedStringKey("Free trial — 1 day left")
+                     : LocalizedStringKey("Free trial — \(daysLeft) days left"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .padding(.top, 8)
@@ -140,7 +148,16 @@ struct PaywallView: View {
         }
     }
 
-    private func benefitRow(icon: String, title: String, detail: String) -> some View {
+    /// 购买按钮标题：商品加载到就带价格（"Unlock for ¥xx"），否则用通用文案。
+    private var unlockTitle: String {
+        guard let product = store.product else {
+            return String(localized: "Unlock Deeplog Pro")
+        }
+        return String(localized: "Unlock for \(product.displayPrice)")
+    }
+
+    // title / detail 收 LocalizedStringKey：Text(String) 是原文直出。
+    private func benefitRow(icon: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.body)

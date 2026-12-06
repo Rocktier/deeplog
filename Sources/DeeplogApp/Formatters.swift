@@ -27,20 +27,25 @@ enum Format {
     }
 
     /// 短时长："45 min" / "1 h 05 min"。
+    ///
+    /// 单位不是「%d + 单词」拼出来的，而是整句交给译文：中文要写成「45 分钟」，
+    /// 拼接出来的前缀无法重排。英文输出不变。
     static func shortDuration(_ seconds: TimeInterval) -> String {
         let mins = Int(max(0, seconds) / 60)
         if mins < 60 {
-            return "\(mins) min"
+            return String(localized: "\(mins) min")
         }
-        return "\(mins / 60) h \(String(format: "%02d", mins % 60)) min"
+        return String(localized: "\(mins / 60) h \(String(format: "%02d", mins % 60)) min")
     }
 
     /// 时间线分组头："Today" / "Yesterday" / "Nov 26"。
     static func dayStamp(_ date: Date, now: Date) -> String {
         let cal = Calendar.current
-        if cal.isDate(date, inSameDayAs: now) { return "Today" }
+        // 相对日期是文案（"Today"/"Yesterday"），不是数字格式，需要查表；
+        // 具体日期（"Nov 26"）交给 DateFormatter 按 locale 出。
+        if cal.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
         if let yesterday = cal.date(byAdding: .day, value: -1, to: now),
-           cal.isDate(date, inSameDayAs: yesterday) { return "Yesterday" }
+           cal.isDate(date, inSameDayAs: yesterday) { return String(localized: "Yesterday") }
         let df = DateFormatter()
         df.dateFormat = "MMM d"
         return df.string(from: date)

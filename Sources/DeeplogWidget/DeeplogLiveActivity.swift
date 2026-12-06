@@ -82,13 +82,14 @@ struct DeeplogSessionActivityWidget: Widget {
     }
 
     /// 状态行：完成 > 中断 > 承诺说明。
+    /// 返回值是 String（Text(String) 原文直出），所以每句都得在这里显式查表。
     private func statusLine(_ context: ActivityViewContext<DeeplogSessionAttributes>) -> String {
         let state = context.state
-        if state.finished { return "Saved to your record" }
-        guard context.attributes.deepMode else { return "Running" }
-        if state.interrupted { return "Interrupted · you left the app" }
+        if state.finished { return String(localized: "Saved to your record") }
+        guard context.attributes.deepMode else { return String(localized: "Running") }
+        if state.interrupted { return String(localized: "Interrupted · you left the app") }
         let minutes = context.attributes.plannedMinutes ?? 0
-        return "Deep Mode · \(minutes) min commitment"
+        return String(localized: "Deep Mode · \(minutes) min commitment")
     }
 }
 
@@ -140,13 +141,14 @@ private struct LockedView: View {
         return attributes.deepMode ? "brain.head.profile" : "figure.run"
     }
 
+    /// 同上：String 在 Text(String) 里不查表，逐句显式取译文。
     private var subtitle: String {
-        if state.finished { return "Saved to your record" }
+        if state.finished { return String(localized: "Saved to your record") }
         if attributes.deepMode {
-            if state.interrupted { return "Interrupted · you left the app" }
-            return "Deep Mode · \(attributes.plannedMinutes ?? 0) min"
+            if state.interrupted { return String(localized: "Interrupted · you left the app") }
+            return String(localized: "Deep Mode · \(attributes.plannedMinutes ?? 0) min")
         }
-        return state.lastResumedAt == nil ? "Paused" : "Running"
+        return state.lastResumedAt == nil ? String(localized: "Paused") : String(localized: "Running")
     }
 
     var body: some View {

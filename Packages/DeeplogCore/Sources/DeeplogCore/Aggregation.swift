@@ -158,12 +158,13 @@ public enum TimeOfDay: String, CaseIterable, Sendable, Equatable {
         }
     }
 
+    /// 界面文案（Insights 的节律句要用它），按 App 的本地化目录取值。
     public var label: String {
         switch self {
-        case .morning: return "Morning"
-        case .afternoon: return "Afternoon"
-        case .evening: return "Evening"
-        case .lateNight: return "Late night"
+        case .morning: return String(localized: "Morning")
+        case .afternoon: return String(localized: "Afternoon")
+        case .evening: return String(localized: "Evening")
+        case .lateNight: return String(localized: "Late night")
         }
     }
 }

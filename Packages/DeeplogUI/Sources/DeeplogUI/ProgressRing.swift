@@ -43,10 +43,11 @@ public struct ProgressRing: View {
         hours < 100 ? String(format: "%.1f", hours) : String(format: "%.0f", hours)
     }
 
+    /// 副标是 String（Text(String) 原文直出），查表必须显式做。
     private var subtitle: String {
         switch targetHours {
-        case nil, .some(0): return "hours total"
-        case .some(let t):  return "of \(Int(t)) h"
+        case nil, .some(0): return String(localized: "hours total")
+        case .some(let t):  return String(localized: "of \(Int(t)) h")
         }
     }
 

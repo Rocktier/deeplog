@@ -11,7 +11,9 @@ struct SettingsView: View {
     @Environment(ThemeController.self) private var themeController
     @Environment(\.theme) private var theme
 
-    @State private var iCloudStatus = "Checking…"
+    // 状态文案是 String（赋给 @State 再 Text(...) 展示），SwiftUI 不会自动查表，
+    // 一律在赋值处取译文。
+    @State private var iCloudStatus = String(localized: "Checking…")
     @State private var showGuidedAccess = false
     @State private var csvURL: URL?
     @State private var restoreError: String?
@@ -74,7 +76,7 @@ struct SettingsView: View {
             case .success(let urls):
                 importURL = urls.first
             case .failure(let error):
-                importMessage = "Could not read the file: \(error.localizedDescription)"
+                importMessage = String(localized: "Could not read the file: \(error.localizedDescription)")
             }
         }
         .task(id: importURL) {
@@ -290,12 +292,12 @@ struct SettingsView: View {
         do {
             let status = try await CKContainer.default().accountStatus()
             switch status {
-            case .available: iCloudStatus = "On"
-            case .noAccount: iCloudStatus = "Not signed in"
-            default: iCloudStatus = "Unavailable"
+            case .available: iCloudStatus = String(localized: "On")
+            case .noAccount: iCloudStatus = String(localized: "Not signed in")
+            default: iCloudStatus = String(localized: "Unavailable")
             }
         } catch {
-            iCloudStatus = "Unavailable"
+            iCloudStatus = String(localized: "Unavailable")
         }
     }
 
@@ -312,7 +314,7 @@ struct SettingsView: View {
             try data.write(to: url, options: .atomic)
             backupURL = url
         } catch {
-            app.reportError("Export failed: \(error.localizedDescription)")
+            app.reportError(String(localized: "Export failed: \(error.localizedDescription)"))
         }
     }
 
@@ -325,23 +327,25 @@ struct SettingsView: View {
         do {
             data = try Data(contentsOf: url)
         } catch {
-            importMessage = "Could not read the file: \(error.localizedDescription)"
+            importMessage = String(localized: "Could not read the file: \(error.localizedDescription)")
             return
         }
         do {
             let plan = try await app.restoreBackup(from: data)
             if plan.isEmpty {
-                importMessage = "Nothing new in this backup — your log already has it all."
+                importMessage = String(localized: "Nothing new in this backup — your log already has it all.")
             } else {
                 let skipped = plan.skippedProjects + plan.skippedSessions
-                var line = "Added \(plan.projectsToAdd.count) projects and \(plan.sessionsToAdd.count) sessions."
+                // 两句整句而不是拼半句：中文的「跳过 N 条」要整句重排，
+                // 拼接出的 " Skipped N that already existed." 无法翻译。
                 if skipped > 0 {
-                    line += " Skipped \(skipped) that already existed."
+                    importMessage = String(localized: "Added \(plan.projectsToAdd.count) projects and \(plan.sessionsToAdd.count) sessions. Skipped \(skipped) that already existed.")
+                } else {
+                    importMessage = String(localized: "Added \(plan.projectsToAdd.count) projects and \(plan.sessionsToAdd.count) sessions.")
                 }
-                importMessage = line
             }
         } catch {
-            importMessage = "Restore failed: \(error.localizedDescription)"
+            importMessage = String(localized: "Restore failed: \(error.localizedDescription)")
         }
     }
 
@@ -354,24 +358,25 @@ struct SettingsView: View {
         do {
             text = try String(contentsOf: url, encoding: .utf8)
         } catch {
-            importMessage = "Could not read the file: \(error.localizedDescription)"
+            importMessage = String(localized: "Could not read the file: \(error.localizedDescription)")
             return
         }
         do {
             let result = try await app.importCSV(text)
             if result.isEmpty {
                 importMessage = result.skippedRows == 0
-                    ? "No sessions found in this file."
-                    : "No readable rows. Skipped \(result.skippedRows) rows with unreadable dates or durations."
+                    ? String(localized: "No sessions found in this file.")
+                    : String(localized: "No readable rows. Skipped \(result.skippedRows) rows with unreadable dates or durations.")
             } else {
-                var line = "Imported \(result.rows.count) sessions."
+                // 同备份导入：跳过行单独出一句整句，不拼半句
                 if result.skippedRows > 0 {
-                    line += " Skipped \(result.skippedRows) unreadable rows."
+                    importMessage = String(localized: "Imported \(result.rows.count) sessions. Skipped \(result.skippedRows) unreadable rows.")
+                } else {
+                    importMessage = String(localized: "Imported \(result.rows.count) sessions.")
                 }
-                importMessage = line
             }
         } catch {
-            importMessage = "Import failed: \(error.localizedDescription)"
+            importMessage = String(localized: "Import failed: \(error.localizedDescription)")
         }
     }
 
@@ -388,7 +393,7 @@ struct SettingsView: View {
             try csv.write(to: url, atomically: true, encoding: .utf8)
             csvURL = url
         } catch {
-            app.reportError("Export failed: \(error.localizedDescription)")
+            app.reportError(String(localized: "Export failed: \(error.localizedDescription)"))
         }
     }
 }
@@ -446,7 +451,8 @@ struct GuidedAccessSheet: View {
         }
     }
 
-    private func step(_ number: String, _ text: String) -> some View {
+    // 步骤正文收 LocalizedStringKey（Text(String) 不查表）；序号是数字不是文案，保持 String。
+    private func step(_ number: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(number)
                 .font(.caption.weight(.bold))

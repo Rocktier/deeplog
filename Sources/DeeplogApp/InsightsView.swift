@@ -53,7 +53,8 @@ struct InsightsView: View {
 
     private func monthlyPosterNote(review: MonthlyReview, topTitle: String?) -> String? {
         guard let topTitle else { return nil }
-        return "\(topTitle) · \(Format.hours(review.topProjectHours)) h · \(review.activeDays) days"
+        // 海报上的一行小字：项目名是用户数据，只有框架文字需要翻译。
+        return String(localized: "\(topTitle) · \(Format.hours(review.topProjectHours)) h · \(review.activeDays) days")
     }
 
     /// 全空时不做零值仪表盘：一张全是 0 的图表比没有图表更让人失去信心。
@@ -77,9 +78,9 @@ struct InsightsView: View {
     private var totalSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
-                StatBlock(value: "\(Format.hours(totalAll)) h", label: "Total invested")
+                StatBlock(value: "\(Format.hours(totalAll)) h", label: String(localized: "Total invested"))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                StatBlock(value: "\(app.activeDays())", label: "Active days")
+                StatBlock(value: "\(app.activeDays())", label: String(localized: "Active days"))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             // 账本口径的一句话：这一年（免费版是这 30 天）有多少天真的坐下来练了。
@@ -94,8 +95,13 @@ struct InsightsView: View {
     private var yearDayLine: String {
         let window = app.isUnlocked ? 365 : (PlanLimits.free.heatmapDays ?? 30)
         let days = app.practicedDays(inLast: window)
-        let span = window == 365 ? "the last 365 days" : "the last \(window) days"
-        return "Practiced on \(days) of \(span)."
+        // 两句整句，而不是「Practiced on N of」+「the last M days」拼起来：
+        // 拼片段在中日文里没法重排语序（天数该在窗口前面），只能整句交给译文。
+        // 英文输出与拆分前逐字一致。
+        if window == 365 {
+            return String(localized: "Practiced on \(days) of the last 365 days.")
+        }
+        return String(localized: "Practiced on \(days) of the last \(window) days.")
     }
 
     // MARK: ② 热力图（免费 30 天 / 付费可切 365）
@@ -124,7 +130,7 @@ struct InsightsView: View {
     @State private var showYear = false
 
     private var yearToggle: some View {
-        Button(showYear ? "30 days" : "1 year") {
+        Button(showYear ? LocalizedStringKey("30 days") : LocalizedStringKey("1 year")) {
             withAnimation { showYear.toggle() }
         }
         .font(.caption.weight(.medium))
@@ -165,10 +171,18 @@ struct InsightsView: View {
     private var monthToDateLine: String {
         let comparison = app.monthToDate()
         let delta = comparison.delta
+        let thisMonth = Format.hours(comparison.thisMonth)
+        // 两种整句（持平 / 有增减），同样是避免把 "level with" / "+1.2 h vs"
+        // 这种半句当积木拼——中文要整句重排。英文输出与拆分前一致。
+        if abs(delta) < 0.05 {
+            return String(localized: "This month \(thisMonth) h · level with the same point last month")
+        }
         let sign = delta >= 0 ? "+" : "−"
         let amount = Format.hours(abs(delta))
-        let trend = abs(delta) < 0.05 ? "level with" : "\(sign)\(amount) h vs"
-        return "This month \(Format.hours(comparison.thisMonth)) h · \(trend) the same point last month"
+        // 先拼成一个变量再插值：两个相邻插值会生成两个占位符（%@%@），
+        // 译文没法把它们合回一处。
+        let change = "\(sign)\(amount)"
+        return String(localized: "This month \(thisMonth) h · \(change) h vs the same point last month")
     }
 
     // MARK: ③c 节律画像（1.4：对标 Gentler Streak 的客观叙事）
@@ -269,7 +283,8 @@ struct InsightsView: View {
         }
     }
 
-    private func sectionHeader<V: View>(_ title: String, @ViewBuilder trailing: () -> V = { EmptyView() }) -> some View {
+    // sectionHeader 收 LocalizedStringKey：Text(String) 是原文直出，不查表。
+    private func sectionHeader<V: View>(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> V = { EmptyView() }) -> some View {
         HStack {
             Text(title)
                 .font(.caption2.weight(.medium))

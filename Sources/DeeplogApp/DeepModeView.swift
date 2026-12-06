@@ -155,7 +155,7 @@ struct DeepModeCompletionView: View {
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Back")
+                .accessibilityLabel(Text("Back"))
                 Spacer()
             }
             .padding(.horizontal, 24)
@@ -396,7 +396,8 @@ struct DeepModeSheet: View {
         }
     }
 
-    private func tierButton(_ label: String, minutes m: Int) -> some View {
+    // 标签收 LocalizedStringKey：Text(String) 不查表，"Custom" 会一直是英文。
+    private func tierButton(_ label: LocalizedStringKey, minutes m: Int) -> some View {
         Button {
             minutes = m
         } label: {

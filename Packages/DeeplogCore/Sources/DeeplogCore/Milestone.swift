@@ -22,24 +22,27 @@ public enum Milestone {
     }
 
     /// 里程碑那一行文案。陈述，不祝贺，不催下一次。
+    ///
+    /// 整句完整（不拼半句），译文才能重排语序；`amount` 是已按 locale 分组的数字串，
+    /// 所以占位符是 `%@` 而不是 `%lld`。英文输出与改动前逐字相同。
     public static func line(for hours: Double) -> String {
         let amount = amountText(hours)
 
         switch hours {
         case ..<25:
-            return "\(amount) hours. The hardest part is behind you."
+            return String(localized: "\(amount) hours. The hardest part is behind you.")
         case ..<50:
-            return "\(amount) hours. This is turning into a practice."
+            return String(localized: "\(amount) hours. This is turning into a practice.")
         case ..<100:
-            return "\(amount) hours. Not a streak — a habit you built."
+            return String(localized: "\(amount) hours. Not a streak — a habit you built.")
         case ..<250:
-            return "\(amount) hours. That's not a streak — that's a body of work."
+            return String(localized: "\(amount) hours. That's not a streak — that's a body of work.")
         case ..<500:
-            return "\(amount) hours. Fewer people get this far than you'd guess."
+            return String(localized: "\(amount) hours. Fewer people get this far than you'd guess.")
         case ..<1000:
-            return "\(amount) hours. Deep water now."
+            return String(localized: "\(amount) hours. Deep water now.")
         default:
-            return "\(amount) hours. You stopped counting a while ago."
+            return String(localized: "\(amount) hours. You stopped counting a while ago.")
         }
     }
 
