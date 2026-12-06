@@ -109,8 +109,10 @@ final class SimulatorCoverageUITests: XCTestCase {
         XCTAssertTrue(projectsTab.waitForExistence(timeout: 15), "底部 Tab 应有 Projects")
         projectsTab.tap()
 
-        let piano = app.buttons["Piano"].firstMatch
-        XCTAssertTrue(piano.waitForExistence(timeout: 10), "列表里应有种子项目 Piano")
+        // 项目行是 Button(label: ProjectRow)，可访问性标签被拼成「Piano, 25.3 h」这种，
+        // 按纯 "Piano" 找 button 会落空；标题本身是独立的 staticText，点它同样进详情。
+        let piano = app.staticTexts.matching(NSPredicate(format: "label == %@", "Piano")).firstMatch
+        XCTAssertTrue(piano.waitForExistence(timeout: 15), "列表里应有种子项目 Piano")
         piano.tap()
 
         let addManual = app.buttons["Add manual session"]
@@ -118,7 +120,10 @@ final class SimulatorCoverageUITests: XCTestCase {
         addManual.tap()
 
         // 表单三个关键位：时长、焦点、备注
-        XCTAssertTrue(app.staticTexts["Duration"].waitForExistence(timeout: 5), "补录表单应显示时长")
+        let durationLabel = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Duration"))
+            .firstMatch
+        XCTAssertTrue(durationLabel.waitForExistence(timeout: 5), "补录表单应显示时长")
         let focusField = app.textFields["What's today's focus?"]
         XCTAssertTrue(focusField.waitForExistence(timeout: 5), "补录表单应有焦点输入")
         focusField.tap()
