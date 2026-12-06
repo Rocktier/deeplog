@@ -1,4 +1,5 @@
 import DeeplogCore
+import Foundation
 import SwiftUI
 import DeeplogUI
 
@@ -14,19 +15,25 @@ struct ImmersiveRing<Content: View>: View {
     let trackOpacity: Double
     /// nil = 只画轨道（自由计时没有固定比例）；有值则画进度弧。
     let progress: Double?
+    /// 自由计时轨道的低频呼吸（Card 4）：只有「无目标 + 正在跑」时才开。
+    let breathes: Bool
     let content: Content
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 280
+    @State private var breathing = false
 
     init(
         accent: Color,
         trackOpacity: Double = 0.18,
         progress: Double? = nil,
+        breathes: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.accent = accent
         self.trackOpacity = trackOpacity
         self.progress = progress
+        self.breathes = breathes
         self.content = content()
     }
 
@@ -37,6 +44,13 @@ struct ImmersiveRing<Content: View>: View {
         ZStack {
             Circle()
                 .stroke(accent.opacity(trackOpacity), lineWidth: lineWidth)
+                // 呼吸只动轨道：半径 ±1.4%、不透明度 0.82…1。数字和文案一动不动——
+                // 该让人觉得「时间在走」，不是「界面在抖」。
+                .scaleEffect(breathing ? 1 : 0.986)
+                .opacity(breathing ? 1 : 0.82)
+                .onAppear { syncBreathing() }
+                .onChange(of: breathes) { syncBreathing() }
+                .onChange(of: reduceMotion) { syncBreathing() }
             if let progress {
                 Circle()
                     .trim(from: 0, to: progress)
@@ -48,6 +62,71 @@ struct ImmersiveRing<Content: View>: View {
         }
         .frame(width: diameter, height: diameter)
         .accessibilityElement(children: .contain)
+    }
+
+    /// 呼吸的启停。
+    ///
+    /// 关掉时必须让 `breathing` 回到 false 并**用动画收回去**：直接停在半路的话，
+    /// 此刻的截图就是一只略微偏心、偏淡的环，看起来像画歪了而不是像安静。
+    @MainActor
+    private func syncBreathing() {
+        guard breathes, !reduceMotion, !AmbientMotion.isUITesting else {
+            if breathing {
+                withAnimation(.easeOut(duration: 0.2)) { breathing = false }
+            }
+            return
+        }
+        // 先落回基准，再起循环：重复进出计时页时不会叠出第二层动画
+        breathing = false
+        withAnimation(.easeInOut(duration: 4.2).repeatForever(autoreverses: true)) {
+            breathing = true
+        }
+    }
+}
+
+// MARK: - 转场与动效（Card 4）
+
+/// UI 走查 / 测试期间关掉「持续动画」。
+///
+/// `repeatForever` 的动画会让 XCUITest 的「等 App 空闲」一直等下去：走查流程里
+/// 每一次 tap 都得先等动画静止，30 分钟预算被吃掉，偶发超时也多半来自这里。
+/// 只认本项目 UI 测试固定传的 `-uiTest*` 启动参数，真实用户路径不受影响。
+enum AmbientMotion {
+    static var isUITesting: Bool {
+        isUITesting(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    /// 判定拆成纯函数：真实路径读进程参数，测试直接喂数组。
+    ///
+    /// 规则是「`-uiTest` 前缀 + 紧跟大写字母或到底」：本项目的测试参数全是
+    /// `-uiTestSeed` / `-uiTestDynamicType` 这种驼峰。只看前缀的话，
+    /// `-uiTestingDisable` 这类也会被算进来，把真实用户的动画一起关掉。
+    static func isUITesting(arguments: [String]) -> Bool {
+        let marker = "-uiTest"
+        return arguments.contains { argument in
+            guard argument.hasPrefix(marker) else { return false }
+            let rest = argument.dropFirst(marker.count)
+            return rest.isEmpty || rest.first!.isUppercase
+        }
+    }
+}
+
+/// `matchedGeometryEffect` 的可选版本。
+///
+/// 调用方在 ReduceMotion 开启时传 `nil`：这里原样返回内容，转场降级成纯淡入淡出，
+/// 不做任何位移或缩放——「尊重减弱动态效果」不是把动画调快，是不动。
+struct SessionRingMatch: ViewModifier {
+    static let id = "session-ring"
+
+    let namespace: Namespace.ID?
+    let isSource: Bool
+
+    func body(content: Content) -> some View {
+        if let namespace {
+            content.matchedGeometryEffect(id: Self.id, in: namespace, isSource: isSource)
+        } else {
+            content
+        }
     }
 }
 

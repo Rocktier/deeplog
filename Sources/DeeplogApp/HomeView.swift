@@ -4,10 +4,17 @@ import DeeplogUI
 
 /// Home：当前项目大环 + 今日/本周 + Start/Pause/Resume + Last 行（本质减法版）。
 struct HomeView: View {
+    /// 与计时页共用的大环命名空间（Card 4）。nil = ReduceMotion，转场退化为淡入淡出。
+    let ringNamespace: Namespace.ID?
+
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showNewProject = false
-    @State private var timerPresented = false
+
+    init(ringNamespace: Namespace.ID? = nil) {
+        self.ringNamespace = ringNamespace
+    }
 
     var body: some View {
         Group {
@@ -32,25 +39,28 @@ struct HomeView: View {
         .sheet(isPresented: $showNewProject) {
             NewProjectSheet()
         }
-        .fullScreenCover(isPresented: $timerPresented) {
-            // 大字号覆盖必须挂在被呈现视图的**外面**：
-            // ① 挂在 WindowGroup 根上穿不过 fullScreenCover 的呈现边界；
-            // ② 挂在 TimerView 自己的 body 上只作用于它内部的内容，
-            //    它自己的 @Environment(\.dynamicTypeSize) 与 @ScaledMetric 都读不到。
-            // 两处都试过并量过截图字高，才定在这里。
-            TimerView()
-                .modifier(DynamicTypeOverride())
-        }
         // 小组件「Start」深链与 -uiTestCompletion 进来：若在 HomeView 首次挂载前即已置 true，
         // 必须加 initial: true，否则会错过初始赋值。
         .onChange(of: app.wantsTimerPresented, initial: true) { _, wants in
             if wants {
-                timerPresented = true
                 app.wantsTimerPresented = false
+                presentTimer()
             }
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 展开计时覆盖层。
+    ///
+    /// 转场由 `ContentView` 那一侧的 `if app.isTimerPresented` + `matchedGeometryEffect`
+    /// 负责，这里只负责把状态改掉并给出同一条曲线——覆盖层是兄弟视图，动画必须
+    /// 在**改状态的那一侧**发起，否则环会瞬移到位再淡入。
+    @MainActor
+    private func presentTimer() {
+        withAnimation(reduceMotion ? .easeIn(duration: 0.18) : .snappy(duration: 0.36, extraBounce: 0.06)) {
+            app.isTimerPresented = true
+        }
     }
 
     private func mainContent(for project: Project) -> some View {
@@ -98,7 +108,7 @@ struct HomeView: View {
 
                 // 大进度环（点按进入计时页）
                 Button {
-                    timerPresented = true
+                    presentTimer()
                 } label: {
                     ProgressRing(
                         hours: app.totalHours(of: project),
@@ -106,6 +116,9 @@ struct HomeView: View {
                         accent: theme.accent
                     )
                     .frame(width: 240, height: 240)
+                    // 转场的「源」：整块环（含环内数字）从这儿长到计时页的尺寸。
+                    // 只匹配环这一块，不匹配整页——整页匹配会把 Home 的标题和按钮一起搬过去。
+                    .modifier(SessionRingMatch(namespace: ringNamespace, isSource: true))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("home-ring-button")
@@ -155,7 +168,7 @@ struct HomeView: View {
                 .tint(theme.accent)
 
                 Button {
-                    timerPresented = true
+                    presentTimer()
                 } label: {
                     Text("Timer")
                         .font(.headline)
@@ -180,7 +193,7 @@ struct HomeView: View {
             Button {
                 Task {
                     await app.startTimer(for: project)
-                    timerPresented = true
+                    presentTimer()
                 }
             } label: {
                     Text("Start")

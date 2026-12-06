@@ -37,6 +37,15 @@ final class AppModel {
     /// HomeView 消费一次后置回 false，避免重复弹出。
     var wantsTimerPresented = false
 
+    /// 根层计时覆盖是否**正在展开**（Card 4：不再用 `fullScreenCover`）。
+    ///
+    /// 为什么这个状态在模型里而不是 Home 的 `@State`：覆盖层必须画在 TabView **之上**
+    /// 才压得住 tab bar，而 TabView 之上只有 `ContentView`——它读不到某个 tab 的局部状态。
+    ///
+    /// 与 `wantsTimerPresented` 的分工：那个是外部入口的一次性「请求」，由 Home 消费；
+    /// 这个是「当前是否展开」，谁都可以读写（Home 的按钮置 true，计时页的返回置 false）。
+    var isTimerPresented = false
+
     // MARK: - Dependencies
 
     /// 付费状态来源（App 入口注入；nil 时默认解锁，方便纯本地开发）。

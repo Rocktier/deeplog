@@ -29,6 +29,12 @@ struct DeeplogApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // 主题色铺到窗口最底层（Card 4：主题切换零闪烁）。
+            //
+            // `preferredColorScheme` 一变，UIKit 会用**系统**底色重绘一帧，
+            // 浅色系统下那一帧是白的——深色主题之间切换时看不出来，
+            // 深→浅、浅→深各闪一次白。把主题色垫在根上，闪的那一帧也是主题色。
+            let rootTheme = themeController.resolve(for: systemScheme)
             Group {
                 if let appModel {
                     ContentView()
@@ -65,6 +71,7 @@ struct DeeplogApp: App {
                     Text("Deeplog")
                 }
             }
+            .background(rootTheme.background.ignoresSafeArea())
             .modifier(DynamicTypeOverride())
             .task {
                 guard !isRunningUnitTests else { return }
