@@ -58,6 +58,13 @@ final class DeeplogScreenshotUITests: XCTestCase {
     }
 
     func testCaptureAllScreens() throws {
+        // 本轮若指定了走查语言，这条英文 18 屏不必再跑一遍：
+        // 两者定位方式不同（这条按英文文案，本地化那条按 identifier），
+        // 在德语进程里按 "Start" 找按钮会全挂。
+        try XCTSkipIf(
+            ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"]?.isEmpty == false,
+            "本轮是本地化裁切走查（SCREENSHOT_LANGUAGE 已指定），跳过英文 18 屏"
+        )
         app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed"]
         // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
@@ -258,6 +265,81 @@ final class DeeplogScreenshotUITests: XCTestCase {
             }
         } else {
             snap("90-d1-no-projects-tab")
+        }
+    }
+
+    /// 多语言裁切走查（Card 2）。
+    ///
+    /// 与 18 屏英文走查互补，两者的定位方式**必须**不同：
+    /// - `testCaptureAllScreens` 按英文文案找元素（`buttons["Start"]`），所以它只能跑英文；
+    /// - 这条按索引 + `accessibilityIdentifier` 定位，与界面语言无关。
+    ///
+    /// 覆盖的是德语长词的四个高危面：Tab 标题、洞察分节标题（HEATMAP → JAHRESHEATMAP）、
+    /// 设置页（Einstellungen / Darstellung / Akzentfarbe）、完成态（Done / 分享入口）。
+    /// 不造会话、不写数据——留下运行中的会话会污染同一次 job 里的其他走查。
+    ///
+    /// 触发：CI 传 `SCREENSHOT_LANGUAGE=de`（或 ja / ko）。不传则 skip，对现有流程零影响。
+    func testCaptureLocalizedScreens() throws {
+        guard let code = ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"],
+              !code.isEmpty else {
+            throw XCTSkip("未指定 SCREENSHOT_LANGUAGE，跳过本地化走查")
+        }
+        // 语言参数每次启动都要重给：新实例不继承前一个 app 的 launchArguments
+        let languageArguments = [
+            "-AppleLanguages", "(\(code))",
+            "-AppleLocale", code.replacingOccurrences(of: "-", with: "_"),
+        ]
+
+        let app = XCUIApplication()
+        // -uiTestCompletion 造一次「已到点的 Deep Mode」：能进计时覆盖面看完成态文案，
+        // 又是唯一一种**不会**留下运行中会话的进法。
+        app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding", "-uiTestCompletion"] + languageArguments
+        app.launch()
+
+        if waitAnchor(app.buttons["completion-share"], timeout: 25) {
+            sleep(1)
+            snap("\(code)-01-completion")
+        }
+
+        // 干净重开：不带 -uiTestCompletion，回到 Home 看按钮与统计行
+        app.terminate()
+        app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding"] + languageArguments
+        app.launch()
+
+        guard waitAnchor(app.buttons["home-ring-button"], timeout: 20) else {
+            snap("\(code)-90-no-home")
+            return
+        }
+        sleep(1)
+        snap("\(code)-02-home")
+
+        // 设置页：德语的 Darstellung / Akzentfarbe / 「Deeplog Pro freischalten」都在这
+        if waitAnchor(app.buttons["settings-gear"], timeout: 8) {
+            app.buttons["settings-gear"].tap()
+            if app.navigationBars.element.waitForExistence(timeout: 10) {
+                sleep(1)
+                snap("\(code)-03-settings")
+            }
+        }
+
+        // 换一次干净启动再看两个 tab：从设置页按返回要依赖 locale 文案，不值得
+        app.terminate()
+        app.launch()
+        guard waitAnchor(app.buttons["home-ring-button"], timeout: 20) else { return }
+        sleep(1)
+
+        // Tab 按索引点：德语 "Projekte" / "Einblicke" 的标签宽窄本身就值得一看
+        let tabs = app.tabBars.buttons
+        if tabs.count >= 3 {
+            tabs.element(boundBy: 1).tap()
+            if app.navigationBars.element.waitForExistence(timeout: 10) {
+                sleep(1)
+                snap("\(code)-04-projects")
+            }
+            tabs.element(boundBy: 2).tap()
+            sleep(2)
+            // 洞察页的分节标题是这轮的重点：JAHRESHEATMAP / VERTEILUNG / RHYTHMUS
+            snap("\(code)-05-insights")
         }
     }
 
