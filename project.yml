@@ -60,6 +60,9 @@ targets:
         CFBundleIdentifier: com.rocktier.deeplog
         # 基准语言英文（文案本身就是英文，翻译只加在 zh-Hans / zh-Hant）
         CFBundleDevelopmentRegion: en
+        # 声明「这个 App 支持哪些语言」。只放 .lproj 目录不够：iOS 判定可用语言看的是
+        # 这一项，缺了就会出现「文件进了包、系统就是不切中文」（CI run 47599089310 实测）。
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant]
         UILaunchScreen: {}
         # 竖屏专属（产品即 iPhone 竖屏计时器）；UIRequiresFullScreen 使 iPad
         # 多任务校验不要求全四方向（ASC 上传校验 ITMS-90474）
@@ -120,6 +123,8 @@ targets:
       path: Sources/DeeplogWidget/Info.plist
       properties:
         CFBundleDisplayName: Deeplog Widget
+        # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

@@ -177,29 +177,34 @@ final class LocalizationCoverageTests: XCTestCase {
         XCTAssertTrue(failures.isEmpty, "本地化自检失败：\n" + failures.joined(separator: "\n"))
     }
 
-    /// 证明译文在运行时真的取得到（不是只有 JSON 里有字）。
-    /// 这条是唯一能区分「目录进了包」与「目录只是躺在仓库里」的断言。
-    func testSimplifiedChineseTakesEffectAtRuntime() throws {
+    /// 证明译文在运行时真的取得到（不是文件躺在 bundle 里却查不到）。
+    ///
+    /// 两条路都验，因为它们回答的是两个不同的问题：
+    /// 1. `bundle.localizations` 里有没有 zh-Hans —— 这决定 iOS 会不会**主动**把 App
+    ///    切到中文（缺了就是「文件在、系统不用」，用户升级后界面仍是英文）；
+    /// 2. 直接开 `<lang>.lproj` 子 bundle 查 key —— 这证明表本身的内容和 key 对得上。
+    func testChineseIsResolvableAtRuntime() throws {
         let bundle = try appBundle()
-        _ = try loadShipped()
+        let localizations = bundle.localizations
+        for language in Self.requiredLanguages {
+            XCTAssertTrue(
+                localizations.contains(language),
+                """
+                bundle.localizations 不含 \(language)：\n实际=\(localizations.sorted())
+                说明 Info.plist 少声明了 CFBundleLocalizations，系统不会把 App 当成中文可用。
+                """
+            )
+        }
 
-        let simplified = String(
-            localized: "Start",
-            bundle: bundle,
-            locale: Locale(identifier: "zh-Hans")
-        )
-        XCTAssertNotEqual(simplified, "Start", "zh-Hans 没生效：catalog 没进 bundle，或 key 不存在")
-        XCTAssertEqual(simplified, "开始")
-
-        let traditional = String(
-            localized: "Start",
-            bundle: bundle,
-            locale: Locale(identifier: "zh-Hant")
-        )
-        XCTAssertEqual(traditional, "開始")
-
-        let english = String(localized: "Start", bundle: bundle, locale: Locale(identifier: "en"))
-        XCTAssertEqual(english, "Start", "英文必须原样输出（基准语言不能被改）")
+        for (language, expected) in [("zh-Hans", "开始"), ("zh-Hant", "開始"), ("en", "Start")] {
+            let url = try XCTUnwrap(
+                bundle.url(forResource: language, withExtension: "lproj"),
+                "包里没有 \(language).lproj"
+            )
+            let table = try XCTUnwrap(Bundle(url: url), "\(language).lproj 打不开")
+            let value = table.localizedString(forKey: "Start", value: nil, table: nil)
+            XCTAssertEqual(value, expected, "\(language) 里 \"Start\" 查出来是 \(value)")
+        }
     }
 
     /// App bundle 里真的要有 zh-Hans / zh-Hant 的 `.lproj` 表。
