@@ -110,8 +110,8 @@ final class SimulatorCoverageUITests: XCTestCase {
         projectsTab.tap()
 
         // 项目行是 Button(label: ProjectRow)，可访问性标签被拼成「Piano, 25.3 h」这种，
-        // 按纯 "Piano" 找 button 会落空；标题本身是独立的 staticText，点它同样进详情。
-        let piano = app.staticTexts.matching(NSPredicate(format: "label == %@", "Piano")).firstMatch
+        // 按纯 "Piano" 找 button 会落空；用 ProjectsView 挂的 identifier 才稳。
+        let piano = app.buttons["project-row-Piano"].firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: 15), "列表里应有种子项目 Piano")
         piano.tap()
 
