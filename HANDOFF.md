@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-06 12:10（**1.3 已上线（READY_FOR_SALE，build 6）、IAP APPROVED**；1.4 已合入 Card 0 / 1 / 5，单测 38 条；下一步 Card 2 或 Card 3——**Card 3 卡在用户登录 Portal 给 widget 开 iCloud/CloudKit**）。
+> 更新于 2026-12-06 13:25（**1.3 已上线（READY_FOR_SALE，build 6）、IAP APPROVED**；1.4 已合入 Card 0 / 1 / 5 / 3，**Card 3 的 Portal 前置也已完成**；下一步 Card 2 → Card 4 → 1.4 收口发版）。
 
 ## 零、当前线上状态（2026-12-06）
 
@@ -30,23 +30,31 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 |---|---|---|---|
 | Card 0 | 无真机补盲 + 发版证书止血 | `d4beecf` | `47596270801` 三 job 绿，单测 34 条 |
 | Card 1 | 本地化底座 + 简繁中（249 → 271 词条） | `b106dd3` | `47600627717` / `47601919675` 全绿 |
-| Card 5 | StandBy 横屏 + 锁屏/床头渲染闸门 | `44c6b67` | `47605362337` 三 job 绿，单测 38 条 |
+| Card 5 | StandBy 横屏 + 锁屏/床头渲染闸门 | `44c6b67` | `47605362337` 三 job 绿 |
+| Card 3 | 交互式 Widget 原地开练 + 控制中心 | `c5ec91e` | `47610393465` / `47611531240` 全绿 + `archive-check` `47612796827` |
 
 **卡片的真实排期**（派单文档说「第一批几乎零冲突」是错的）：Card 1 / 3 / 5 都改
 `Sources/DeeplogShared/WidgetViews.swift`，已重排为 `Card 0 →（Card 1 ∥）→ Card 5 → Card 3 → Card 2 → Card 4`。
 
-**剩余 3 张的前置**：
-- **Card 3**（交互式 Widget + ControlWidget）**卡在用户**：要登录 Developer Portal 给
-  `com.rocktier.deeplog.widget` 开 iCloud/CloudKit capability（点 Save 后还要点二次 Confirm）。
+**Card 3 已经做完的 Portal 前置**（别重复操作）：`com.rocktier.deeplog.widget`
+（Portal id `46ZR6XDJ79`）已开 iCloud capability，`XCODE_6`/CloudKit，容器复用
+`iCloud.com.rocktier.deeplog`（**没有新建容器**），Save 后的二次 Confirm 已点。验证方式：
+`archive-check.yml` 会打印扩展 profile 里的 iCloud 容器。
+
+**剩余 2 张**：
 - **Card 2**（日/韩/德 + ASC 五语商店文案）：纯内容 + 全量翻译，CI 可验，无外部阻塞。
 - **Card 4**（`matchedGeometryEffect` 转场）：要把 Home → Timer 从 `fullScreenCover` 换成根级 overlay。
   本机只有 CLT、没有模拟器，**动效观感无法本地验证**，只能靠 CI 静态截图证明首末帧不坏 + 用户真眼看。
+  红线：`wantsTimerPresented` 冷启深链（`initial: true`）、`-uiTestCompletion`、`LargeTextLayoutUITests` 的注入位置都不能破。
 
-**这一轮学到的两条**：
+**这一轮学到的三条**：
 1. 渲染断言过 ≠ 图看着对。`widget-standby` 第一版数字被单位挤到中线左边 40pt，四条断言全绿，
    是把 `widget-renders` artifact 拉下来逐张看才发现的。
-2. `git push` 走本地代理常年 `HTTP2 framing` / `CONNECT 502`，改用 Git Data API 时
-   **文件 mode 必须照抄 `git ls-tree`**（`scripts/*.sh` 是 100755），否则远端树 SHA 对不上。
+2. `git push` 走本地代理常年 `HTTP2 framing` / `CONNECT 502`，改用 Git Data API 时两件事必须做对：
+   文件 mode 照抄 `git ls-tree`（`scripts/*.sh` 是 100755）；用 `--name-status` 处理移动/删除
+   （只取 `--name-only` 会把旧路径留在远端树里，树 SHA 永远对不上）。
+3. **`git fetch` 失败时不要 `reset --hard origin/master`** —— 那次把本地台账改动回滚了，
+   最后靠 GitHub contents API 按字节取回。fetch 失败就先重试，或用 API 取内容。
 
 ## 零-1、1.3 进展（2026-12-03 夜，接手复核）
 

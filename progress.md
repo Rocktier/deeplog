@@ -1,5 +1,50 @@
 # Progress Log
 
+## Session: 2026-12-06（1.4 · Card 3 交互式 Widget + ControlWidget 合入）
+
+### 前置：Portal 侧（ego lite，用户登录后我操作）
+`com.rocktier.deeplog.widget`（Portal id `46ZR6XDJ79`）开 iCloud capability：
+- `ICLOUD` ✅、`XCODE_6`（Include CloudKit support）✅、`APP_GROUPS` ✅（原有）、`IN_APP_PURCHASE` ✅（原有）
+- Enabled iCloud Containers = **1**，选的是 App 那个 `iCloud.com.rocktier.deeplog`（**没有新建容器**）
+- Save 后的二次 **Confirm**（"Modify App Capabilities" 对话框）✅
+- 复核方式：重新进入编辑页读 `input[type=checkbox]` 的 checked 状态 + `Enabled iCloud Containers (1)`
+- 坑：列表页的行不是 `<tr>`/`table_row` 语义，用 `document.querySelectorAll("tr")` 抓不到；能力表 8000px 长，改用搜索框（`aria-label="Show search"`）过滤到 2 行再点
+
+### Card 3 落码（PR #4 → `c5ec91e`）
+| 内容 | 证据 |
+|---|---|
+| `Persistence` / `Formatters` / `AppIntents` 从 `Sources/DeeplogApp` 挪到 `Sources/DeeplogShared` | 扩展与 App 编译同一份；`widget-compile` 1m54s ✅ |
+| 中号/大号的 `Link(deeplog://start)` → `Button(intent:)`，运行态 Pause / 空闲态 Start，抽 `ActionChip` 两个尺寸共用 | 渲染图 `widget-medium` / `widget-large` 逐张看过：按钮在右上、无裁切 |
+| 新增 `PauseSessionIntent`（只暂停，不新开） | 与 Start 语义分开，避免「暂停旧的又开新的」 |
+| 新增 `ControlWidget`（`StaticControlConfiguration` + `ControlWidgetButton`，`@available(iOS 18)`） | 首轮 CI 即编译通过，API 用法正确 |
+| 扩展 entitlements 补 iCloud/CloudKit（同容器） | `WidgetEntitlementsTests` 2 条静态闸门 |
+| `archive-check.yml` 加断言 | run `47612796827` ✅：widget profile 里打出 `iCloud.com.rocktier.deeplog` |
+| `WidgetLayoutRenderTests` 加「动作按钮在右上角」闸门（判据用与背景的对比，深浅主题都成立） | 首轮 CI 绿——证明 `Button(intent:)` 在 `ImageRenderer` 里确实画得出来 |
+
+### 顺手挖出并修掉的功能缺口（关键）
+`AppModel.handleForeground()` 原来只重算 `now` + 收尾 Deep Mode，**不重读库**。
+intent 在扩展进程里写同一个 store，App 挂起期间内存数组不会自己更新——典型失败是
+「桌面点了 Start，切回 App 界面还在原地」，用户以为没生效再点一次就有了两条。
+- 抽出 `reloadFromStore()`，`load()` 与 `handleForeground()` 共用；后者改 `async`
+- `DeeplogApp` 的 `.active` 回调包 `Task`
+- `ForegroundReloadTests` 2 条：绕过 AppModel 直接写库 → 回前台必须看得见；已结束的会话重读后不会又被当成运行中
+
+### CI
+- 首轮 `47610393465`：`widget-compile` 1m54s / `storekit-test` 11m44s / `test-and-build` 2m13s，日志 **Executed 45 tests, 0 failures**。
+- 第二轮 `47611531240`：`widget-compile` 1m57s / `storekit-test` 11m44s / `test-and-build` 1m52s，全绿（+2 条前台重读用例）。
+- `archive-check` `47612796827`：完整 archive 通过，`Verify appex + provisioning inside archive` 打印出扩展 profile 的 iCloud 容器。
+
+### 顺带
+- 目录 271 → **275**：`Pause practice`、其描述、控制中心描述（`Start a practice session from Control Center.`）。
+  `IntentDescription` 与 `.result(dialog:)` 仍刻意不进目录（dialog 是 String 直出，新 key 会静默回落英文，不如报个数）。
+- **Git Data API 推送脚本的第二个坑**：只取 `--name-only` 会把「移动/删除」当纯新增，远端树同时留着旧路径与新路径，树 SHA 永远对不上。必须用 `--name-status` 并对 `D`/`R` 的旧路径发 `sha: null`。
+
+### 待办
+1. Card 2（日/韩/德 + ASC 五语商店文案）
+2. Card 4（`matchedGeometryEffect` 转场；动效观感只能真眼看）
+3. 1.4 收口：5-job 全绿 → `project.yml` 升 1.4 → `release.yml build_number=7` → ASC 多语言 What's New 提审
+4. 真机待验（Card 3 相关）：扩展里首次建 CloudKit container 的耗时（30s 预算内是否有偶发失败）、控制中心排版与 `.accented` 着色、桌面点 Start 后 App 前台的即时同步手感
+
 ## Session: 2026-12-06（1.4 · Card 5 StandBy 合入）
 
 ### Card 5 落码（PR #3，squash 为 `44c6b67`）

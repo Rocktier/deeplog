@@ -13,10 +13,9 @@
 ## Current Phase
 
 Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
-按 `deeplog-v1.4-task-cards.md` 派单：Card 0 已合入 `d4beecf`、Card 1 已合入 `b106dd3`、Card 5 已合入 `44c6b67`。
-Card 5 → Card 3 因都改 `WidgetViews.swift` 串行，Card 3 卡在用户登录 Developer Portal 给 widget 开
-iCloud/CloudKit capability；Card 2 / 4 依赖 Card 1（已解除）。下一步：Card 2（纯内容、CI 可验），
-Card 4 的转场动效本机无模拟器，只能靠 CI 静态截图 + 用户真眼看。
+按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e` 均已合入。
+**Card 3 的 Portal 前置已完成**（widget App ID 已开 iCloud/CloudKit，容器与 App 同一个）。下一步：Card 2（纯内容、CI 可验）
+→ Card 4（转场动效本机无模拟器，只能靠 CI 静态截图 + 用户真眼看）。之后 1.4 收口发版。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -155,7 +154,13 @@ Card 4 的转场动效本机无模拟器，只能靠 CI 静态截图 + 用户真
   - Live Activity 按 `activityFamily`（iOS 18）在 `.medium` 切床头排布，iOS 17 保持锁屏排布
   - 4 条渲染闸门（四角干净 / 重心居中 / accented 不塌 / 锁屏计时不被挤出）+ PNG 进 artifact；**图逐张看过**
   - 补 `"h today"` 简繁中（目录 271 → 272 条）
-- [ ] **Card 3 交互式 Widget + ControlWidget**（依赖 Card 5；**前置：用户登录 Developer Portal 开 iCloud/CloudKit capability**）
+- [x] **Card 3 交互式 Widget + ControlWidget**（PR #4 → `c5ec91e`，CI `47610393465` / `47611531240` 全绿 + `archive-check` `47612796827` ✅）：
+  - Portal：`com.rocktier.deeplog.widget` 开 iCloud/CloudKit，容器复用 `iCloud.com.rocktier.deeplog`（未新建），二次 Confirm 已点
+  - `Persistence` / `Formatters` / `AppIntents` 挪进 `Sources/DeeplogShared`；Siri 短语留 App（`DeeplogShortcuts.swift`）
+  - 中/大号 `Button(intent:)` 原地开练/暂停，`ActionChip` 两尺寸共用；`ControlWidget`（iOS 18+）控制中心一键启动
+  - 扩展 entitlements 补 iCloud/CloudKit，`archive-check` 断言 profile 里必须有；`WidgetEntitlementsTests` 2 条静态闸门
+  - **顺手修掉真缺口**：`handleForeground()` 不重读库 → 桌面开的会话切回 App 看不见；抽 `reloadFromStore()` + `ForegroundReloadTests` 2 条
+  - 目录 271 → 275
 - [ ] **Card 2 日/韩/德 + ASC 多语言文案**（依赖 Card 1）
 - [ ] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（依赖 Card 1；动效观感需真眼看，本机无模拟器）
 - [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
