@@ -1,5 +1,10 @@
 # Progress Log
 
+## Session: 2026-12-06（晚 · 补充 ASO 局部特写规范与 OpenPencil 样张派单）
+- 在 `HANDOFF.md` 新增 `Dispatch C · ASO 宣传图重构与局部特写（OpenPencil 视觉方案）`：确立「独立组件直出 / 按容器 `accessibilityIdentifier` 边界框裁切 / 四边 `24px` 零残影自检」三条硬规则与三种版式分工（整机悬浮 / 局部完整卡片特写 / 焦点放大镜），并附上可直接执行的 OpenPencil 3 张样张完整 Prompt。
+
+---
+
 ## Session: 2026-12-06（晚 · Dispatch A · 1.4 提审收口完成）
 
 按 `HANDOFF.md` Dispatch A 五步执行完毕，每步留证：

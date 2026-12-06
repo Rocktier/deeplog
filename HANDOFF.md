@@ -52,6 +52,48 @@
 - **RTL 专项（单独立卡）**：`ar`。必须前置全界面 RTL 镜像审计（不可只靠静态断言）。
 - **用户侧真机待验（TestFlight `build 6`/`7`）**：Card 4 转场开合手感（展开 0.36s snappy / 收起 0.26s）、浅↔深主题切换零白闪、德语真机长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
 
+### Dispatch C · ASO 宣传图重构与局部特写（OpenPencil 视觉方案）
+
+**背景与目标**：旧版 `scripts/compose-store-screenshots.swift` 为「整屏铺满 + 顶部遮盖条 + 细灰引线」，无法突出 1.4 的桌面交互式 Widget、StandBy 横屏、月报海报与洞察 RHYTHM 局部亮点。先由执行 Agent 用 **OpenPencil** 画出代表性样张供用户评审定调（样张/临时对比图输出到 `/Users/danglei/Downloads/` 或确认后入 `docs/asc/`）。
+
+#### 局部特写三条硬规则（绝不允许裁断或混入杂物）
+1. **独立组件优先直出，不做暴力截图裁切**：Widget（`widget-small` / `widget-medium` / `widget-large`）、StandBy（`widget-standby`）、`SharePosterView` 海报优先直接取 `ImageRenderer` 导出的独立完整卡片 PNG（天然无 TabBar、无状态栏、无相邻控件边缘）。
+2. **整屏局部取卡必须走容器完整边界框**：若必须从整屏截图中抠局部模块（如 Insights 的热力图卡、RHYTHM 节律卡、Projects 列表卡），在 `DeeplogUITests` 里按目标卡片的 `accessibilityIdentifier` 读取真实 `frame` 矩形（含完整圆角容器与 `16pt` 内边距），按容器外沿精准裁剪并套上同圆角 `clipPath`，**严禁出现文字切半、边框断线或边缘混入半截 Tab 栏/无关按钮**。
+3. **出图四边边缘自检**：每张图生成后必须用视觉/读取检查四边 `24px` 边缘带，发现任何半截字母、残缺图标或多余分割线即判废重切。
+
+#### 三种版式分工（1320×2868，6.9"）
+- **版式 1 · 整机悬浮（Hero Frame）**：用于核心全页流程（Home / Timer / Deep Mode）。真实手机截图等比缩至画布宽 `78%`（`1030px`）居中下放、圆角 `88px` + `1px` 微弱冷光描边（`#FFFFFF` 10%）；顶部保留 `460px` 高呼吸感标题区，不再盖住 App 顶部内容。
+- **版式 2 · 局部完整卡片特写（Card Spotlight）**：用于交互式 Widget、StandBy 床头模式、Insights 节律/热力图、月报海报。从独立渲染图或完整容器裁剪取卡，放大至画布宽 `86%`（`1135px`）居中悬浮，配合单条极简指示标签（如 `Tap Start or Pause directly`），四周彻底干净无杂物。
+- **版式 3 · 焦点放大镜（Callout Spotlight）**：用于在全页上下文中突出某个小操作（如「暂停态直接结束」「长按或 Reorder 排序」）。全屏底图缩为 `76%` 置底并降透明度至 `0.45`，上方悬浮放大的完整独立操作卡片/控制条（`1.18x`），形成清晰的景深与主次聚焦。
+
+#### OpenPencil 范例提示词（直接复制执行，先出 3 张样张）
+
+```text
+请使用 OpenPencil 在画布尺寸 1320×2868px（App Store 6.9" 规范）下，为 Deeplog（极简长期刻意练习计时器）绘制 3 张新版宣传图样张（输出 PNG 到 /Users/danglei/Downloads/deeplog-aso-v2-preview/），用于确认视觉风格后再批量脚本化。
+
+【统一视觉 Token（Blue Hour 深色克制美学）】
+- 画布背景：深海军蓝渐变 #0E1116 → #131A24（极弱径向微光 #82BFF5 8% 位于卡片后方）
+- 主标题：SF Pro Display Bold 88px，行高 1.08，字距 -0.02em，纯白偏冷 #F6F7F9，左对齐或居中对齐（三张保持统一），边距 96px
+- 副标题：SF Pro Text Regular 44px，#9AA8B8，与主标题间距 24px；严禁使用感叹号、emoji、彩带、连胜火苗等浮夸装饰
+- 强调色：#82BFF5（仅用于极细引导线/圆点标记或 1px 描边微光）
+- 素材约束：所有界面内容必须 100% 源自真实 UI 截图或真实组件渲染图（可先用仓库 docs/asc/screenshots/ 或 latest CI artifact 里的真实截图/widget-renders），禁止凭空捏造不存在的 UI；任何局部特写卡片必须保留完整圆角边界和内边距，四边严禁出现切半的文字、断掉的列表线、TabBar 残影或多余控件。
+
+【样张 1 · 版式 1 整机悬浮（Home 概览）】
+- 主标题："Your practice, at a glance."
+- 副标题："One tap to begin. Honest hours kept."
+- 构图：顶部留足 480px 纯净文案区；下方居中放置带细微外边框（1px rgba(255,255,255,0.12)，圆角 84px，柔和投影）的完整 Home 真实屏幕截图（宽度 1030px，底部留白 90px）。
+
+【样张 2 · 版式 2 局部完整卡片特写（交互式 Widget + StandBy）】
+- 主标题："Start from your Home Screen."
+- 副标题："Interactive widgets & StandBy ready."
+- 构图：不使用整屏手机截图。取独立的 `widget-medium` 完整圆角卡片图（放大至宽 1135px 居中偏上）与 `widget-standby` 完整横屏床头卡片图（宽 1135px 居中偏下），两张独立卡片垂直间距 72px，卡片外缘圆角与内部 padding 100% 完整，无任何桌面壁纸杂物或系统状态栏干扰。在 medium 卡右上角 Start/Pause 按钮旁加一条极简 2px 水平引导线与小字标注 "Start or pause in place"（34px #82BFF5）。
+
+【样张 3 · 版式 3 局部卡片聚焦（Insights 节律画像特写）】
+- 主标题："See when you focus best."
+- 副标题："Time-of-day rhythm & Deep Mode commitment."
+- 构图：底层放置 Insights 完整截图（宽 980px，降亮度/透明度至 40% 作为上下文背景）；上层居中偏下悬浮一张清晰放大的「RHYTHM 卡片完整局部特写」（必须严格沿着该卡片自己的圆角矩形外框截取，包含完整标题、四时段分布条与承诺率数字，四周额外加 1px rgba(130,191,245,0.35) 描边与深色投影），确保特写卡片内外均无任何截断文字或混入下方的按钮残片。
+```
+
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
