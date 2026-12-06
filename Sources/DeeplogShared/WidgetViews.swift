@@ -224,10 +224,15 @@ struct SmallView: View {
                     .font(.system(size: 9))
                     .foregroundStyle(theme.foreground.opacity(0.5))
                     .lineLimit(1)
+                    // 德语作「von 100 Std. · 42.5 Std.」，比英文长约四成；
+                    // 小号卡片只有 126pt 宽，缩字能救，换行会被裁掉。
+                    .minimumScaleFactor(0.75)
             } else {
                 Text("\(WidgetFormat.hourValue(snapshot.projectHours)) h total")
                     .font(.system(size: 9))
                     .foregroundStyle(theme.foreground.opacity(0.5))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
