@@ -248,9 +248,20 @@ func roundRect(_ rect: CGRect, radius: CGFloat) -> CGPath {
 try? FileManager.default.createDirectory(at: URL(fileURLWithPath: outDir),
                                           withIntermediateDirectories: true)
 
+// CI 导出的截图文件名带语言前缀（es-02-home.png / pt-BR-02-home.png），
+// 仓库里留存的旧素材则不带。两种都认：先找裸名，再找 `<lang>-<name>`。
+func resolveSource(_ file: String) -> String? {
+    let fm = FileManager.default
+    let plain = "\(srcDir)/\(file)"
+    if fm.fileExists(atPath: plain) { return plain }
+    let prefixed = "\(srcDir)/\(lang)-\(file)"
+    if fm.fileExists(atPath: prefixed) { return prefixed }
+    return nil
+}
+
 for shot in shots {
-    guard
-        let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: "\(srcDir)/\(shot.file)") as CFURL, nil),
+    guard let sourcePath = resolveSource(shot.file),
+        let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: sourcePath) as CFURL, nil),
         let base = CGImageSourceCreateImageAtIndex(src, 0, nil)
     else { print("跳过 \(shot.file)：读不到"); continue }
 
