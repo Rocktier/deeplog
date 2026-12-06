@@ -244,6 +244,45 @@ extension SwiftDataRepository: ProjectRepository, SessionRepository {}
 
 // MARK: - Container
 
+/// store 位置决策的输入。
+///
+/// 抽成可注入的值类型，是为了让 `-legacyStore` 回滚分支能在 CI 里跑断言：
+/// 单元测试进程的启动参数由 XCTest 决定，测试里没法真的往自己身上加 `-legacyStore`。
+/// 生产路径仍从 `ProcessInfo` 读，行为与 1.3 完全一致。
+struct PersistenceOptions {
+    var inMemory = false
+    /// 强制用 1.2 及更早版本的旧库位置（真机回滚与 A/B）。
+    var forceLegacy = false
+    /// App Group 共享目录；模拟器 / 未签名构建里通常为 nil。
+    var sharedDirectory: URL?
+    var legacyURL: URL = Persistence.legacyStoreURL
+    var cloudKit: ModelConfiguration.CloudKitDatabase = .automatic
+
+    static func fromProcess(
+        arguments: [String] = ProcessInfo.processInfo.arguments,
+        inMemory: Bool = false,
+        sharedDirectory: URL? = Persistence.sharedStoreDirectory,
+        legacyURL: URL = Persistence.legacyStoreURL,
+        cloudKit: ModelConfiguration.CloudKitDatabase = .automatic
+    ) -> PersistenceOptions {
+        PersistenceOptions(
+            inMemory: inMemory,
+            forceLegacy: arguments.contains("-legacyStore"),
+            sharedDirectory: sharedDirectory,
+            legacyURL: legacyURL,
+            cloudKit: cloudKit
+        )
+    }
+}
+
+/// store 最终落在哪。纯值、不带 IO，便于断言「这次启动该不该迁库」。
+enum StoreLocation: Equatable {
+    /// 共享位置。`destination` 既是迁移目标也是打开位置。
+    case shared(destination: URL)
+    /// 旧位置（回滚、无 App Group、内存模式）。
+    case legacy
+}
+
 enum Persistence {
     /// 与 widget 扩展共享的 App Group。store 放这里，扩展进程才能读写同一份记录
     /// （交互式 Widget / ControlWidget 的前置）。
@@ -260,83 +299,119 @@ enum Persistence {
         URL.applicationSupportDirectory.appending(path: storeFileName)
     }
 
+    /// 位置策略：`-legacyStore` > 有 App Group 就用共享位置 > 旧位置。
+    /// 只做判断，不碰文件系统。
+    static func location(for options: PersistenceOptions) -> StoreLocation {
+        guard !options.inMemory, !options.forceLegacy,
+              let directory = options.sharedDirectory
+        else { return .legacy }
+        return .shared(destination: directory.appending(path: storeFileName))
+    }
+
     /// 创建 ModelContainer。
     ///
     /// 位置策略（改之前先读 `docs/plans/2026-12-04-app-group-store-migration.md`）：
-    /// 1. `-legacyStore` 启动参数 → 强制用旧位置（真机回滚与 A/B 用）。
+    /// 1. `-legacyStore` 启动参数 → 强制用旧位置（真机回滚与 A/B 用），**不触发迁移**。
     /// 2. 有 App Group → 先把旧库迁过去（幂等、失败不动源），再以共享位置打开。
     /// 3. 迁移失败 / 没有 App Group → 退回旧位置，**绝不用空库顶替**。
     ///
     /// CloudKit 优先自动；无 entitlement / 未登录时降级本地，保持原有行为。
     static func makeContainer(inMemory: Bool = false) -> ModelContainer {
-        let schema = Schema([ProjectEntity.self, SessionEntity.self])
-        let forceLegacy = ProcessInfo.processInfo.arguments.contains("-legacyStore")
-
-        func container(
-            cloudKit: ModelConfiguration.CloudKitDatabase,
-            groupContainer: ModelConfiguration.GroupContainer? = nil
-        ) throws -> ModelContainer {
-            let config: ModelConfiguration
-            if inMemory {
-                config = ModelConfiguration(
-                    schema: schema,
-                    isStoredInMemoryOnly: true,
-                    cloudKitDatabase: cloudKit
-                )
-            } else if let groupContainer {
-                config = ModelConfiguration(
-                    schema: schema,
-                    groupContainer: groupContainer,
-                    cloudKitDatabase: cloudKit
-                )
-            } else {
-                config = ModelConfiguration(
-                    schema: schema,
-                    isStoredInMemoryOnly: false,
-                    cloudKitDatabase: cloudKit
-                )
-            }
-            return try ModelContainer(for: schema, configurations: [config])
-        }
-
-        let useShared = !inMemory && !forceLegacy && sharedStoreDirectory != nil
-        if useShared {
-            if let directory = sharedStoreDirectory {
-                let destination = directory.appending(path: storeFileName)
-                do {
-                    _ = try StoreMigrator.migrateIfNeeded(
-                        source: legacyStoreURL,
-                        destination: destination
-                    )
-                } catch {
-                    // 迁移失败就别碰共享位置：继续用旧库，用户下次启动还能再试
-                    return makeLegacyContainer(schema: schema, container: container)
-                }
-            }
-            do {
-                return try container(cloudKit: .automatic, groupContainer: .identifier(appGroupID))
-            } catch {
-                do {
-                    return try container(cloudKit: .none, groupContainer: .identifier(appGroupID))
-                } catch {
-                    // 共享库打不开（少见）：退回旧位置，避免 App 直接起不来
-                    return makeLegacyContainer(schema: schema, container: container)
-                }
-            }
-        }
-
-        return makeLegacyContainer(schema: schema, container: container)
+        makeContainer(options: .fromProcess(inMemory: inMemory))
     }
 
-    private static func makeLegacyContainer(
+    static func makeContainer(options: PersistenceOptions) -> ModelContainer {
+        let schema = Schema([ProjectEntity.self, SessionEntity.self])
+
+        switch location(for: options) {
+        case let .shared(destination):
+            do {
+                _ = try StoreMigrator.migrateIfNeeded(
+                    source: options.legacyURL,
+                    destination: destination
+                )
+            } catch {
+                // 迁移失败就别碰共享位置：继续用旧库，用户下次启动还能再试
+                return openBestEffort(options: options, schema: schema)
+            }
+            do {
+                return try build(
+                    options: options,
+                    schema: schema,
+                    cloudKit: options.cloudKit,
+                    groupContainer: .identifier(appGroupID)
+                )
+            } catch {
+                do {
+                    return try build(
+                        options: options,
+                        schema: schema,
+                        cloudKit: .none,
+                        groupContainer: .identifier(appGroupID)
+                    )
+                } catch {
+                    // 共享库打不开（少见）：退回旧位置，避免 App 直接起不来
+                    return openBestEffort(options: options, schema: schema)
+                }
+            }
+
+        case .legacy:
+            return openBestEffort(options: options, schema: schema)
+        }
+    }
+
+    private static func build(
+        options: PersistenceOptions,
         schema: Schema,
-        container: (ModelConfiguration.CloudKitDatabase, ModelConfiguration.GroupContainer?) throws -> ModelContainer
+        cloudKit: ModelConfiguration.CloudKitDatabase,
+        groupContainer: ModelConfiguration.GroupContainer?
+    ) throws -> ModelContainer {
+        let config: ModelConfiguration
+        if options.inMemory {
+            config = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: true,
+                cloudKitDatabase: cloudKit
+            )
+        } else if let groupContainer {
+            config = ModelConfiguration(
+                schema: schema,
+                groupContainer: groupContainer,
+                cloudKitDatabase: cloudKit
+            )
+        } else {
+            // 显式给 url：SwiftData 的默认位置就是 Application Support/default.store，
+            // 写出来才能让测试用临时目录验「回滚分支没动共享位置」。
+            config = ModelConfiguration(
+                schema: schema,
+                url: options.legacyURL,
+                allowsSave: true,
+                cloudKitDatabase: cloudKit
+            )
+        }
+        return try ModelContainer(for: schema, configurations: [config])
+    }
+
+    /// 旧位置打开：先按 options 的 CloudKit 配置，不行再降级本地。
+    private static func openBestEffort(
+        options: PersistenceOptions,
+        schema: Schema
     ) -> ModelContainer {
         do {
-            return try container(.automatic, nil)
+            return try build(
+                options: options,
+                schema: schema,
+                cloudKit: options.cloudKit,
+                groupContainer: nil
+            )
         } catch {
             do {
-                return try container(.none, nil)
+                return try build(
+                    options: options,
+                    schema: schema,
+                    cloudKit: .none,
+                    groupContainer: nil
+                )
             } catch {
                 fatalError("Failed to create ModelContainer: \(error)")
             }

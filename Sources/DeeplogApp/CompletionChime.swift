@@ -60,7 +60,10 @@ final class CompletionChime {
     }
 
     /// 一条 600ms 的 180Hz 正弦，带 8ms 起音与指数衰减，避免爆音。
-    private func makeChimeBuffer() -> AVAudioPCMBuffer? {
+    ///
+    /// 内部可见（而非 private）：`DeeplogTests` 要断言帧数与非零振幅，
+    /// 防「某次改动把包络写成 0」这种只有真机听才知道的静音回归。
+    func makeChimeBuffer() -> AVAudioPCMBuffer? {
         let sampleRate = 44_100.0
         let duration = 0.6
         let frameCount = AVAudioFrameCount(sampleRate * duration)
