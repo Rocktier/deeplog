@@ -36,6 +36,10 @@ final class LargeTextLayoutUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed", "-uiTestSkipOnboarding"]
         app.launchArguments += ["-uiTestDynamicType", "accessibility3"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
         app.launch()
 
         guard waitAnchor(app.buttons["Start"], timeout: 15) else {

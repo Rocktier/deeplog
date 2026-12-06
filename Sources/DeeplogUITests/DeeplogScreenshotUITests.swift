@@ -60,6 +60,9 @@ final class DeeplogScreenshotUITests: XCTestCase {
     func testCaptureAllScreens() throws {
         app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         // 试用过期（新装默认 trialing=isUnlocked，免费限制全 bypass，付费墙永远弹不出）
         app.launchArguments += ["-uiTestTrialExpired"]
         app.launch()
@@ -270,6 +273,9 @@ final class DeeplogScreenshotUITests: XCTestCase {
     func testCaptureCompletionScreen() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestSeed", "-uiTestSkipOnboarding", "-uiTestCompletion"]
+        // 界面文案进了 Localizable.xcstrings：UI 测试按英文文案找元素，
+        // 必须把 App 语言钉成 en，否则跟随系统语言会全绿变红。
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         // 完成态的锚点：那句 Total。它出现说明收尾已经发生、界面拿到会话。
