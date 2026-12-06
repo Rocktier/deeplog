@@ -1,5 +1,9 @@
 # Progress Log
 
+## Session: 2026-12-06（早 · 1.3 正式上线 READY_FOR_SALE）
+- `asc-status.yml`（run `47593863306`）：**`1.3 | IOS | READY_FOR_SALE | releaseType=AFTER_APPROVAL`**、`build 6 | VALID`、`com.rocktier.deeplog.pro | APPROVED`；账号现有证书仅 4 张（含 `BG329XD677` API 开发证 1 张，配额充足）。
+- 美区 `itunes lookup`：已返回 `version 1.3`，`currentVersionReleaseDate 2026-12-05T18:09:48Z`（北京 `12-06 02:09`），`releaseNotes` 与提审稿一致。
+
 ## Session: 2026-12-05（下午 · 1.3 打包上传与 ASC 提审收口 · WAITING_FOR_REVIEW）
 - 版本号改动 `3087d78`（`project.yml` → `1.3` + `appstore-copy.md` 1.3 What's New + `release-1.3-checklist.md`）通过 `ci.yml` run `47498947346`（`test-and-build` 3m30s / `widget-compile` 1m37s / `storekit-test` 15m56s）。
 - 首次 `release.yml`（`47500418222`）因账号 `Created via API` `DEVELOPMENT` 证书达上限（10 张孤儿证书）失败；通过 `ego-browser` 在 Apple Developer Portal 逐一吊销全部 10 张旧 API 开发证书（保留个人 3 张与托管分发证），重跑 `release.yml`（`47501956420`）成功上传 `build 6`。
