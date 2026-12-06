@@ -8,8 +8,9 @@
 // 布局：1320×2868（6.9"）。原图铺满 → 顶部不透明标题条 → 留白处 0-2 条引线注释。
 //
 // 用法：
-//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码]
+//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码] [--walkthrough]
 // 语言码省略 = en；支持 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr。
+// --walkthrough = 用 CI 本地化走查产出的 5 张关键页（而非正式 11 张），文件名带语言前缀。
 // 标题与副标题按语种从本文件顶部的 `copy` 表读取，缺失回落 en。
 
 import CoreGraphics
@@ -28,6 +29,8 @@ guard CommandLine.arguments.count >= 3 else {
 let srcDir = CommandLine.arguments[1]
 let outDir = CommandLine.arguments[2]
 let lang = CommandLine.arguments.count >= 4 ? CommandLine.arguments[3] : "en"
+// 第 4 个参数为 --walkthrough 时用走查 5 张图（CI 本地化 run 产物），否则用正式 11 张。
+let walkthrough = CommandLine.arguments.contains("--walkthrough")
 
 // ---------- 多语言文案 ----------
 // Card D · 多语言宣传图标题表
@@ -221,6 +224,23 @@ let shots: [Shot] = [
          ]),
 ]
 
+// 本地化走查（`testCaptureLocalizedScreens`）只截 5 张关键页，命名与正式图不同。
+// --walkthrough 模式用这套：走查文件名 → 复用正式图的标题文案（值即正式图文件名）。
+let walkthroughCopyKey: [String: String] = [
+    "01-completion": "15-completion",
+    "02-home": "02-home",
+    "03-settings": "10-settings",
+    "04-projects": "07-projects",
+    "05-insights": "09-insights",
+]
+let walkthroughShots: [Shot] = [
+    Shot(file: "01-completion.png", notes: []),
+    Shot(file: "02-home.png", notes: []),
+    Shot(file: "03-settings.png", notes: []),
+    Shot(file: "04-projects.png", notes: []),
+    Shot(file: "05-insights.png", notes: []),
+]
+
 // ---------- 绘制工具 ----------
 func measure(_ string: String, font: CTFont) -> CGFloat {
     let attrs = [kCTFontAttributeName: font] as CFDictionary
@@ -259,7 +279,7 @@ func resolveSource(_ file: String) -> String? {
     return nil
 }
 
-for shot in shots {
+for shot in walkthrough ? walkthroughShots : shots {
     guard let sourcePath = resolveSource(shot.file),
         let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: sourcePath) as CFURL, nil),
         let base = CGImageSourceCreateImageAtIndex(src, 0, nil)
@@ -282,7 +302,9 @@ for shot in shots {
 
     // 按语言取文案：先查本语言，缺失回落 en，再缺失用文件名占位（便于发现漏配）
     let baseName = (shot.file as NSString).deletingPathExtension
-    let pair = copy[lang]?[baseName] ?? copy["en"]?[baseName] ?? ("Deeplog", baseName)
+    // 走查图文件名与正式图不同，先映射到正式图的 key 再查文案
+    let copyKey = walkthrough ? (walkthroughCopyKey[baseName] ?? baseName) : baseName
+    let pair = copy[lang]?[copyKey] ?? copy["en"]?[copyKey] ?? ("Deeplog", baseName)
     let (title, subtitle) = pair
 
     // CJK 与拉丁分字体：Helvetica Neue 不含 CJK，CoreText 会回退到系统字体，
