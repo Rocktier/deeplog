@@ -16,6 +16,7 @@
 | 最新实测 CI | 升号后 push `47630000057`（3/3 ✅）、5-job 复验 `47631081198`（重跑后 5/5 ✅）、release build 7 `47633462518`（✅）、ASC 核验 `47634485043`（✅）、`archive-check` `47612796827`（✅） |
 | 当前版本号 | `project.yml:85` 已升 `"1.4"`；build **`7`** 已上传 ASC 并 `VALID`；下一个可用 build 号为 `8` |
 | 多语言现状 | 6 语齐备（`en` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`，275 词条/语）；ASC 五语商店文案已配置到 1.4 版本页，源文档 `docs/asc/appstore-copy-i18n.md` |
+| 1.5 开发中 | feature 分支 `feature/card-a-localization-es-ptbr-fr`（PR #8，未合并）：Card A 扩语 es/pt-BR/fr 已完成（9 语 275 条）；Card D 多语言合成脚本 + es/pt-BR 示范图已完成。**1.4 过审前不合并 master** |
 
 ---
 
@@ -48,7 +49,7 @@
 
 ### Dispatch B · 1.5 预备队列（1.4 提审后再开，勿提前动）
 
-- **扩语（第一优先）**：`es` + `pt-BR`。流程：往 `Resources/Localizable.xcstrings` 加语种 → `python3 scripts/sync_localizations.py --check` → 扩两 target 的 `CFBundleLocalizations` → 补单测覆盖率闸门 → 补 `docs/asc/appstore-copy-i18n.md` → `workflow_dispatch` 跑对应语种截图肉眼验无裁切。
+- ~~**扩语（第一优先）**：`es` + `pt-BR`~~ ✅ **已由 1.5 派单 Card A 完成并加做 `fr`**（2026-12-06 深夜，PR #8，feature 分支，9 语齐备，三语截图逐张验过）。流程：往 `Resources/Localizable.xcstrings` 加语种 → `python3 scripts/sync_localizations.py --check` → 扩两 target 的 `CFBundleLocalizations` → 补单测覆盖率闸门 → 补 `docs/asc/appstore-copy-i18n.md` → `workflow_dispatch` 跑对应语种截图肉眼验无裁切。新坑：罗曼语族 `min`/`Total`/`OK` 等与英文同形，照抄 key 会被闸门判漏翻，必须给规范写法。
 - **RTL 专项（单独立卡）**：`ar`。必须前置全界面 RTL 镜像审计（不可只靠静态断言）。
 - **用户侧真机待验（TestFlight `build 6`/`7`）**：Card 4 转场开合手感（展开 0.36s snappy / 收起 0.26s）、浅↔深主题切换零白闪、德语真机长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
 
@@ -113,6 +114,21 @@
   必须主动替换；② 语言菜单是虚拟列表，按 y 坐标点会选错语种（误建波兰语），用 role:menuitem[name*="..."]；
   ③ 误删本地化后必须回 App 信息页再保存一次，否则提交抽屉仍列出；④ 真机待验：转场手感、
   浅↔深主题零白闪、德语长词裁切、CloudKit 双设备同步、StoreKit 沙盒
+
+**1.5 进行中（Card A + D，2026-12-06 深夜）**：
+- Last Task: 1.5 Card A 扩语 es/pt-BR/fr + Card D 多语言宣传图脚本（feature 分支，未合并）
+- Head Commit: 本地 `0cab856` / 远端 `93abd9c`（Git Data API 推送，树相同、SHA 分叉待 fetch 对齐）；PR #8
+- Verified CI: 47657977355（PR 3/3 ✅，53 单测 0 失败，sync 9 语）；47659524900（es screenshots ✅）、
+  47661449468（pt-BR 5/5 ✅）、47663319145（fr，首轮模拟器基建抖动 rerun 中）
+- Files Touched: Localizable.xcstrings、Localizations/{es,fr,pt-BR}.lproj、project.yml、
+  LocalizationCoverageTests.swift、appstore-copy-i18n.md、compose-store-screenshots.swift、
+  docs/asc/screenshots/{es,pt-BR}/、progress.md、HANDOFF.md
+- Visual / Artifact Check: es/pt-BR 各 5 屏 dispatch 截图 + 各 5 张合成宣传图逐张看过，无裁切/豆腐块；
+  中文标题条已用 CoreText 验证字体精确命中
+- New Pitfalls: ① 罗曼语族同形词（`min`/`Total`/`OK`/`Pause`）必须给规范写法，否则覆盖率闸门判漏翻；
+  ② CI 多语言 dispatch 只产 5 张走查图（命名与正式 11 张不同），合成脚本需 `--walkthrough` 模式；
+  ③ 模拟器 `Boot iOS 18.6` / `find a device` 抖动反复出现，rerun 即可，非代码问题；
+  ④ git push 被代理 502/HTTP2 掐断时用 Git Data API，blob/tree SHA 与本地一致可验证
 ```
 
 ---

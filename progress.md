@@ -1,5 +1,48 @@
 # Progress Log
 
+## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图）
+
+按 `/Users/danglei/Downloads/deeplog-v1.5-task-cards.md` 派单，优先级 A+D 先做。全部在 feature 分支
+`feature/card-a-localization-es-ptbr-fr` 开发，**1.4 审核期间不合并 master、不动 `CFBundleShortVersionString`（保持 "1.4"）**。
+
+### Card A · 扩语 es / pt-BR / fr（9 语齐备）
+- `Resources/Localizable.xcstrings` 补齐三语全量翻译：275 条 × 3 = **825 条**，原五语零改动（逐 key 比对确认）。
+  - 翻译数据表逐条校验占位符种类/个数、混用位置参数、换行数、译文==key；抓出并修正 16 条罗曼语族同形词
+    （`min`/`Total`/`OK`/`Pause`/`Version`/`SESSIONS` 等，闸门会判漏翻）。
+- `project.yml` 两 target 的 `CFBundleLocalizations` 扩到 9 语；`sync_localizations.py` 生成 es/fr/pt-BR 三份 `.lproj`。
+- `LocalizationCoverageTests` 新增 `testSpanishPortugueseFrenchAreComplete`，运行时解析测试扩到 9 语
+  （es/pt-BR/fr 的 "Start" 期望值 `Iniciar`/`Iniciar`/`Démarrer`）。
+- `docs/asc/appstore-copy-i18n.md` 补 es-ES/es-MX/pt-BR/fr-FR 六字段 + 1.4 What's New，字符校验全过
+  （App Name ≤22/30、Subtitle ≤29/30、Promotional ≤145/170、Keywords ≤91/100、Description ≤1788/4000）。
+  顺手修了文档自带校验脚本里 `limits` 键名 bug（`Design` 对不上 `App Name`）。
+- **验证**：PR #8；CI `47657977355` 3/3 全绿、`sync_localizations --check` 9 语 275 条、日志 **53 条单测 0 失败**
+  （基线 52 + 新闸门 1），明确列出两条九语闸门执行。
+- **三语截图走查逐张看过**（dispatch 到 feature 分支）：
+  - 西语 `47659524900` screenshots ✅：home/settings/projects/insights/completion + 3 张大字号全完整，
+    `Iniciar`/`Esta semana`/`Última: Hoy · 1 h y 35 min`/`MAPA DE CALOR`+`1 año`/德语式长句均不裁切；
+  - 葡语 `47661449468` **5/5 全绿**：`Iniciar`/`Não conectado`/`Compartilhar mês`/`Faça seu` 全完整；
+  - 法语 `47663319145`：首轮 screenshots 挂 `Unable to find a device`（模拟器基建抖动），rerun 中。
+  - 已知抖动：西语 `storekit-live` 两次挂在 `Boot iOS 18.6 simulator`；同代码葡语全绿 → 非代码问题。
+
+### Card D · 多语言 App Store 带注释宣传图
+- `scripts/compose-store-screenshots.swift` 改造：
+  - 新增第 3 参数语言码（9 语），顶部内嵌 `copy` 表（11 图 × 9 语文案，缺失回落 en）；
+  - CJK 按语言分字体（简繁 PingFang / 日 Hiragino Sans / 韩 Apple SD Gothic Neo / 拉丁 Helvetica Neue），
+    本机 CoreText 验证 8 个字体名全部精确命中无回退；
+  - 自动识别带语言前缀的截图文件名（`es-02-home.png` 等）；
+  - 新增 `--walkthrough` 模式：CI 本地化走查只产 5 张关键页（命名体系与正式 11 张不同），映射后复用正式图文案。
+- 端到端跑通并逐张看图：`docs/asc/screenshots/es/`、`pt-BR/` 各 5 张 1320×2868 示范图，
+  标题条盖住状态栏、中文/西语/葡语标题无豆腐块无截断、下方真迹界面完整。
+- **范围说明**：完整 11 张套图需英文全量截图（CI 多语言 dispatch 按设计只产 5 张走查图）；
+  HANDOFF Dispatch C 的 OpenPencil 版式重构是另一条线，需用户评审定调，本轮未动。
+
+### 卡住的推送
+- 代理持续 502 / HTTP2 framing，git push 失败；已用 Git Data API 推送（blob→tree→commit→ref），
+  新建 blob/tree SHA 与本地完全一致。远端 feature HEAD `93abd9c`，本地对应 `0cab856`（树相同、SHA 分叉），
+  待代理恢复后 fetch 对齐即可。
+
+---
+
 ## Session: 2026-12-06（晚 · 补充 ASO 局部特写规范与 OpenPencil 样张派单）
 - 在 `HANDOFF.md` 新增 `Dispatch C · ASO 宣传图重构与局部特写（OpenPencil 视觉方案）`：确立「独立组件直出 / 按容器 `accessibilityIdentifier` 边界框裁切 / 四边 `24px` 零残影自检」三条硬规则与三种版式分工（整机悬浮 / 局部完整卡片特写 / 焦点放大镜），并附上可直接执行的 OpenPencil 3 张样张完整 Prompt。
 

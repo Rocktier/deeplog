@@ -12,6 +12,8 @@
 
 ## Current Phase
 
+Phase 12 / 1.5 开发中（2026-12-06 深夜）— Card A 扩语 es/pt-BR/fr（9 语齐备）+ Card D 多语言宣传图脚本，均在 feature 分支 `feature/card-a-localization-es-ptbr-fr`（PR #8，未合并，1.4 过审前不动 master）。Card B 补录会话 / Card C macOS 兼容待做（Card C 的 `.macOS(.v14)` 前置已满足，本机两包编译通过）。
+
 Phase 11 / 1.4 发版收口 ✅ 已提审（2026-12-06 17:41 北京）— 1.3 线上 `READY_FOR_SALE`（build 6），1.4（build 7）`WAITING_FOR_REVIEW`，过审后自动替换。
 按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
 Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 全部合入，代码基线 master `487f027`（已升 1.4）。
