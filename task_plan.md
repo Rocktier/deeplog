@@ -12,13 +12,17 @@
 
 ## Current Phase
 
-Phase 12 / 1.5 开发中（2026-12-06 深夜）— Card A 扩语 es/pt-BR/fr（9 语齐备）+ Card D 多语言宣传图脚本，均在 feature 分支 `feature/card-a-localization-es-ptbr-fr`（PR #8，未合并，1.4 过审前不动 master）。Card B 补录会话 / Card C macOS 兼容待做（Card C 的 `.macOS(.v14)` 前置已满足，本机两包编译通过）。
+Phase 12 / 1.5 开发完成，等 1.4 过审合并（2026-12-07 凌晨）— 三条卡全部 CI 全绿、均未合并 master：
+- **Card A**（9 语 287 条，+es/pt-BR/fr）+ **Card D**（9 语宣传图脚本、三语各 5 张示范图）→ PR #8 `feature/card-a-localization-es-ptbr-fr`
+- **Card B**（补录焦点 + 校验 + 会话微调/删除）→ PR #9 `feature/card-b-manual-session-edit`（base = PR #8）
+- **Card C**（macOS 兼容）核实为**已满足无需改动**：两包早已含 `.macOS(.v14)`、零 UIKit，CI 本就在 macos-26 跑 Core/Data 测试
+- 全程未动 `CFBundleShortVersionString`（`project.yml:85` 仍 "1.4"）。1.4 过审后按 #8 → #9 顺序合并，再升号发 1.5。
 
 Phase 11 / 1.4 发版收口 ✅ 已提审（2026-12-06 17:41 北京）— 1.3 线上 `READY_FOR_SALE`（build 6），1.4（build 7）`WAITING_FOR_REVIEW`，过审后自动替换。
 按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
 Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 全部合入，代码基线 master `487f027`（已升 1.4）。
 Dispatch A 五步全部完成：升号 `487f027` → 升号后 CI `47630000057`（3/3）+ `47631081198`（5/5）→ build 7 `47633462518`（VALID）→ ASC 五语提审 → API 核验 `47634485043` 三行全中。
-**当前只剩**：等审核结果（48h 内）、真机三项手感确认（转场开合 / 浅深零白闪 / 德语裁切），之后开 1.5 队列（es/pt-BR、ar RTL）。
+**当前只剩**：等 1.4 过审（48h 内）→ 按 #8 → #9 顺序合并 → 升 1.5 发版；真机三项手感确认（转场开合 / 浅深零白闪 / 德语与法语长词裁切）；`ar` RTL 与 Dispatch C 的 OpenPencil 版式重构另立卡。
 
 ## Governing Skills（本项目遵循的工作流）
 

@@ -1,9 +1,10 @@
 # Progress Log
 
-## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图）
+## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图 + Card B 补录微调）
 
-按 `/Users/danglei/Downloads/deeplog-v1.5-task-cards.md` 派单，优先级 A+D 先做。全部在 feature 分支
-`feature/card-a-localization-es-ptbr-fr` 开发，**1.4 审核期间不合并 master、不动 `CFBundleShortVersionString`（保持 "1.4"）**。
+按 `/Users/danglei/Downloads/deeplog-v1.5-task-cards.md` 派单，A+D 先做，随后接 Card B。全部在 feature 分支
+开发，**1.4 审核期间不合并 master、不动 `CFBundleShortVersionString`（保持 "1.4"）**。
+Stack：`feature/card-a-localization-es-ptbr-fr`（A + D）← `feature/card-b-manual-session-edit`（B）。
 
 ### Card A · 扩语 es / pt-BR / fr（9 语齐备）
 - `Resources/Localizable.xcstrings` 补齐三语全量翻译：275 条 × 3 = **825 条**，原五语零改动（逐 key 比对确认）。
@@ -21,8 +22,11 @@
   - 西语 `47659524900` screenshots ✅：home/settings/projects/insights/completion + 3 张大字号全完整，
     `Iniciar`/`Esta semana`/`Última: Hoy · 1 h y 35 min`/`MAPA DE CALOR`+`1 año`/德语式长句均不裁切；
   - 葡语 `47661449468` **5/5 全绿**：`Iniciar`/`Não conectado`/`Compartilhar mês`/`Faça seu` 全完整；
-  - 法语 `47663319145`：首轮 screenshots 挂 `Unable to find a device`（模拟器基建抖动），rerun 中。
-  - 已知抖动：西语 `storekit-live` 两次挂在 `Boot iOS 18.6 simulator`；同代码葡语全绿 → 非代码问题。
+  - 法语 `47663319145`：首轮 screenshots 挂 `Unable to find a device`（模拟器基建抖动），rerun 后 **5/5 全绿**，
+    8 张逐张看过：`Démarrer`/`Aujourd'hui`/`Cette semaine`/`CARTE DE CHALEUR`+`1 an`/
+    `12 DERNIERS MOIS`+`Partager le mois`/12 个月份缩写/`Partager cette session`/`Terminé` 全完整。
+  - 已知抖动：西语 `storekit-live` 两次挂在 `Boot iOS 18.6 simulator`；同代码葡语全绿 → 非代码问题，rerun 即可。
+- PR #8 `47667867284` 最终 **3/3 全绿**（`storekit-test` 17m22s 含 UI 测试）。
 
 ### Card D · 多语言 App Store 带注释宣传图
 - `scripts/compose-store-screenshots.swift` 改造：
@@ -30,16 +34,45 @@
   - CJK 按语言分字体（简繁 PingFang / 日 Hiragino Sans / 韩 Apple SD Gothic Neo / 拉丁 Helvetica Neue），
     本机 CoreText 验证 8 个字体名全部精确命中无回退；
   - 自动识别带语言前缀的截图文件名（`es-02-home.png` 等）；
-  - 新增 `--walkthrough` 模式：CI 本地化走查只产 5 张关键页（命名体系与正式 11 张不同），映射后复用正式图文案。
-- 端到端跑通并逐张看图：`docs/asc/screenshots/es/`、`pt-BR/` 各 5 张 1320×2868 示范图，
-  标题条盖住状态栏、中文/西语/葡语标题无豆腐块无截断、下方真迹界面完整。
+  - 新增 `--walkthrough` 模式：CI 本地化走查只产 5 张关键页（命名体系与正式 11 张不同），映射后复用正式图文案；
+  - **标题条宽度自适应**：`fittedFont` 按 1100px 可用宽度缩字号（保底 46 / 26pt）。
+    起因是法语完成页标题 `Une session, clôturée honnêtement` **直接溢出画布被切**——
+    只有真正跑一遍法语图才会暴露，光看脚本看不出来。
+- 同时缩短 6 条过长文案（es / fr / pt-BR 的完成页与 paywall）：改后 99 条文案预检只剩 1 条 76→73pt。
+- 三语各 5 张 1320×2868 示范图落在 `docs/asc/screenshots/{es,fr,pt-BR}/`，逐张肉眼确认：
+  标题条盖住状态栏、法/西/葡标题满字号不裁切、下方真迹界面未被遮挡。
 - **范围说明**：完整 11 张套图需英文全量截图（CI 多语言 dispatch 按设计只产 5 张走查图）；
   HANDOFF Dispatch C 的 OpenPencil 版式重构是另一条线，需用户评审定调，本轮未动。
 
-### 卡住的推送
-- 代理持续 502 / HTTP2 framing，git push 失败；已用 Git Data API 推送（blob→tree→commit→ref），
-  新建 blob/tree SHA 与本地完全一致。远端 feature HEAD `93abd9c`，本地对应 `0cab856`（树相同、SHA 分叉），
-  待代理恢复后 fetch 对齐即可。
+### Card B · 补录加焦点 + 历史会话微调与删除（PR #9，stacked 在 A 上）
+- **一半已在 1.4 做过**：补录 sheet、`AppModel.addManualSession`、`updateSession` 后端都在。真正缺三块：
+  焦点字段、未来时间校验、微调/删除的 UI 入口。
+- 新增 `DeeplogCore/SessionEditing.swift`（纯函数，可单测）：
+  `validate(start:end:now:)` → `endNotAfterStart` / `endInFuture`（60 秒时钟容差）/
+  `durationTooLong(24h)`；`end(start:minutes:)` 按分钟推 end（0 分钟夹到 1，不出零长度）。
+- `AppModel`：`addManualSession` 加 `focus` 参数 + **显式 `deepMode = false`**（补录不能冒充专注模式）+
+  返回 issue；新增 `editSession`（改起止后**清 `leftAppAt` / `lastResumedAt`**，否则中断判定会凭空生效）、
+  `deleteSession`（库 + 内存数组 + 小组件快照）。
+- UI：`ManualSessionSheet` 加焦点 + 实时校验 + `DatePicker` 上限 `...Date()`；
+  新增 `EditSessionSheet`（改起止 / 看时长 / 删整条 + 确认框）；
+  会话行 `onTapGesture` 进编辑 + `swipeActions`（Edit / Delete）。
+- 12 条新词条 × 8 非英语语种 = 96 条译文，占位符多重集逐条校验（`Note` 在法语与英文同形，
+  按闸门改成 `Remarque`）；`sync_localizations --check` 9 语 **287 条**一致。
+- **验证**：`CoreTests` **107 passed / 0 failed**（新增 11 条）；PR #9 `47671673008` **3/3 全绿**，
+  `testManualSessionEntryReachesFormAndSubmits` 实测 passed（41s）、53 条单测 0 失败。
+- **踩的坑**：首轮 UI 测试挂「找不到 Piano」——项目行是 `Button(label: ProjectRow)`，
+  可访问性标签被拼成「Piano, 25.3 h」，按纯标题找 button 必然落空。
+  修法：`ProjectsView` 项目行加 `.accessibilityIdentifier("project-row-\(title)")`，与既有
+  `projects-reorder-toggle` 同一约定。
+
+### Card C · macOS 兼容前置 —— **无需改动，已满足**
+两个 `Package.swift` 早已含 `.macOS(.v14)`、源码零 UIKit 引用，`ci.yml` 的 `test-and-build`
+本来就在 macos-26 runner 上跑 `swift run CoreTests/DataTests`。派单写作时信息过时，本轮只做核实不做改动。
+
+### 推送与 SHA 对齐
+- 代理 502 / HTTP2 framing 期间用 Git Data API 推送（blob → tree → commit → ref），远端 SHA 与本地不同但树一致。
+- 代理恢复后 `git fetch` + 先比对 `^{tree}` 再 `git checkout -B <br> origin/<br>`，两个分支都已对齐，无残留分叉。
+- 记一笔 API 坑：`gh api` 不给 `--input -` 时默认 GET，`git/blobs` 这类只能 POST 的端点会直接 404。
 
 ---
 
@@ -1065,11 +1098,11 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | 1.3 线上 `READY_FOR_SALE`（build 6）；1.4（build 7）已于 2026-12-06 17:41 提审、`WAITING_FOR_REVIEW`；代码基线 master `487f027`，六语齐备、五语商店文案已配；CI 升号后 3/3 + 5-job 5/5 + release + asc-status 全绿 |
-| Where am I going? | 等 48h 内审核结果 → 过审自动上线替换 1.3 → 真机三项手感确认 → 1.5 队列（es/pt-BR 扩语、ar RTL 专项） |
+| Where am I? | 1.3 线上 `READY_FOR_SALE`（build 6）；1.4（build 7）提审中、`WAITING_FOR_REVIEW`；**1.5 三条 feature 分支已全部绿**：A（9 语 + 商店文案）与 D（多语言宣传图）在 PR #8，B（补录焦点 + 会话微调删除）在 stacked PR #9；C 核实为已满足无需改动。全程未动 `CFBundleShortVersionString`（`project.yml:85` 仍 "1.4"） |
+| Where am I going? | 等 1.4 过审 → 先合 PR #8（A+D）再合 PR #9（B）→ 升 1.5 版本号发版 → 真机三项手感确认（转场、浅深零白闪、德语裁切）→ ar RTL 与 Dispatch C 的 OpenPencil 版式重构另立卡 |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
-| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回 |
-| What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡（工程底座 / 本地化底座 / StandBy / 交互式 Widget + ControlWidget / 日韩德五语 / 根层转场）全部进 master |
+| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier |
+| What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡全部进 master 并提审；1.5 的 A（es/pt-BR/fr 扩语，9 语 287 条）/ D（9 语宣传图脚本 + 三语示范套图）/ B（补录校验 + 会话微调删除）三条分支都以全绿收口 |
 
 ---
 
