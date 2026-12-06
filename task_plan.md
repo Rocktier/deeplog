@@ -12,11 +12,11 @@
 
 ## Current Phase
 
-Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
+Phase 11 / 1.4 发版收口 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
 按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
-Card 2 `7d7463f`、Card 4 `258e715` 均已合入，六张卡全部落地（master `7d7463f`）。
-**剩下的只有收口**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 五语 What's New 提审。
-真机还欠一次转场开合手感、浅深主题一帧白、德语界面裁切的肉眼确认。
+Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 均已合入（master `9884eae`），`de` `47625349327` 与 `ja` `47625358139` 两轮 5-job 全绿。
+**剩下的只有发版收口**（详细执行指令已写入 `HANDOFF.md` Dispatch A）：`project.yml` 升 1.4 → 升号后 CI 复验 → `release.yml` build 7 → ASC 五语 What's New 提审。
+真机还欠转场开合手感、浅深主题零白闪、德语界面裁切的肉眼确认。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -177,8 +177,8 @@ Card 2 `7d7463f`、Card 4 `258e715` 均已合入，六张卡全部落地（maste
   - `dismiss` 空操作三处改回调（返回箭头 / 无会话 / 完成页 `onDone`），覆盖层补 `.accessibilityAddTraits(.isModal)`、底层 `.accessibilityHidden`
   - 主题切换用 `Transaction().disablesAnimations` 包，窗口根垫 `rootTheme.background` 抹掉 `preferredColorScheme` 变更那一帧系统底色
   - `AmbientMotionTests` 3 条（含 `-uiTestingDisable` 不被误判为 UI 测试）
-- [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
-  - 走查已过：de `47625349327` / ja `47625358139` / 全量 18 屏 `47620308900`，五 job 全绿，截图逐张看过无裁切
+- [ ] **1.4 收口发版**：`project.yml` 升 1.4 → 升号后 CI 复验 → `release.yml` build 7 → ASC 五语 What's New 提审（完整派单见 `HANDOFF.md` Dispatch A）
+  - 走查已过：de `47625349327`（5/5 ✅）、ja `47625358139`（5/5 ✅），截图逐张看过无裁切；注：`47620308900` 为 PR #7 修复弹窗前的旧 run（已由补丁后两轮全绿覆盖）
   - 剩：升 1.4 + build 7 + 五语 What's New 提审（等用户点头）；真机还欠转场手感与主题一帧白的肉眼确认
 
 ### Phase 3: 实现计划（superpowers-writing-plans）

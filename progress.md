@@ -1,5 +1,12 @@
 # Progress Log
 
+## Session: 2026-12-06（下午 · 复核 1.4 六卡合入 + `HANDOFF.md` 瘦身转 Agent 协作协议）
+- 复核 `master` HEAD `9884eae`：`Card 0`–`Card 5` + PR #7（`52b89e5`）全部落码；实查 CI `47625349327`（`de` 5/5 ✅）、`47625358139`（`ja` 5/5 ✅）、`47627917420`（push 3/3 ✅）均绿；同时纠正旧记录中将 PR #7 前失败 run `47620308900` 误标全绿的笔误。
+- 重构 `HANDOFF.md`（367 行 → 约 125 行）：清除 1.0–1.3 已完成历史排障流水账（归档留存 `progress.md`），改版为 Agent 间现役交互协议，内置 `Live Baseline`、`Active Dispatch`（含 1.4 收口发版 5 步精确指令与 1.5 预备队列）、`Execution Receipt` 回填模板与全部架构/CI/ASC 硬约束。
+- 同步更新 `task_plan.md` 现役阶段与 `1.4` 收口状态。
+
+---
+
 ## Session: 2026-12-06（1.4 · Card 3 交互式 Widget + ControlWidget 合入）
 
 ### 前置：Portal 侧（ego lite，用户登录后我操作）
