@@ -70,6 +70,29 @@ practice,timer,willpower,discipline,focus,habits,tracker,deliberate,consistency,
 
 ## What's New
 
+### 1.4（待发布）
+
+**en-US**
+```
+Speaks your language.
+• Japanese, Korean and German — full app and widget translation, joining English and both Chinese scripts
+
+Faster to start.
+• Start or pause a session right on the widget, without opening the app
+• New Control Center button for the same thing
+
+Built for the nightstand.
+• StandBy: a large, centered clock layout that stays readable across the room
+
+Smaller things.
+• Smoother transition between the timer and your projects
+• Clearer section headers at larger text sizes
+```
+
+> 其余五语（zh-Hans / zh-Hant / ja / ko / de）的 1.4 What's New 与整份商店字段见
+> `appstore-copy-i18n.md`。**若 Card 4 未合入 1.4，删掉「Smoother transition」那一条**
+> （i18n 文件里同样带 ⚠︎ 标记）。
+
 ### 1.3
 
 **en-US**

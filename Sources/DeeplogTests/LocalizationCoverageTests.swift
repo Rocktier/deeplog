@@ -22,7 +22,16 @@ final class LocalizationCoverageTests: XCTestCase {
     /// 占位符：%(位置$)?(类型)。类型只认编译器会为 Swift 插值生成的那几种。
     private static let placeholderPattern = #"%(?:(\d+)\$)?(lld|ld|d|@|f|\.\df)"#
 
+    /// Card 1 的两种中文。
     private static let requiredLanguages = ["zh-Hans", "zh-Hant"]
+
+    /// Card 2 的三种新增语言。
+    ///
+    /// 单独列出来而不是并进 `requiredLanguages`：两条断言要分开红，
+    /// 否则「中文漏翻」和「德语漏翻」在 CI 里长成同一个失败，排查得重新数。
+    private static let cardTwoLanguages = ["ja", "ko", "de"]
+
+    private static var allLanguages: [String] { requiredLanguages + cardTwoLanguages }
 
     // MARK: - 被测资源
 
@@ -50,7 +59,7 @@ final class LocalizationCoverageTests: XCTestCase {
 
         var translations: [String: [String: String]] = [:]
         var sawAnyTable = false
-        for language in ["en"] + Self.requiredLanguages {
+        for language in ["en"] + Self.allLanguages {
             guard let path = bundle.path(
                 forResource: "Localizable",
                 ofType: "strings",
@@ -128,13 +137,26 @@ final class LocalizationCoverageTests: XCTestCase {
     // MARK: - 断言
 
     func testEveryKeyHasSimplifiedAndTraditionalChinese() throws {
+        try assertCoverage(for: Self.requiredLanguages)
+    }
+
+    /// Card 2 的闸门：日 / 韩 / 德。
+    ///
+    /// 与中文那条共用同一套判据，只是换了语言表。德语是这组里最容易漏的——
+    /// `Name` / `Timer` / `Start` / `Version` 这些词德语拼写与英文完全相同，
+    /// 手滑直接照抄 key 的话界面「看起来是德语」，闸门必须判它是漏翻。
+    func testJapaneseKoreanGermanAreComplete() throws {
+        try assertCoverage(for: Self.cardTwoLanguages)
+    }
+
+    private func assertCoverage(for languages: [String]) throws {
         let shipped = try loadShipped()
 
         if let sourceLanguage = shipped.sourceLanguage {
             XCTAssertEqual(sourceLanguage, "en", "基准语言必须是 en（英文原文一字不改）")
         }
         XCTAssertGreaterThan(
-            shipped.translations.count, 80,
+            shipped.translations.count, 250,
             "目录里只有 \(shipped.translations.count) 条，像是没做完"
         )
 
@@ -144,7 +166,7 @@ final class LocalizationCoverageTests: XCTestCase {
             if keySpecs.mixedPositional {
                 failures.append("[\(key)] 英文 key 里位置参数与隐式参数混用，格式化会错位")
             }
-            for language in Self.requiredLanguages {
+            for language in languages {
                 guard let value = byLanguage[language] else {
                     failures.append("[\(key)] 缺 \(language)")
                     continue
@@ -171,10 +193,13 @@ final class LocalizationCoverageTests: XCTestCase {
                         "[\(key)] \(language) 占位符不一致：key=\(keySpecs.byKind) 译文=\(valueSpecs.byKind)"
                     )
                 }
+                if value.filter({ $0 == "\n" }).count != key.filter({ $0 == "\n" }).count {
+                    failures.append("[\(key)] \(language) 译文换行数与 key 不一致（多行文案会被压成一行）")
+                }
             }
         }
 
-        XCTAssertTrue(failures.isEmpty, "本地化自检失败：\n" + failures.joined(separator: "\n"))
+        XCTAssertTrue(failures.isEmpty, "本地化自检失败（\(languages)）：\n" + failures.joined(separator: "\n"))
     }
 
     /// 证明译文在运行时真的取得到（不是文件躺在 bundle 里却查不到）。
@@ -204,6 +229,44 @@ final class LocalizationCoverageTests: XCTestCase {
             let table = try XCTUnwrap(Bundle(url: url), "\(language).lproj 打不开")
             let value = table.localizedString(forKey: "Start", value: nil, table: nil)
             XCTAssertEqual(value, expected, "\(language) 里 \"Start\" 查出来是 \(value)")
+        }
+    }
+
+    /// 六种语言都要被系统认得，且每张表都真的能查出词条。
+    ///
+    /// 这条比中文那条更贪心：逐个语言开 `<lang>.lproj` 子 bundle 查同一个 key，
+    /// 六条都应命中各自的译文。任何一条回落到 "Start"，就说明那门语言的表
+    /// 要么没进包、要么 Info.plist 没声明 `CFBundleLocalizations`（iOS 只认声明过的）。
+    func testAllSixLanguagesResolveAtRuntime() throws {
+        let bundle = try appBundle()
+        let localizations = bundle.localizations
+        for language in Self.allLanguages {
+            XCTAssertTrue(
+                localizations.contains(language),
+                """
+                bundle.localizations 不含 \(language)：\n实际=\(localizations.sorted())
+                说明 project.yml 的 CFBundleLocalizations 少声明了一门语言，
+                文件在包里也不会被系统选中。
+                """
+            )
+        }
+
+        let expected: [String: String] = [
+            "en": "Start",
+            "zh-Hans": "开始",
+            "zh-Hant": "開始",
+            "ja": "開始",
+            "ko": "시작",
+            "de": "Starten",
+        ]
+        for (language, value) in expected {
+            let url = try XCTUnwrap(bundle.url(forResource: language, withExtension: "lproj"), "包里没有 \(language).lproj")
+            let table = try XCTUnwrap(Bundle(url: url), "\(language).lproj 打不开")
+            XCTAssertEqual(
+                table.localizedString(forKey: "Start", value: nil, table: nil),
+                value,
+                "\(language) 里 \"Start\" 查出来不对"
+            )
         }
     }
 
@@ -240,7 +303,7 @@ final class LocalizationCoverageTests: XCTestCase {
               let widget = Bundle(url: plugins.appendingPathComponent("DeeplogWidget.appex")) else {
             throw XCTSkip("测试宿主里没有嵌入 DeeplogWidget.appex（跳过，不判失败）")
         }
-        for language in Self.requiredLanguages {
+        for language in Self.allLanguages {
             XCTAssertNotNil(
                 widget.path(
                     forResource: "Localizable",

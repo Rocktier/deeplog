@@ -289,6 +289,11 @@ struct InsightsView: View {
             Text(title)
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
+                // 德语把 HEATMAP 拉成「JAHRESHEATMAP」、LAST 12 MONTHS 拉成
+                // 「LETZTE 12 MONATE」，同行的 trailing 按钮会把标题挤成两行。
+                // 缩字比换行体面，0.75 是这几条里最长的德语词刚好放下的比例。
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             Spacer()
             trailing()
         }
