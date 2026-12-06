@@ -768,15 +768,50 @@ P3 只进能验的两项（大字号、性能），触觉语义与主题切换�
 
 ---
 
+---
+
+## Session: 2026-12-06（1.4 任务卡开工 · Card 0 合入）
+
+### 起点核实
+- 远端 `ec3d33c` 是 docs-only 提交，其 CI `47593930509` 是 **cancelled**（不是绿）：
+  开工前 master 没有可信绿灯，Card 0 的 PR CI 即为新基线。
+- `7012006` 的 `storekit-test` 红是 `SimulatorCoverageUITests` 在 runner 上
+  `Failed to terminate` + launch timeout（模拟器抖动），非代码 bug。这条测试是后续每张卡的固定噪音源。
+
+### 派单修正（对 `deeplog-v1.4-task-cards.md` 的偏差）
+文档说第一批 4 个 Agent「几乎零文件冲突」，实测两处冲突，已重排：
+1. **Card 3 与 Card 5 都改 `Sources/DeeplogShared/WidgetViews.swift`** → 不能同批并行。
+2. **Card 1 会大面积改 `WidgetViews.swift` 的文案** → Card 5 / Card 3 必须在 Card 1 之后。
+新顺序：`Card 0 →（Card 1 ∥）→ Card 5 → Card 3 → Card 2 → Card 4`。
+
+### Card 0 落码（PR #1，squash 为 `d4beecf`，CI `47596270801` 三 job 全绿）
+| 内容 | 证据 |
+|---|---|
+| `PersistenceOptions` / `StoreLocation` 抽出，`-legacyStore` 回滚分支可注入 | 单元测试进程的启动参数由 XCTest 决定，测试里加不了 `-legacyStore`，所以把决策抽成纯值 |
+| `PersistenceLocationTests` 6 条（5 决策 + 1 真开库） | 真开库断言：强制旧库时共享位置**不建库**、旧库文件**不被搬走**、记录读得到 |
+| `CompletionChime.makeChimeBuffer()` 改 internal + `CompletionChimeTests` 4 条 | 断言约 600ms、峰值 >0.05 且 ≤0.5、关着时 `playIfEnabled()` 是安全 no-op |
+| `scripts/prune_api_dev_certs.py` + `release.yml` Archive 前清理 | 桩数据离线验过：5 张证书只删最旧那张 API 证，个人证/DISTRIBUTION/DEVELOPER_ID 未动 |
+- 单测合计 **34 条 0 失败**（此前 24 条）；`test-and-build` / `widget-compile` / `storekit-test` 全绿。
+- 实况：账号当前只有 1 张 `Created via API` 的 DEVELOPMENT 证（`BG329XD677`），未到配额上限，
+  但每发一版会多一张，脚本先堵住。
+
+### 待办
+1. Card 1（子代理 `card1-l10n`，worktree `Deeplog-card1`，分支 `feat/card-1-l10n-base`）
+2. Card 5 → Card 3（Card 3 卡在你登录 Developer Portal 给 widget 开 iCloud/CloudKit capability）
+3. Card 2（日/韩/德，依赖 Card 1）→ Card 4（转场，依赖 Card 1）
+4. 即时项：`SimulatorCoverageUITests` 的 runner 抖动值不值得单独治一次
+
+---
+
 ## 5-Question Reboot Check
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 9（1.2 发版准备）：版本号 1.2 / What's New / 提审清单已落。1.2 代码 CI `46929758562` 三 job 全绿；截图 `46933384742` 四 job 全绿。**11 张带注释宣传图已全部完成并走查**（`docs/asc/screenshots/annotated/`，1320×2868），待上传 build 5 提审 |
-| Where am I going? | ① 上传 build 5 → ② ASC 建 1.2 版本页、选 build、贴 What's New、上传 11 张图、提交审核 → ③ 真机到位补沙盒四项 → ④ 1.3 触觉语义与主题零闪烁 |
+| Where am I? | 1.3 已 `READY_FOR_SALE`（build 6，北京 12-06 02:09 自动上线）。1.4 任务卡开工：Card 0 已合入 `d4beecf`（CI `47596270801` 全绿），Card 1 本地化在并行 worktree 里做 |
+| Where am I going? | Card 1 → Card 5（StandBy）→ Card 3（交互式 Widget，需你先开 portal capability）→ Card 2（日韩德）→ Card 4（转场）→ 1.4 收口发版（升 1.4、build 7） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
-| What have I learned? | 见 findings.md + HANDOFF 三-A（ASC 提审顺序陷阱）+ 本页 Error Log |
-| What have I done? | 1.1+IAP 提审成功；P0 数据可信与 P1 在场感落码；CI 加 appex 断言防第四次假绿 |
+| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证，配额迟早占满 |
+| What have I done? | 1.1/1.2/1.3 三版上线；Card 0 的 store 回滚断言、提示音防静默回归、发版证书清理已进 master |
 
 ---
 

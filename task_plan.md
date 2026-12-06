@@ -12,7 +12,9 @@
 
 ## Current Phase
 
-Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（`WAITING_FOR_REVIEW`，build 5）。已开启 1.3 Ive & Jobs 设计与体验优化：第一批可落码项（暂停态直接结束、EndSheet 运行段精度修复、消除视觉噪音、Home 项目切换、Projects 列表时长与去重、取消强制弹键盘、纯累计虚线环）已写入代码；剩余大项（触觉语义、主题切换零闪烁、matchedGeometryEffect、桌面交互式 Widget、Onboarding 零门槛）记入下方 Phase 9 待真机或 1.2 过审后推进。
+Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
+按 `deeplog-v1.4-task-cards.md` 派单：Card 0（工程底座）已合入 `d4beecf`；Card 1（本地化底座 + 简繁中）
+在进行；Card 5 → Card 3 因都改 `WidgetViews.swift` 改为串行，Card 2 / 4 依赖 Card 1。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -130,6 +132,22 @@ Phase 9 / 1.3 体验打磨启动 — 1.2 已于 2026-12-03 15:55 提审成功（
 - [ ] **1.4 全球化**：日/韩/德/简繁中 `.xcstrings` 本地化（机械量大，截断需真机验）
 - [ ] **2.0 生态扩张（商业化跑通后启动）**：macOS 菜单栏伴侣端（复用 Core/Data `.macOS(.v14)`）、Apple Watch 独立端与表盘复杂功能
 - **Status:** pending（1.3 稳定且商业化验证后再依次排期）
+
+### Phase 11: 1.4 任务卡（2026-12-06 开工，派单文档 `deeplog-v1.4-task-cards.md`）
+
+> 派单文档说第一批 4 卡「几乎零冲突」，实测 Card 1 / 3 / 5 都改 `Sources/DeeplogShared/WidgetViews.swift`，
+> 已重排为 `Card 0 →（Card 1 ∥）→ Card 5 → Card 3 → Card 2 → Card 4`。
+
+- [x] **Card 0 工程底座**（PR #1 → `d4beecf`，CI `47596270801` 三 job 全绿，单测 34 条 0 失败）：
+  - `PersistenceOptions` / `StoreLocation` 抽出，`-legacyStore` 回滚分支 6 条用例（含真开库验「不在共享位置建库、不搬旧库」）
+  - `CompletionChime` 缓冲 4 条用例（默认关、约 600ms、峰值非零不削波）
+  - `scripts/prune_api_dev_certs.py` + `release.yml` 打包前清理 `Created via API` 的孤儿开发证（只认 DEVELOPMENT + 精确 displayName）
+- [ ] **Card 1 本地化底座 + 简繁中**（子代理进行中，分支 `feat/card-1-l10n-base`）
+- [ ] **Card 5 StandBy 横屏适配**（依赖 Card 1，冲突在 `WidgetViews.swift`）
+- [ ] **Card 3 交互式 Widget + ControlWidget**（依赖 Card 5；**前置：用户登录 Developer Portal 开 iCloud/CloudKit capability**）
+- [ ] **Card 2 日/韩/德 + ASC 多语言文案**（依赖 Card 1）
+- [ ] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（依赖 Card 1）
+- [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
 
 ### Phase 3: 实现计划（superpowers-writing-plans）
 - [x] 调用 writing-plans 生成分步实现计划 → `docs/plans/2026-11-27-deeplog-implementation.md`（13 个 Task）
