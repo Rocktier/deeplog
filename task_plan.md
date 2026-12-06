@@ -13,9 +13,10 @@
 ## Current Phase
 
 Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
-按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e` 均已合入。
-**Card 3 的 Portal 前置已完成**（widget App ID 已开 iCloud/CloudKit，容器与 App 同一个）。下一步：Card 2（纯内容、CI 可验）
-→ Card 4（转场动效本机无模拟器，只能靠 CI 静态截图 + 用户真眼看）。之后 1.4 收口发版。
+按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
+Card 2 `7d7463f`、Card 4 `258e715` 均已合入，六张卡全部落地（master `7d7463f`）。
+**剩下的只有收口**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 五语 What's New 提审。
+真机还欠一次转场开合手感、浅深主题一帧白、德语界面裁切的肉眼确认。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -161,8 +162,21 @@ Phase 11 / 1.4 任务卡推进 — 1.3 已于 2026-12-06 02:09（北京）过审
   - 扩展 entitlements 补 iCloud/CloudKit，`archive-check` 断言 profile 里必须有；`WidgetEntitlementsTests` 2 条静态闸门
   - **顺手修掉真缺口**：`handleForeground()` 不重读库 → 桌面开的会话切回 App 看不见；抽 `reloadFromStore()` + `ForegroundReloadTests` 2 条
   - 目录 271 → 275
-- [ ] **Card 2 日/韩/德 + ASC 多语言文案**（依赖 Card 1）
-- [ ] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（依赖 Card 1；动效观感需真眼看，本机无模拟器）
+- [x] **Card 2 日/韩/德 + ASC 多语言文案**（PR #5 → `7d7463f`，CI `47616397413` / `47617366457` 全绿，单测 47 → 49 条）：
+  - `ja` / `ko` / `de` 各 275 条译文（825 条）全部 `translated`，`sync_localizations.py --check` 无漂移
+  - 两处位置参数文案在译文侧整条改写成 `%1$lld` / `%2$@`（英语 key 仍用隐式），闸门按「种类 + 个数」多重集放行
+  - 两个 target 的 `CFBundleLocalizations` 扩到六语；`testJapaneseKoreanGermanAreComplete` + `testAllSixLanguagesResolveAtRuntime` 入闸
+  - 德语长词：洞察分节标题 / Widget 小号卡 9pt 行加 `lineLimit(1)` + `minimumScaleFactor(0.75)`；付费墙 CTA 与 Tab 实测放得下未动
+  - `docs/asc/appstore-copy-i18n.md` 五语 × 六字段全表（实测 Name 14–24 / Subtitle 9–30 / Promotional 49–127 / Keywords 31–80 / Description 602–1699，全部未超限）
+  - 裁切走查改成语言无关：新增 `testCaptureLocalizedScreens`（按 identifier + tab 索引定位）+ workflow 输入 `screenshot_language`，与英文 18 屏走查用 `XCTSkipIf` 互斥
+  - 补丁（PR #7 → `52b89e5`）：`dismissPendingSystemAlert(in:)` 每张走查图前清掉相册权限弹窗——第一次跑绿的 artifact 里 `de-01` / `de-02` 整块被弹窗盖住，CI 绿不等于图对
+- [x] **Card 4 `matchedGeometryEffect` 转场 + 微呼吸 + 零闪烁**（PR #6 → `258e715`，CI `47617090032` 三 job 全绿，单测 47 → 50 条）：
+  - `fullScreenCover` 拆成 `ContentView` 根级 `ZStack` overlay，大环与核心数字走 `@Namespace` + `matchedGeometryEffect`（ReduceMotion 下传 `nil` 直接退化成不动）
+  - 覆盖层底色用 `.identity` 瞬时铺满，只有环位移——否则动画前半程底下的 Home 还看得见，同屏两只环
+  - `ImmersiveRing(breathes:)` 4.2s 16% 轨道微呼吸，`onChange(breathes/reduceMotion)` 归零再起，`AmbientMotion.isUITesting` 在 UI 测试下整段关掉
+  - `dismiss` 空操作三处改回调（返回箭头 / 无会话 / 完成页 `onDone`），覆盖层补 `.accessibilityAddTraits(.isModal)`、底层 `.accessibilityHidden`
+  - 主题切换用 `Transaction().disablesAnimations` 包，窗口根垫 `rootTheme.background` 抹掉 `preferredColorScheme` 变更那一帧系统底色
+  - `AmbientMotionTests` 3 条（含 `-uiTestingDisable` 不被误判为 UI 测试）
 - [ ] **1.4 收口发版**：5-job 全绿 → `project.yml` 升 1.4 → `release.yml` build 7 → ASC 多语言 What's New
 
 ### Phase 3: 实现计划（superpowers-writing-plans）

@@ -1,7 +1,7 @@
 # HANDOFF · 接手卡
 
 > 新机器 / 新会话冷启动接手用。读完本卡即可继续工作，无需翻全部历史。
-> 更新于 2026-12-06 13:25（**1.3 已上线（READY_FOR_SALE，build 6）、IAP APPROVED**；1.4 已合入 Card 0 / 1 / 5 / 3，**Card 3 的 Portal 前置也已完成**；下一步 Card 2 → Card 4 → 1.4 收口发版）。
+> 更新于 2026-12-06 15:05（**1.3 已上线（READY_FOR_SALE，build 6）、IAP APPROVED**；1.4 **六张卡全部合入** master `7d7463f`，只剩收口发版：dispatch 走查 → 升 1.4 → build 7 → ASC 五语 What's New）。
 
 ## 零、当前线上状态（2026-12-06）
 
@@ -24,7 +24,7 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 
 ## 零-2、1.4 进展（2026-12-06）
 
-派单文档 `deeplog-v1.4-task-cards.md`（6 张卡），已合入 3 张：
+派单文档 `deeplog-v1.4-task-cards.md`（6 张卡）**已全部合入**，master `7d7463f`：
 
 | 卡 | 内容 | 合并提交 | CI |
 |---|---|---|---|
@@ -32,20 +32,37 @@ ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/asc_status.py
 | Card 1 | 本地化底座 + 简繁中（249 → 271 词条） | `b106dd3` | `47600627717` / `47601919675` 全绿 |
 | Card 5 | StandBy 横屏 + 锁屏/床头渲染闸门 | `44c6b67` | `47605362337` 三 job 绿 |
 | Card 3 | 交互式 Widget 原地开练 + 控制中心 | `c5ec91e` | `47610393465` / `47611531240` 全绿 + `archive-check` `47612796827` |
+| Card 2 | 日 / 韩 / 德全量翻译（275 × 3 = 825 条）+ 五语商店文案 | `7d7463f` | `47616397413` / `47617366457` 全绿，单测 47 → 49 |
+| Card 4 | 根层覆盖 + 环的空间连续性 + 轨道微呼吸 + 主题零闪烁 | `258e715` | `47617090032` 三 job 全绿，单测 47 → 50 |
 
 **卡片的真实排期**（派单文档说「第一批几乎零冲突」是错的）：Card 1 / 3 / 5 都改
-`Sources/DeeplogShared/WidgetViews.swift`，已重排为 `Card 0 →（Card 1 ∥）→ Card 5 → Card 3 → Card 2 → Card 4`。
+`Sources/DeeplogShared/WidgetViews.swift`，实际执行为 `Card 0 →（Card 1 ∥）→ Card 5 → Card 3 → Card 2 → Card 4`。
 
 **Card 3 已经做完的 Portal 前置**（别重复操作）：`com.rocktier.deeplog.widget`
 （Portal id `46ZR6XDJ79`）已开 iCloud capability，`XCODE_6`/CloudKit，容器复用
 `iCloud.com.rocktier.deeplog`（**没有新建容器**），Save 后的二次 Confirm 已点。验证方式：
 `archive-check.yml` 会打印扩展 profile 里的 iCloud 容器。
 
-**剩余 2 张**：
-- **Card 2**（日/韩/德 + ASC 五语商店文案）：纯内容 + 全量翻译，CI 可验，无外部阻塞。
-- **Card 4**（`matchedGeometryEffect` 转场）：要把 Home → Timer 从 `fullScreenCover` 换成根级 overlay。
-  本机只有 CLT、没有模拟器，**动效观感无法本地验证**，只能靠 CI 静态截图证明首末帧不坏 + 用户真眼看。
-  红线：`wantsTimerPresented` 冷启深链（`initial: true`）、`-uiTestCompletion`、`LargeTextLayoutUITests` 的注入位置都不能破。
+**语言范围的决定（1.4 锁 ja/ko/de）**：es / pt-BR 排 1.5 第一优先，ar 单独立卡并前置 RTL 审计。
+理由：没有模拟器时 RTL 的「镜像后不错位」静态图判不了；而且界面没跟上翻译就是「商店说西语、
+App 说英语」，比不翻更伤。翻译词表与五语商店文案在 `docs/asc/appstore-copy-i18n.md`，
+想补 es/pt 时直接往 `Resources/Localizable.xcstrings` 加语言、`sync_localizations.py` 摊平即可。
+
+**1.4 收口三步（还没做）**：
+1. `gh workflow run ci.yml --ref master -f screenshot_language=de`（德语 5 屏裁切）+ 不带参数的一次（全量 18 屏），
+   `screenshots` 与 `storekit-live` 在 `push` 事件上按设计 skip，走查只能 dispatch。
+   走查里已加 `dismissPendingSystemAlert`（PR #7）：相册权限弹窗不跟 App 语言走，会整块盖住截图。
+   **dispatch run 的 `storekit-live` 常年挂在 Boot simulator（模拟器抖动），只看 `screenshots` 的结论**
+2. `project.yml` 升 1.4 → `release.yml build_number=7`
+3. ASC 五语 What's New 提审（文案已在 `docs/asc/appstore-copy-i18n.md`）
+
+**真机还欠三项**：转场开合手感（展开 0.36s snappy / 收起 0.26s，三条收起路径同一条曲线）、
+浅↔深主题切换是否还有一帧白、德语界面是否有裁切。
+
+**Card 4 的两个结构性事实（改这块代码前必读）**：
+- 同一 `@Namespace` 的两端必须在同一棵视图树里，隔着 `fullScreenCover` 配不上——这是拆掉呈现边界的**唯一**原因。
+- 覆盖层无呈现事务，`@Environment(\.dismiss)` 是空操作；`fullScreenCover` 白送的模态语义（`accessibilityHidden` /
+  `.isModal`）也要自己补。
 
 **这一轮学到的三条**：
 1. 渲染断言过 ≠ 图看着对。`widget-standby` 第一版数字被单位挤到中线左边 40pt，四条断言全绿，
