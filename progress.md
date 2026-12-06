@@ -1,5 +1,21 @@
 # Progress Log
 
+## Session: 2026-12-06（晚 · Dispatch A · 1.4 提审收口完成）
+
+按 `HANDOFF.md` Dispatch A 五步执行完毕，每步留证：
+
+1. **升号与清单**：`project.yml:85` `1.3` → `1.4`，提交 `487f027` 并推送；新建 `docs/asc/release-1.4-checklist.md`。
+2. **升号后 CI**：push `47630000057` 三 job 全绿；dispatch `47631081198` 首轮 `storekit-test` 挂 `Create iOS simulator`（基建抖动），`gh run rerun` 后 attempt 2 **5/5 全绿**（test-and-build / widget-compile / screenshots / storekit-test / storekit-live）。
+3. **build 7**：`gh workflow run release.yml -f build_number=7` → `47633462518`（3m50s）`ARCHIVE` / `EXPORT` / `Upload` 全成功；Card 0 的证书清理删掉 2 张 `Created via API` 开发孤儿证，个人证书未动；上传后约 1 分钟 `build 7 | VALID`。附带 warning：SDK 26.5 构建，2027 年 4 月起须换 iOS 27 SDK。
+4. **ASC 五语提审**（ego lite）：新建 `1.4` 版本页 → en-US What's New 替换成 1.4 文本（491 字符）→ 挂 build 7 → `AFTER_APPROVAL` → 新增 `zh-Hans`/`zh-Hant`/`ja`/`ko`/`de` 六字段 → 17:41 点「提交以供审核」。
+5. **API 核验与回写**：`asc-status` `47634485043` 确认 `1.4 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`、`build 7 | VALID`、`com.rocktier.deeplog.pro | APPROVED`；1.3 仍 `READY_FOR_SALE` 至新版本过审。
+
+**本轮新坑（已写回 HANDOFF）**：ASC 新版本页自动继承 1.3 全部元数据，What's New 必须主动替换；语言菜单是虚拟列表，按坐标点会点错语种（误建波兰语），改用 `role:menuitem[name*="德语"]`；误删本地化后必须回 App 信息页再点一次「保存」，否则提交抽屉仍列出旧语种；截图区「0/10」是上传区计数，已有 10 张缩略图代表继承成功。
+
+**剩余**：等审核结果（48h 内）；真机五项视觉/手感确认（转场开合、浅深零白闪、德语裁切、CloudKit 双设备、StoreKit 沙盒）；1.5 队列（es/pt-BR 扩语、ar RTL 专项）等 1.4 过审后再开。
+
+---
+
 ## Session: 2026-12-06（下午 · 复核 1.4 六卡合入 + `HANDOFF.md` 瘦身转 Agent 协作协议）
 - 复核 `master` HEAD `9884eae`：`Card 0`–`Card 5` + PR #7（`52b89e5`）全部落码；实查 CI `47625349327`（`de` 5/5 ✅）、`47625358139`（`ja` 5/5 ✅）、`47627917420`（push 3/3 ✅）均绿；同时纠正旧记录中将 PR #7 前失败 run `47620308900` 误标全绿的笔误。
 - 重构 `HANDOFF.md`（367 行 → 约 125 行）：清除 1.0–1.3 已完成历史排障流水账（归档留存 `progress.md`），改版为 Agent 间现役交互协议，内置 `Live Baseline`、`Active Dispatch`（含 1.4 收口发版 5 步精确指令与 1.5 预备队列）、`Execution Receipt` 回填模板与全部架构/CI/ASC 硬约束。
@@ -990,7 +1006,8 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 ### 待办（1.4 收口）
 
 1. ~~两个 dispatch 走查~~：已跑（de / ja / 全量 18 屏全部绿，逐张看过，见上表）
-2. `project.yml` 升 1.4 → `release.yml` `build_number=7` → ASC 五语 What's New 提审（**需用户点头才动发版**）
+2. ~~`project.yml` 升 1.4 → `release.yml` `build_number=7` → ASC 五语 What's New 提审~~：
+   ✅ 已于 2026-12-06 17:41 提审（`WAITING_FOR_REVIEW`，详见本文件顶部 Session 与提审清单）
 3. 真机三项：转场开合手感（展开 0.36s snappy / 收起 0.26s，三条收起路径同一条曲线）、
    浅↔深主题是否还有一帧白、德语界面裁切（截图只能证明静态帧，闪烁与手势证明不了）
 
@@ -1000,8 +1017,8 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | 1.3 已 `READY_FOR_SALE`（build 6）。1.4 六张卡全部合入 master `52b89e5`（含走查弹窗补丁），de / ja / 全量 18 屏三轮 dispatch 走查五 job 全绿并逐张看过图；只剩升版本与提审 |
-| Where am I going? | `project.yml` 升 1.4 → `release.yml` build 7 → ASC 五语 What's New 提审（等用户点头）→ 真机三项手感确认 |
+| Where am I? | 1.3 线上 `READY_FOR_SALE`（build 6）；1.4（build 7）已于 2026-12-06 17:41 提审、`WAITING_FOR_REVIEW`；代码基线 master `487f027`，六语齐备、五语商店文案已配；CI 升号后 3/3 + 5-job 5/5 + release + asc-status 全绿 |
+| Where am I going? | 等 48h 内审核结果 → 过审自动上线替换 1.3 → 真机三项手感确认 → 1.5 队列（es/pt-BR 扩语、ar RTL 专项） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回 |
 | What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡（工程底座 / 本地化底座 / StandBy / 交互式 Widget + ControlWidget / 日韩德五语 / 根层转场）全部进 master |

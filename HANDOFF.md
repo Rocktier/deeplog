@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-06 16:48（HEAD `9884eae`）
+> **更新于**：2026-12-06 21:25（HEAD `487f027`；1.4 已提审，等待审核）
 
 ---
 
@@ -10,17 +10,18 @@
 | 维度 | 当前事实 |
 |---|---|
 | 线上版本 | `1.3 (build 6)` `READY_FOR_SALE`（2026-12-05T18:09:48Z 自动上线，`releaseType=AFTER_APPROVAL`） |
+| 审核中版本 | `1.4 (build 7)` `WAITING_FOR_REVIEW`（2026-12-06 17:41 北京提交，`AFTER_APPROVAL`；过审后自动替换 1.3） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `9884eae`（1.4 六张卡 `Card 0`–`Card 5` + PR #7 全部合入） |
-| 最新实测 CI | `47625349327`（`de` dispatch，5/5 ✅）、`47625358139`（`ja` dispatch，5/5 ✅）、`47627917420`（push，3/3 ✅）、`archive-check` `47612796827`（✅） |
-| 当前版本号 | `project.yml:85` 仍为 `"1.3"`，待升 `"1.4"`；下一可用 build 号为 **`7`** |
-| 多语言现状 | 6 语齐备（`en` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`，275 词条/语）；ASC 五语商店文案在 `docs/asc/appstore-copy-i18n.md` |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `487f027`（1.4 六张卡 `Card 0`–`Card 5` + PR #7 全部合入；版本号已升 1.4） |
+| 最新实测 CI | 升号后 push `47630000057`（3/3 ✅）、5-job 复验 `47631081198`（重跑后 5/5 ✅）、release build 7 `47633462518`（✅）、ASC 核验 `47634485043`（✅）、`archive-check` `47612796827`（✅） |
+| 当前版本号 | `project.yml:85` 已升 `"1.4"`；build **`7`** 已上传 ASC 并 `VALID`；下一个可用 build 号为 `8` |
+| 多语言现状 | 6 语齐备（`en` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`，275 词条/语）；ASC 五语商店文案已配置到 1.4 版本页，源文档 `docs/asc/appstore-copy-i18n.md` |
 
 ---
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch A · 1.4 收口发版（待用户拍板触发）
+### Dispatch A · 1.4 收口发版（✅ 已完成，2026-12-06 17:41 提审；下方为执行记录保留）
 
 按以下顺序执行，每步必须看到明确通过证据后再进下一步：
 
@@ -58,12 +59,18 @@
 每次交付完成，直接覆盖下方模板并同步追加 `progress.md`：
 
 ```markdown
-- Last Task: <任务名>
-- Head Commit: <sha> (PR #<n>)
-- Verified CI: <run-id> (<jobs & conclusion>, <test count>)
-- Files Touched: <核心路径列表>
-- Visual / Artifact Check: <是否拉图肉眼看过，截图数与异常>
-- New Pitfalls / Remaining Risks: <新踩的坑或仍需真机验证项>
+- Last Task: Dispatch A · 1.4 收口发版（升版本 → CI → build 7 → ASC 五语提审 → API 核验回写）
+- Head Commit: 487f027（release(1.4) 升号，代码基线；PR #5/#6/#7 内容已合入）
+- Verified CI: 47630000057（push 3/3 ✅）、47631081198（dispatch 5/5 ✅，attempt 2）、
+  47633462518（release build 7 ✅）、47634485043（asc-status ✅）；基线 52 条单测 0 失败
+- Files Touched: project.yml、docs/asc/release-1.4-checklist.md、docs/asc/appstore-copy-i18n.md、
+  progress.md、task_plan.md、HANDOFF.md
+- Visual / Artifact Check: 提审前三天内 de/ja/全量 18 屏三轮 dispatch 截图逐张看过，无裁切；
+  本轮台账回写为文档操作，无新增视觉产物
+- New Pitfalls / Remaining Risks: ① ASC 新建版本页会自动继承 1.3 全部元数据（含 What's New），
+  必须主动替换；② 语言菜单是虚拟列表，按 y 坐标点会选错语种（误建波兰语），用 role:menuitem[name*="..."]；
+  ③ 误删本地化后必须回 App 信息页再保存一次，否则提交抽屉仍列出；④ 真机待验：转场手感、
+  浅↔深主题零白闪、德语长词裁切、CloudKit 双设备同步、StoreKit 沙盒
 ```
 
 ---

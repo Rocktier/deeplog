@@ -12,11 +12,11 @@
 
 ## Current Phase
 
-Phase 11 / 1.4 发版收口 — 1.3 已于 2026-12-06 02:09（北京）过审自动上线（`READY_FOR_SALE`，build 6）。
+Phase 11 / 1.4 发版收口 ✅ 已提审（2026-12-06 17:41 北京）— 1.3 线上 `READY_FOR_SALE`（build 6），1.4（build 7）`WAITING_FOR_REVIEW`，过审后自动替换。
 按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
-Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 均已合入（master `9884eae`），`de` `47625349327` 与 `ja` `47625358139` 两轮 5-job 全绿。
-**剩下的只有发版收口**（详细执行指令已写入 `HANDOFF.md` Dispatch A）：`project.yml` 升 1.4 → 升号后 CI 复验 → `release.yml` build 7 → ASC 五语 What's New 提审。
-真机还欠转场开合手感、浅深主题零白闪、德语界面裁切的肉眼确认。
+Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 全部合入，代码基线 master `487f027`（已升 1.4）。
+Dispatch A 五步全部完成：升号 `487f027` → 升号后 CI `47630000057`（3/3）+ `47631081198`（5/5）→ build 7 `47633462518`（VALID）→ ASC 五语提审 → API 核验 `47634485043` 三行全中。
+**当前只剩**：等审核结果（48h 内）、真机三项手感确认（转场开合 / 浅深零白闪 / 德语裁切），之后开 1.5 队列（es/pt-BR、ar RTL）。
 
 ## Governing Skills（本项目遵循的工作流）
 
@@ -212,11 +212,12 @@ Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 均已合入（master 
 - [ ] TestFlight 分发
 - **Status:** pending
 
-### Phase 6: 上架 & 交付
-- [ ] App Store Connect 素材（名称占名测试、副标题、关键词、截图）
-- [ ] 隐私政策 / Support URL（挂靠母站）
-- [ ] 提交审核 → 上线
-- **Status:** pending
+### Phase 6: 上架 & 交付（1.3 已上线；1.4 审核中）
+- [x] App Store Connect 素材（名称占名测试、副标题、关键词、10 张 6.9" 截图）
+- [x] 隐私政策 / Support URL（挂靠母站）
+- [x] 1.4 五语元数据 + build 7 提交审核（2026-12-06 17:41，`WAITING_FOR_REVIEW`）
+- [ ] 审核通过 → 自动上线（1.4 过审后替换 1.3）
+- **Status:** in_progress（等待审核）
 
 ## Key Questions
 
