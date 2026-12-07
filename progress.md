@@ -54,10 +54,41 @@
   `EXPORT SUCCEEDED` → 上传成功；`asc-status` `47823269196` 确认 **`build 8 | VALID | expired=False`**。
   - 附带 warning：`build/*.ipa` 路径未命中（artifact 上传为空），但不影响 ASC 上传本身。
 
-### 步骤 4 · ASC 建 1.5 版本页 + 9 语 + ASO v3 提审（进行中）
+### 步骤 4 · ASC 建 1.5 版本页 + 11 语 + ASO v3 提审（改用 ASC API，已完成）
 
-- ASC 登录态已过期（`/login?authResult=FAILED`），已通过 ego-browser `task.handOff()` 交给用户完成
-  账号 + 2FA；登录后继续建版本页、填九语、换 10 张宣传图、提交审核。
+- 原计划走 `ego-browser` 网页，登录态 `/login?authResult=FAILED`，已 `handOff` 给用户；
+  但网页这条路每天都要人守 2FA，且建版本页/填本地化/传图/提审本身是确定的动作。
+- **改为 ASC API 自动化**（仓库早有 `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY`，
+  `release.yml` 与 `asc-status.yml` 在用）：
+  - 新增 `scripts/asc_release.py`：`selfcheck` / `inspect` / `prepare` / `screenshots` / `submit` / `all`；
+    文案解析自 `docs/asc/appstore-copy-i18n.md`（英文 description/keywords 取 `appstore-copy.md`）。
+  - 新增 `.github/workflows/asc-release.yml`：`workflow_dispatch` + `mode` 输入。
+  - 十张 ASO v3 图入库 `docs/asc/screenshots/aso-v3-2026-12/`，CI 直接读。
+- **inspect 发现两件事**：① 1.4 线上其实有 **7 个本地化槽位**，多出一个 `pl`（内容是英文模板），
+  九语清单会漏掉它 → 补进目标列表并用英文兜底；② `build 8` = `76fed651` `VALID`。
+- **prepare** `47831062452`：建版本 `8826a04d`（`AFTER_APPROVAL`，挂 build 8），
+  `en-US`/`zh-Hans`/`zh-Hant`/`ja`/`ko`/`de-DE`/`pl` 更新 + `es-ES`/`es-MX`/`pt-BR`/`fr-FR` 新建；
+  appInfo 选 `PREPARE_FOR_SUBMISSION` 那份（新建版本后才出现），补四个新语种的名称/副标题。
+- **screenshots** `47831976535`：10 张全部 `COMPLETE`，截图集 `b64fe7e1`。
+- **submit** `47832458329`：挂 build → 复制上一版审核备注 → 提交单 `d9b737fd` → `submitted: true`。
+- **核验** `asc-status.yml` `47832629652`：**`1.5 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**，
+  `1.4 | READY_FOR_SALE`，`build 8 | VALID`。
+
+#### ASC API 当天踩的四个坑（已固化进脚本）
+
+1. `APP_IPHONE_69` **不在**合法枚举里（报错列出 33 个值）：2026-12 起 6.9 与 6.7 合并为
+   `APP_IPHONE_67`，同槽位接受 1320×2868 → 改 `SHOT_TYPES` 按序试。
+2. 分片 PUT 到预签名 URL **不能带 `Authorization`**，多一个 header 就 `400 Invalid request`
+   → 单独 `upload_put()` 只带 `requestHeaders`。
+3. 新建版本页会**继承上一版截图集**（inspect 看到「已有 10 张」），换图必须先 DELETE 旧集。
+4. 审核备注 `appStoreReviewDetail` 是版本级的，新版页为空，不复制就提交会被拒。
+   另：`appStoreVersionSubmissions` 已弃用，要走 `reviewSubmissions` 三步。
+
+#### 过程性事故
+
+- 对 master 连续 push（脚本修正 4 次）会用并发组把跑着的 5-job **掐掉**：`47805463256` 的
+  `storekit-live` 最终 `cancelled` 而非 `failure`。收尾阶段应停止 push 再跑全量。
+- Git Data API 上传 blob 偶发 `HTTP 400`（8MB 图批里一次），加 5 次重试后全通。
 
 ---
 
