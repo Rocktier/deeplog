@@ -225,7 +225,7 @@ struct DeepModeCompletionView: View {
             Spacer()
 
             if let project {
-                Text("Total \(Format.hours(app.totalHours(of: project))) h in this project")
+                Text("Total \(Format.naturalDuration(hours: app.totalHours(of: project))) in this project")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

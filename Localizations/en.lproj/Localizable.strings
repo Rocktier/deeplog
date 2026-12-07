@@ -11,7 +11,7 @@
 "%@ hours. The hardest part is behind you." = "%@ hours. The hardest part is behind you.";
 "%@ hours. This is turning into a practice." = "%@ hours. This is turning into a practice.";
 "%@ hours. You stopped counting a while ago." = "%@ hours. You stopped counting a while ago.";
-"%@ · %@ h · %lld days" = "%@ · %@ h · %lld days";
+"%@ · %@ · %lld days" = "%@ · %@ · %lld days";
 "%@ · running" = "%@ · running";
 "%lld h %@ min" = "%lld h %@ min";
 "%lld min" = "%lld min";
@@ -63,7 +63,7 @@
 "Deep Mode" = "Deep Mode";
 "Deep Mode & Guided Access" = "Deep Mode & Guided Access";
 "Deep Mode complete" = "Deep Mode complete";
-"Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted." = "Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted.";
+"Deep Mode in the last %lld days: %lld completed · %lld ended early." = "Deep Mode in the last %lld days: %lld completed · %lld ended early.";
 "Deep Mode · %lld min" = "Deep Mode · %lld min";
 "Deep Mode · %lld min commitment" = "Deep Mode · %lld min commitment";
 "Deep Mode ›" = "Deep Mode ›";
@@ -129,7 +129,6 @@
 "Make it yours" = "Make it yours";
 "Minutes" = "Minutes";
 "Morning" = "Morning";
-"Most of your hours land in the %@." = "Most of your hours land in the %@.";
 "Name" = "Name";
 "New Project" = "New Project";
 "No practice project yet. Create one in Deeplog first." = "No practice project yet. Create one in Deeplog first.";
@@ -204,6 +203,7 @@
 "Something went wrong while %@: %@" = "Something went wrong while %@: %@";
 "Sound" = "Sound";
 "Start" = "Start";
+"Start 3-day free trial" = "Start 3-day free trial";
 "Start Deep Mode" = "Start Deep Mode";
 "Start a practice session for a project. Any running session is paused." = "Start a practice session for a project. Any running session is paused.";
 "Start a practice session from Control Center." = "Start a practice session from Control Center.";
@@ -223,16 +223,16 @@
 "This file has no rows." = "This file has no rows.";
 "This file is not a Deeplog backup." = "This file is not a Deeplog backup.";
 "This month" = "This month";
-"This month %@ h · %@ h vs the same point last month" = "This month %@ h · %@ h vs the same point last month";
-"This month %@ h · level with the same point last month" = "This month %@ h · level with the same point last month";
+"This month %@ · %@ vs the same point last month" = "This month %@ · %@ vs the same point last month";
+"This month %@ · level with the same point last month" = "This month %@ · level with the same point last month";
 "This time won't be saved" = "This time won't be saved";
 "This week" = "This week";
 "Timer" = "Timer";
 "Today" = "Today";
-"Today %@ h · Total %@ h" = "Today %@ h · Total %@ h";
+"Today %@ · Total %@" = "Today %@ · Total %@";
 "Today, this week, and the hours behind what you're becoming." = "Today, this week, and the hours behind what you're becoming.";
 "Total" = "Total";
-"Total %@ h in this project" = "Total %@ h in this project";
+"Total %@ in this project" = "Total %@ in this project";
 "Total invested" = "Total invested";
 "Track a few sessions to see your distribution." = "Track a few sessions to see your distribution.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "Track the hours behind what you're becoming —\ndeliberate practice, made visible.";
@@ -254,6 +254,7 @@
 "Where did you improve today?" = "Where did you improve today?";
 "Yest." = "Yest.";
 "Yesterday" = "Yesterday";
+"You log most of your time in the %@." = "You log most of your time in the %@.";
 "Your why — shown on Home" = "Your why — shown on Home";
 "Your why — shown under the title on Home" = "Your why — shown under the title on Home";
 "adding a session" = "adding a session";

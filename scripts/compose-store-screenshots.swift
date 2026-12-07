@@ -1,17 +1,15 @@
-// 把 CI 跑出的真迹截图合成「带注释说明」的 App Store 宣传图。
+// 把 CI 跑出的真迹截图合成 App Store v3「暖纸白撞色 + 短钩子 + 单层完整特写」宣传图。
 //
 // 合规边界（App Review Guidelines 2.3.7）：
-//   底图是 CI 在模拟器上跑 App 得到的真实截图，一个像素都不改；
-//   标题条、引线、注释属于营销包装，允许。
-//   不做的事：不画 App 里不存在的界面，注释只描述当前版本真有的功能。
+//   底图是 CI 在模拟器上跑 App 得到的真实截图（或局部完整卡片裁切），像素内容真实可信；
+//   暖纸白画布、短钩子标题、投影圆角框属于营销包装，允许。
 //
-// 布局：1320×2868（6.9"）。原图铺满 → 顶部不透明标题条 → 留白处 0-2 条引线注释。
+// 布局：1320×2868（6.9"）。暖纸白渐变画布 (#F7F5F0 -> #EEEBE4) -> Eyebrow + 2-4 词短钩子 + 副标题 -> 圆角投影真迹卡片。
 //
 // 用法：
 //   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码] [--walkthrough]
 // 语言码省略 = en；支持 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr。
 // --walkthrough = 用 CI 本地化走查产出的 5 张关键页（而非正式 11 张），文件名带语言前缀。
-// 标题与副标题按语种从本文件顶部的 `copy` 表读取，缺失回落 en。
 
 import CoreGraphics
 import CoreText
@@ -28,204 +26,168 @@ guard CommandLine.arguments.count >= 3 else {
 }
 let srcDir = CommandLine.arguments[1]
 let outDir = CommandLine.arguments[2]
-let lang = CommandLine.arguments.count >= 4 ? CommandLine.arguments[3] : "en"
-// 第 4 个参数为 --walkthrough 时用走查 5 张图（CI 本地化 run 产物），否则用正式 11 张。
+let langArg = CommandLine.arguments.dropFirst(3).first(where: { !$0.hasPrefix("--") })
+let lang = langArg ?? "en"
 let walkthrough = CommandLine.arguments.contains("--walkthrough")
 
-// ---------- 多语言文案 ----------
-// Card D · 多语言宣传图标题表
-// 结构: [语言: [文件名(去掉 .png): (title, subtitle)]]
-// 未列出的语言回落到 en；未列出的文件用该语言的通用回落。
-let copy: [String: [String: (String, String)]] = [
+// ---------- 多语言短钩子文案（v3 高张力 2-4 词短句） ----------
+// 结构: [语言: [文件名(去掉 .png): (eyebrow, title, subtitle)]]
+let copy: [String: [String: (String, String, String)]] = [
     "en": [
-        "01-onboarding-value": ("Practice, made visible", "Every hour you put in, counted."),
-        "02-home": ("Your practice, at a glance", "Today, this week, and the long game."),
-        "03-timer": ("Start a session", "A quiet timer. Nothing else."),
-        "15-completion": ("A session, closed honestly", "Save a reflection, or discard it entirely."),
-        "05-deepmode": ("Stay with the work", "Full-screen focus, no tab bar."),
-        "16-completion-share": ("A record for yourself", "One clean poster. No streaks, no badge walls."),
-        "07-projects": ("Track anything", "One project or a dozen."),
-        "08-project-detail": ("Every session, kept", "Totals, streaks, and the work behind them."),
-        "09-insights": ("See the pattern", "Heatmap, rhythm, and where the time went."),
-        "10-settings": ("Make it yours", "Eight themes. Your data, exportable."),
-        "11-paywall": ("Unlock the full picture", "Unlimited projects, full history, CSV export."),
+        "01-onboarding-value": ("DEEPLOG · HONEST LOG", "See your hours.", "Every session logged. Nothing fake."),
+        "02-home": ("DEEPLOG · DAILY PRACTICE", "Hours, not streaks.", "A quiet timer for the craft you love."),
+        "03-timer": ("DEEPLOG · FOCUS TIMER", "A quiet timer.", "Start, breathe, stay with the work."),
+        "15-completion": ("DEEPLOG · HONEST CLOSURE", "Close honestly.", "Save a note, or discard the session."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "Zero distractions.", "Full-screen focus with no tab bar."),
+        "16-completion-share": ("DEEPLOG · SHARE POSTER", "Yours to keep.", "One clean poster. No badge walls."),
+        "07-projects": ("DEEPLOG · PROJECTS", "Track anything.", "One craft or a dozen long-term goals."),
+        "08-project-detail": ("DEEPLOG · TIMELINE", "Every hour stays.", "Totals, streaks, and notes behind them."),
+        "09-insights": ("DEEPLOG · INSIGHTS", "Real rhythm.", "Heatmap, peak hours, and honest trends."),
+        "10-settings": ("DEEPLOG · YOUR SPACE", "Make it yours.", "Eight themes. Your data, exportable."),
+        "11-paywall": ("DEEPLOG PRO", "One-time unlock.", "Unlimited projects, full history, CSV export."),
     ],
     "zh-Hans": [
-        "01-onboarding-value": ("让投入看得见", "你付出的每一小时，都算数。"),
-        "02-home": ("一眼看清你的练习", "今天、本周，还有更长的路。"),
-        "03-timer": ("开始一次练习", "安静的计时器，仅此而已。"),
-        "15-completion": ("如实收尾", "写下复盘，或彻底丢弃。"),
-        "05-deepmode": ("专注在手头的事", "全屏专注，没有标签栏。"),
-        "16-completion-share": ("留给自己的记录", "一张干净的海报，没有连胜和徽章墙。"),
-        "07-projects": ("什么都能练", "一个项目，或十几个。"),
-        "08-project-detail": ("每一次都留着", "总量、连续天数，和背后的功夫。"),
-        "09-insights": ("看见规律", "热力图、节律，以及时间去了哪里。"),
-        "10-settings": ("按你的方式来", "八款主题，数据可导出。"),
-        "11-paywall": ("解锁完整图景", "无限项目、完整历史、CSV 导出。"),
+        "01-onboarding-value": ("DEEPLOG · 真实账本", "时间，看得见", "每一小时投入，都真实算数。"),
+        "02-home": ("DEEPLOG · 每日练习", "只记小时，不逼打卡", "安静记录你热爱的长期投入。"),
+        "03-timer": ("DEEPLOG · 专注计时", "安静的计时器", "按下开始，回到手头的事。"),
+        "15-completion": ("DEEPLOG · 诚实收尾", "诚实收尾", "记下一句感受，或整段作废。"),
+        "05-deepmode": ("DEEPLOG · 深度模式", "零打扰专注", "全屏沉浸，没有底部栏干扰。"),
+        "16-completion-share": ("DEEPLOG · 分享海报", "留给自己的记录", "一张干净海报，没有徽章墙。"),
+        "07-projects": ("DEEPLOG · 多项目", "想记什么都行", "一个爱好，或十个长期目标。"),
+        "08-project-detail": ("DEEPLOG · 时间线", "每次都算数", "累计总时长与背后的笔记。"),
+        "09-insights": ("DEEPLOG · 洞察", "看见真实节律", "年度热力图与时间分配。"),
+        "10-settings": ("DEEPLOG · 个性化", "按你的习惯来", "八套主题，随时导出全部 CSV。"),
+        "11-paywall": ("DEEPLOG PRO", "一次买断，永久拥有", "无限项目、完整历史与 CSV 导出。"),
     ],
     "zh-Hant": [
-        "01-onboarding-value": ("讓投入看得見", "你付出的每一小時，都算數。"),
-        "02-home": ("一眼看清你的練習", "今天、本週，還有更長的路。"),
-        "03-timer": ("開始一次練習", "安靜的計時器，僅此而已。"),
-        "15-completion": ("如實收尾", "寫下回顧，或徹底丟棄。"),
-        "05-deepmode": ("專注在手頭的事", "全螢幕專注，沒有標籤欄。"),
-        "16-completion-share": ("留給自己的記錄", "一張乾淨的海報，沒有連續天數和徽章牆。"),
-        "07-projects": ("什麼都能練", "一個專案，或十幾個。"),
-        "08-project-detail": ("每一次都留著", "總量、連續天數，和背後的功夫。"),
-        "09-insights": ("看見規律", "熱力圖、節律，以及時間去了哪裡。"),
-        "10-settings": ("按你的方式來", "八款主題，資料可匯出。"),
-        "11-paywall": ("解鎖完整圖景", "無限專案、完整歷史、CSV 匯出。"),
+        "01-onboarding-value": ("DEEPLOG · 真實帳本", "時間，看得見", "每一小時投入，都真實算數。"),
+        "02-home": ("DEEPLOG · 每日練習", "只記小時，不逼打卡", "安靜記錄你熱愛的長期投入。"),
+        "03-timer": ("DEEPLOG · 專注計時", "安靜的計時器", "按下開始，回到手邊的事。"),
+        "15-completion": ("DEEPLOG · 誠實收尾", "誠實收尾", "記下一句感受，或整段作廢。"),
+        "05-deepmode": ("DEEPLOG · 深度模式", "零打擾專注", "全螢幕沉浸，沒有底部列干擾。"),
+        "16-completion-share": ("DEEPLOG · 分享海報", "留給自己的記錄", "一張乾淨海報，沒有徽章牆。"),
+        "07-projects": ("DEEPLOG · 多專案", "想記什麼都行", "一個嗜好，或十個長期目標。"),
+        "08-project-detail": ("DEEPLOG · 時間線", "每次都算數", "累計總時長與背後的筆記。"),
+        "09-insights": ("DEEPLOG · 洞察", "看見真實節律", "年度熱力圖與時間分配。"),
+        "10-settings": ("DEEPLOG · 個人化", "按你的習慣來", "八套主題，隨時匯出全部 CSV。"),
+        "11-paywall": ("DEEPLOG PRO", "一次買斷，永久擁有", "無限專案、完整歷史與 CSV 匯出。"),
     ],
     "ja": [
-        "01-onboarding-value": ("積み上げが見える", "入れた時間は、すべて数えます。"),
-        "02-home": ("練習がひと目でわかる", "今日、今週、そして長い先まで。"),
-        "03-timer": ("セッションを始める", "静かなタイマー。それだけ。"),
-        "15-completion": ("正直に締めくくる", "振り返りを書くか、完全に捨てるか。"),
-        "05-deepmode": ("作業に留まる", "全画面の集中。タブバーはありません。"),
-        "16-completion-share": ("自分のための記録", "一枚のきれいなポスター。連続記録もバッジもなし。"),
-        "07-projects": ("何でも記録", "ひとつでも、十個でも。"),
-        "08-project-detail": ("毎回が残る", "合計、継続、そしてその裏の積み上げ。"),
-        "09-insights": ("傾向が見える", "ヒートマップ、リズム、時間の行方。"),
-        "10-settings": ("自分らしく", "8 つのテーマ。データは書き出せます。"),
-        "11-paywall": ("全体像を手にする", "プロジェクト無制限、完全な履歴、CSV 書き出し。"),
+        "01-onboarding-value": ("DEEPLOG · LOG", "積み上げが見える", "注いだ時間は、すべて残る。"),
+        "02-home": ("DEEPLOG · DAILY", "連続より、時間を", "静かなタイマーで練習を記録。"),
+        "03-timer": ("DEEPLOG · TIMER", "静かなタイマー", "始めて、目の前の作業に集中。"),
+        "15-completion": ("DEEPLOG · CLOSURE", "正直に締めくくる", "振り返りを残すか、破棄するか。"),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "迷いのない集中", "タブバーなし、全画面フォーカス。"),
+        "16-completion-share": ("DEEPLOG · POSTER", "自分のための記録", "一枚のポスター。バッジは不要。"),
+        "07-projects": ("DEEPLOG · PROJECTS", "何でも記録", "ひとつでも、十個でも。"),
+        "08-project-detail": ("DEEPLOG · TIMELINE", "毎回が積み上がる", "累計と日々のメモをそのままに。"),
+        "09-insights": ("DEEPLOG · INSIGHTS", "本当のリズム", "ヒートマップと時間の行方。"),
+        "10-settings": ("DEEPLOG · THEMES", "自分らしく", "8つのテーマとCSV書き出し。"),
+        "11-paywall": ("DEEPLOG PRO", "買い切りでずっと", "プロジェクト無制限・全履歴・CSV。"),
     ],
     "ko": [
-        "01-onboarding-value": ("쌓임이 보입니다", "들인 시간은 모두 기록됩니다."),
-        "02-home": ("연습을 한눈에", "오늘, 이번 주, 그리고 더 긴 미래까지."),
-        "03-timer": ("세션 시작", "조용한 타이머. 그게 전부예요."),
-        "15-completion": ("정직하게 마무리", "회고를 남기거나 완전히 버리거나."),
-        "05-deepmode": ("작업에 머무르기", "전체 화면 집중. 탭 바는 없어요."),
-        "16-completion-share": ("나를 위한 기록", "깔끔한 포스터 한 장. 연속 기록도 배지도 없어요."),
-        "07-projects": ("무엇이든 기록", "프로젝트 하나든 열 개든."),
-        "08-project-detail": ("모든 순간이 남아요", "합계, 꾸준함, 그리고 그 뒤의 노력."),
-        "09-insights": ("패턴을 보세요", "히트맵, 리듬, 시간이 어디로 갔는지."),
-        "10-settings": ("내 방식대로", "8가지 테마. 데이터 내보내기 가능."),
-        "11-paywall": ("전체 그림 보기", "프로젝트 무제한, 전체 기록, CSV 내보내기."),
+        "01-onboarding-value": ("DEEPLOG · LOG", "쌓임이 보입니다", "들인 시간은 모두 기록됩니다."),
+        "02-home": ("DEEPLOG · DAILY", "연속보다 시간", "조용한 타이머로 연습을 기록하세요."),
+        "03-timer": ("DEEPLOG · TIMER", "조용한 타이머", "시작하고 작업에만 머무르세요."),
+        "15-completion": ("DEEPLOG · CLOSURE", "정직하게 마무리", "메모를 남기거나 완전히 비우세요."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "방해 없는 몰입", "탭 바 없는 전체 화면 집중."),
+        "16-completion-share": ("DEEPLOG · POSTER", "나를 위한 기록", "깔끔한 포스터 한 장."),
+        "07-projects": ("DEEPLOG · PROJECTS", "무엇이든 기록", "하나든 열 개든 자유롭게."),
+        "08-project-detail": ("DEEPLOG · TIMELINE", "모든 시간이 남아요", "누적 시간과 그날의 기록."),
+        "09-insights": ("DEEPLOG · INSIGHTS", "나의 리듬 보기", "히트맵과 시간 분포를 한눈에."),
+        "10-settings": ("DEEPLOG · THEMES", "내 방식대로", "8가지 테마와 CSV 내보내기."),
+        "11-paywall": ("DEEPLOG PRO", "한 번 결제로 평생", "무제한 프로젝트, 전체 기록, CSV."),
     ],
     "de": [
-        "01-onboarding-value": ("Praxis wird sichtbar", "Jede Stunde zählt, die Sie investieren."),
-        "02-home": ("Ihre Praxis auf einen Blick", "Heute, diese Woche und der lange Weg."),
-        "03-timer": ("Session starten", "Ein leiser Timer. Sonst nichts."),
-        "15-completion": ("Ehrlich abgeschlossen", "Rückblick speichern oder ganz verwerfen."),
-        "05-deepmode": ("Bei der Arbeit bleiben", "Vollbild-Fokus, ohne Tab-Leiste."),
-        "16-completion-share": ("Ein Log für sich selbst", "Ein sauberes Plakat. Keine Serien, keine Abzeichen."),
-        "07-projects": ("Alles verfolgen", "Ein Projekt oder ein Dutzend."),
-        "08-project-detail": ("Jede Session bleibt", "Summen, Serien und die Arbeit dahinter."),
-        "09-insights": ("Muster erkennen", "Heatmap, Rhythmus und wohin die Zeit ging."),
-        "10-settings": ("Machen Sie es zu Ihrem", "Acht Designs. Ihre Daten, exportierbar."),
-        "11-paywall": ("Das ganze Bild freischalten", "Unbegrenzte Projekte, voller Verlauf, CSV-Export."),
+        "01-onboarding-value": ("DEEPLOG · LOGBUCH", "Zeit, sichtbar.", "Jede Stunde zählt, ohne Druck."),
+        "02-home": ("DEEPLOG · PRAXIS", "Stunden statt Serien.", "Ein ruhiger Timer für Ihr Handwerk."),
+        "03-timer": ("DEEPLOG · TIMER", "Ein leiser Timer.", "Starten und bei der Sache bleiben."),
+        "15-completion": ("DEEPLOG · ABSCHLUSS", "Ehrlich beenden.", "Notiz speichern oder verwerfen."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "Ohne Ablenkung.", "Vollbild-Fokus ohne Tab-Leiste."),
+        "16-completion-share": ("DEEPLOG · POSTER", "Für Sie allein.", "Ein klares Poster. Keine Abzeichen."),
+        "07-projects": ("DEEPLOG · PROJEKTE", "Alles erfassen.", "Ein Projekt oder ein Dutzend."),
+        "08-project-detail": ("DEEPLOG · VERLAUF", "Jede Session zählt.", "Summen und Notizen im Blick."),
+        "09-insights": ("DEEPLOG · EINBLICKE", "Echter Rhythmus.", "Heatmap, Tageszeit und Verteilung."),
+        "10-settings": ("DEEPLOG · DESIGN", "Ganz nach Ihnen.", "Acht Designs und CSV-Export."),
+        "11-paywall": ("DEEPLOG PRO", "Einmal freischalten.", "Unbegrenzte Projekte und CSV-Export."),
     ],
     "es": [
-        "01-onboarding-value": ("Tu práctica, visible", "Cada hora que inviertes, contada."),
-        "02-home": ("Tu práctica de un vistazo", "Hoy, esta semana y el largo plazo."),
-        "03-timer": ("Inicia una sesión", "Un temporizador silencioso. Nada más."),
-        "15-completion": ("Cerrar con honestidad", "Guarda una reflexión o descártala por completo."),
-        "05-deepmode": ("Quédate con el trabajo", "Concentración a pantalla completa, sin barra de pestañas."),
-        "16-completion-share": ("Un registro para ti", "Un póster limpio. Sin rachas ni insignias."),
-        "07-projects": ("Registra lo que quieras", "Un proyecto o una docena."),
-        "08-project-detail": ("Cada sesión, guardada", "Totales, rachas y el trabajo detrás."),
-        "09-insights": ("Ve el patrón", "Mapa de calor, ritmo y adónde fue el tiempo."),
-        "10-settings": ("Hazlo tuyo", "Ocho temas. Tus datos, exportables."),
-        "11-paywall": ("El panorama completo", "Proyectos ilimitados, historial completo, exportación CSV."),
+        "01-onboarding-value": ("DEEPLOG · REGISTRO", "Tu tiempo, visible.", "Cada hora cuenta, sin presión."),
+        "02-home": ("DEEPLOG · PRÁCTICA", "Horas, no rachas.", "Un temporizador sereno para lo tuyo."),
+        "03-timer": ("DEEPLOG · TIMER", "Un reloj tranquilo.", "Empieza y quédate con tu obra."),
+        "15-completion": ("DEEPLOG · CIERRE", "Cierra con verdad.", "Guarda una nota o descártala."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "Cero distracciones.", "Pantalla completa sin barra inferior."),
+        "16-completion-share": ("DEEPLOG · PÓSTER", "Un registro tuyo.", "Un póster limpio. Sin medallas."),
+        "07-projects": ("DEEPLOG · PROYECTOS", "Sigue lo que quieras.", "Un oficio o una docena."),
+        "08-project-detail": ("DEEPLOG · HISTORIAL", "Cada sesión queda.", "Totales y notas en orden."),
+        "09-insights": ("DEEPLOG · RITMO", "Tu ritmo real.", "Mapa de calor y horas clave."),
+        "10-settings": ("DEEPLOG · TU ESPACIO", "Hazlo tuyo.", "Ocho temas y exportación CSV."),
+        "11-paywall": ("DEEPLOG PRO", "Pago único.", "Proyectos ilimitados y CSV."),
     ],
     "pt-BR": [
-        "01-onboarding-value": ("Sua prática, visível", "Cada hora investida, registrada."),
-        "02-home": ("Sua prática de relance", "Hoje, esta semana e o longo prazo."),
-        "03-timer": ("Inicie uma sessão", "Um cronômetro silencioso. Só isso."),
-        "15-completion": ("Encerrar com honestidade", "Salve um registro ou descarte por completo."),
-        "05-deepmode": ("Fique com o trabalho", "Foco em tela cheia, sem barra de abas."),
-        "16-completion-share": ("Um registro para você", "Um pôster limpo. Sem sequências ou emblemas."),
-        "07-projects": ("Registre o que quiser", "Um projeto ou uma dúzia."),
-        "08-project-detail": ("Cada sessão, guardada", "Totais, sequências e o trabalho por trás."),
-        "09-insights": ("Veja o padrão", "Mapa de calor, ritmo e para onde foi o tempo."),
-        "10-settings": ("Faça seu", "Oito temas. Seus dados, exportáveis."),
-        "11-paywall": ("O panorama completo", "Projetos ilimitados, histórico completo, exportação CSV."),
+        "01-onboarding-value": ("DEEPLOG · REGISTRO", "Seu tempo, visível.", "Cada hora conta, sem pressão."),
+        "02-home": ("DEEPLOG · PRÁTICA", "Horas, não ofensivas.", "Um cronômetro calmo para sua arte."),
+        "03-timer": ("DEEPLOG · TIMER", "Um timer sereno.", "Comece e fique com o trabalho."),
+        "15-completion": ("DEEPLOG · FECHO", "Feche com verdade.", "Salve uma nota ou descarte."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "Zero distrações.", "Tela cheia sem barra de abas."),
+        "16-completion-share": ("DEEPLOG · PÔSTER", "Só para você.", "Um pôster limpo. Sem medalhas."),
+        "07-projects": ("DEEPLOG · PROJETOS", "Registre tudo.", "Um projeto ou uma dúzia."),
+        "08-project-detail": ("DEEPLOG · HISTÓRICO", "Cada sessão fica.", "Totais e notas reunidos."),
+        "09-insights": ("DEEPLOG · RITMO", "Seu ritmo real.", "Mapa de calor e horários."),
+        "10-settings": ("DEEPLOG · SEU ESPAÇO", "Do seu jeito.", "Oito temas e exportação CSV."),
+        "11-paywall": ("DEEPLOG PRO", "Compra única.", "Projetos ilimitados e CSV."),
     ],
     "fr": [
-        "01-onboarding-value": ("Votre pratique, visible", "Chaque heure investie, comptée."),
-        "02-home": ("Votre pratique en un coup d’œil", "Aujourd’hui, cette semaine, et le long terme."),
-        "03-timer": ("Démarrer une session", "Un chrono silencieux. Rien de plus."),
-        "15-completion": ("Clôturer honnêtement", "Enregistrez un retour ou supprimez tout."),
-        "05-deepmode": ("Restez avec le travail", "Concentration plein écran, sans barre d’onglets."),
-        "16-completion-share": ("Un journal pour vous", "Une affiche nette. Pas de séries, pas de badges."),
-        "07-projects": ("Suivez ce que vous voulez", "Un projet ou une douzaine."),
-        "08-project-detail": ("Chaque session, conservée", "Totaux, séries et le travail derrière."),
-        "09-insights": ("Voyez le motif", "Carte de chaleur, rythme et destination du temps."),
-        "10-settings": ("Faites-le vôtre", "Huit thèmes. Vos données, exportables."),
-        "11-paywall": ("Le tableau complet", "Projets illimités, historique complet, export CSV."),
+        "01-onboarding-value": ("DEEPLOG · JOURNAL", "Votre temps, visible.", "Chaque heure compte, sans pression."),
+        "02-home": ("DEEPLOG · PRATIQUE", "Des heures, pas des séries.", "Un chrono calme pour votre art."),
+        "03-timer": ("DEEPLOG · CHRONO", "Un chrono discret.", "Lancez et restez concentré."),
+        "15-completion": ("DEEPLOG · BILAN", "Clôture honnête.", "Gardez une note ou effacez."),
+        "05-deepmode": ("DEEPLOG · DEEP MODE", "Zéro distraction.", "Plein écran sans barre d’onglets."),
+        "16-completion-share": ("DEEPLOG · AFFICHE", "Pour vous seul.", "Une affiche nette. Sans badges."),
+        "07-projects": ("DEEPLOG · PROJETS", "Suivez tout.", "Un projet ou une douzaine."),
+        "08-project-detail": ("DEEPLOG · HISTORIQUE", "Chaque heure reste.", "Totaux et notes conservés."),
+        "09-insights": ("DEEPLOG · RYTHME", "Votre vrai rythme.", "Carte thermique et créneaux."),
+        "10-settings": ("DEEPLOG · ESPACE", "À votre image.", "Huit thèmes et export CSV."),
+        "11-paywall": ("DEEPLOG PRO", "Achat unique.", "Projets illimités et export CSV."),
     ],
 ]
 
-// ---------- 设计_token ----------
-let ink      = CGColor(red: 0.965, green: 0.969, blue: 0.976, alpha: 1)
-let subink   = CGColor(red: 0.62,  green: 0.66,  blue: 0.72,  alpha: 1)
-let accent   = CGColor(red: 0.51,  green: 0.75,  blue: 0.96,  alpha: 1)
-let lineGray = CGColor(red: 0.45,  green: 0.50,  blue: 0.58,  alpha: 1)
-let headerBG = CGColor(red: 0.055, green: 0.067, blue: 0.086, alpha: 1)
-let chipBG   = CGColor(red: 0.055, green: 0.067, blue: 0.086, alpha: 0.82)
+// ---------- v3 暖纸白撞色 Token ----------
+let bgTop       = CGColor(red: 0.969, green: 0.961, blue: 0.941, alpha: 1) // #F7F5F0
+let bgBottom    = CGColor(red: 0.933, green: 0.922, blue: 0.894, alpha: 1) // #EEEBE4
+let titleInk    = CGColor(red: 0.086, green: 0.082, blue: 0.075, alpha: 1) // #161513
+let subInk      = CGColor(red: 0.388, green: 0.369, blue: 0.337, alpha: 1) // #635E56
+let eyebrowInk  = CGColor(red: 0.427, green: 0.416, blue: 0.384, alpha: 1) // #6D6A62
+let frameBorder = CGColor(red: 0.847, green: 0.827, blue: 0.784, alpha: 1) // #D8D3C8
+let shadowColor = CGColor(red: 0.086, green: 0.082, blue: 0.075, alpha: 0.16)
 
 func cgY(_ top: CGFloat) -> CGFloat { canvasH - top }
 
-// ---------- 配置 ----------
-struct Note {
-    let text: String
-    let anchor: CGPoint   // 引线终点，指向真实 UI 元素（design 顶坐标）
-    let label: CGPoint    // 注释文字左上角（design 顶坐标）
-    let rightAligned: Bool
-}
-struct Shot {
+struct ShotSpec {
     let file: String
-    let notes: [Note]
-    var headerH: CGFloat = 330   // 内容顶到上面的图用矮标题条，避免切到 UI
+    /// 若指定，从原图精准裁切局部完整区域（pixel 顶坐标），避开滚动条或 TabBar
+    var sourceCropTop: CGRect? = nil
+    /// 裁切后卡片在画布上的展示尺寸（nil = 默认手机全屏卡片）
+    var cardSize: CGSize? = nil
 }
 
-let shots: [Shot] = [
-    Shot(file: "01-onboarding-value.png",
-         notes: [
-            Note(text: "Watch the hours add up", anchor: CGPoint(x: 660, y: 1220),
-                 label: CGPoint(x: 400, y: 1650), rightAligned: false)
-         ]),
-    Shot(file: "02-home.png",
-         notes: [
-            Note(text: "Today's hours", anchor: CGPoint(x: 330, y: 1430),
-                 label: CGPoint(x: 96, y: 1990), rightAligned: false),
-            Note(text: "One tap to start", anchor: CGPoint(x: 960, y: 1700),
-                 label: CGPoint(x: 830, y: 2100), rightAligned: true)
-         ]),
-    Shot(file: "03-timer.png",
-         notes: [
-            Note(text: "Optional focus note", anchor: CGPoint(x: 660, y: 2410),
-                 label: CGPoint(x: 96, y: 1930), rightAligned: false)
-         ]),
-    Shot(file: "15-completion.png",
-         notes: []),
-    Shot(file: "05-deepmode.png",
-         notes: [
-            Note(text: "Leaving marks it interrupted", anchor: CGPoint(x: 660, y: 2590),
-                 label: CGPoint(x: 96, y: 2760), rightAligned: false)
-         ]),
-    Shot(file: "16-completion-share.png",
-         notes: [], headerH: 205),
-    Shot(file: "07-projects.png",
-         notes: [
-            Note(text: "Your projects", anchor: CGPoint(x: 330, y: 720),
-                 label: CGPoint(x: 96, y: 1200), rightAligned: false)
-         ]),
-    Shot(file: "08-project-detail.png",
-         notes: []),
-    Shot(file: "09-insights.png",
-         notes: []),
-    Shot(file: "10-settings.png",
-         notes: []),
-    Shot(file: "11-paywall.png",
-         notes: [
-            Note(text: "One-time purchase", anchor: CGPoint(x: 660, y: 2440),
-                 label: CGPoint(x: 96, y: 1990), rightAligned: false)
-         ]),
+let shots: [ShotSpec] = [
+    ShotSpec(file: "01-onboarding-value.png"),
+    ShotSpec(file: "02-home.png"),
+    ShotSpec(file: "03-timer.png"),
+    ShotSpec(file: "15-completion.png"),
+    ShotSpec(file: "05-deepmode.png"),
+    ShotSpec(file: "16-completion-share.png"),
+    ShotSpec(file: "07-projects.png"),
+    ShotSpec(file: "08-project-detail.png"),
+    // 局部特写：精准裁取「LAST 12 MONTHS + RHYTHM」完整区域（避开上方柱图、右侧滚动条与底部 TabBar）
+    ShotSpec(file: "09-insights.png",
+             sourceCropTop: CGRect(x: 16, y: 1790, width: 1272, height: 800),
+             cardSize: CGSize(width: 1128, height: 709)),
+    ShotSpec(file: "10-settings.png"),
+    ShotSpec(file: "11-paywall.png"),
 ]
 
-// 本地化走查（`testCaptureLocalizedScreens`）只截 5 张关键页，命名与正式图不同。
-// --walkthrough 模式用这套：走查文件名 → 复用正式图的标题文案（值即正式图文件名）。
 let walkthroughCopyKey: [String: String] = [
     "01-completion": "15-completion",
     "02-home": "02-home",
@@ -233,63 +195,80 @@ let walkthroughCopyKey: [String: String] = [
     "04-projects": "07-projects",
     "05-insights": "09-insights",
 ]
-let walkthroughShots: [Shot] = [
-    Shot(file: "01-completion.png", notes: []),
-    Shot(file: "02-home.png", notes: []),
-    Shot(file: "03-settings.png", notes: []),
-    Shot(file: "04-projects.png", notes: []),
-    Shot(file: "05-insights.png", notes: []),
+let walkthroughShots: [ShotSpec] = [
+    ShotSpec(file: "01-completion.png"),
+    ShotSpec(file: "02-home.png"),
+    ShotSpec(file: "03-settings.png"),
+    ShotSpec(file: "04-projects.png"),
+    ShotSpec(file: "05-insights.png",
+             sourceCropTop: CGRect(x: 16, y: 1790, width: 1272, height: 800),
+             cardSize: CGSize(width: 1128, height: 709)),
 ]
 
-// ---------- 绘制工具 ----------
+// ---------- 字体解析（优先 Geist，回退系统无衬线） ----------
+func firstAvailableFont(candidates: [String], size: CGFloat) -> CTFont {
+    for name in candidates {
+        let font = CTFontCreateWithName(name as CFString, size, nil)
+        let actualName = CTFontCopyPostScriptName(font) as String
+        if actualName == name || actualName.hasPrefix(name) {
+            return font
+        }
+    }
+    return CTFontCreateWithName("HelveticaNeue-Bold" as CFString, size, nil)
+}
+
+func fontCandidates(role: String, lang: String) -> [String] {
+    switch lang {
+    case "zh-Hans", "zh-Hant":
+        return role == "title" ? ["PingFangSC-Semibold", "PingFangTC-Semibold"] : ["PingFangSC-Regular"]
+    case "ja":
+        return role == "title" ? ["HiraginoSans-W6"] : ["HiraginoSans-W3"]
+    case "ko":
+        return role == "title" ? ["AppleSDGothicNeo-Bold"] : ["AppleSDGothicNeo-Regular"]
+    default:
+        switch role {
+        case "title":
+            return ["Geist-Bold", "Geist-SemiBold", "SFProDisplay-Bold", "HelveticaNeue-Bold"]
+        case "eyebrow":
+            return ["Geist-SemiBold", "Geist-Medium", "SFProText-Semibold", "HelveticaNeue-Medium"]
+        default:
+            return ["Geist-Regular", "SFProText-Regular", "HelveticaNeue"]
+        }
+    }
+}
+
 func measure(_ string: String, font: CTFont) -> CGFloat {
     let attrs = [kCTFontAttributeName: font] as CFDictionary
     guard let s = CFAttributedStringCreate(nil, string as CFString, attrs) else { return 0 }
     return CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(s), .useOpticalBounds).width
 }
 
-/// 把字号缩到能塞进 `maxWidth`，保底 `minSize`。
-///
-/// 标题条是固定 96pt 左右内边距，76pt 的字号对英语刚好，对法语/德语/葡语这类
-/// 长词语言就溢出了（"Une session, clôturée honnêtement" 曾直接切到画布外）。
-/// 字宽与字号近似线性，按比例先一步算准，再逐步收敛防测量误差。
-func fittedFont(_ text: String, name: String, size: CGFloat,
+func fittedFont(_ text: String, candidates: [String], size: CGFloat,
                 maxWidth: CGFloat, minSize: CGFloat) -> CTFont {
     var fontSize = size
-    var font = CTFontCreateWithName(name as CFString, fontSize, nil)
+    var font = firstAvailableFont(candidates: candidates, size: fontSize)
     var width = measure(text, font: font)
     var guardCount = 0
     while width > maxWidth && fontSize > minSize && guardCount < 24 {
-        fontSize = max(minSize, fontSize * (maxWidth / width) * 0.995)
-        font = CTFontCreateWithName(name as CFString, fontSize, nil)
+        fontSize = max(minSize, fontSize * (maxWidth / width) * 0.99)
+        font = firstAvailableFont(candidates: candidates, size: fontSize)
         width = measure(text, font: font)
         guardCount += 1
     }
     return font
 }
 
-func drawText(_ string: String, font: CTFont, color: CGColor,
-              left: CGFloat, top: CGFloat, alignRight: Bool = false,
-              on ctx: CGContext) {
+func drawCenteredText(_ string: String, font: CTFont, color: CGColor,
+                      top: CGFloat, on ctx: CGContext) {
     let attrs = [kCTFontAttributeName: font, kCTForegroundColorAttributeName: color] as CFDictionary
     guard let s = CFAttributedStringCreate(nil, string as CFString, attrs) else { return }
     let line = CTLineCreateWithAttributedString(s)
     let b = CTLineGetBoundsWithOptions(line, .useOpticalBounds)
-    let x = (alignRight ? left - b.width : left) - b.origin.x
+    let x = (canvasW - b.width) / 2 - b.origin.x
     ctx.textPosition = CGPoint(x: x, y: cgY(top) - CTFontGetAscent(font))
     CTLineDraw(line, ctx)
 }
 
-func roundRect(_ rect: CGRect, radius: CGFloat) -> CGPath {
-    CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-}
-
-// ---------- 主流程 ----------
-try? FileManager.default.createDirectory(at: URL(fileURLWithPath: outDir),
-                                          withIntermediateDirectories: true)
-
-// CI 导出的截图文件名带语言前缀（es-02-home.png / pt-BR-02-home.png），
-// 仓库里留存的旧素材则不带。两种都认：先找裸名，再找 `<lang>-<name>`。
 func resolveSource(_ file: String) -> String? {
     let fm = FileManager.default
     let plain = "\(srcDir)/\(file)"
@@ -299,11 +278,18 @@ func resolveSource(_ file: String) -> String? {
     return nil
 }
 
+// ---------- 主流程 ----------
+try? FileManager.default.createDirectory(at: URL(fileURLWithPath: outDir),
+                                          withIntermediateDirectories: true)
+
 for shot in walkthrough ? walkthroughShots : shots {
     guard let sourcePath = resolveSource(shot.file),
-        let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: sourcePath) as CFURL, nil),
-        let base = CGImageSourceCreateImageAtIndex(src, 0, nil)
-    else { print("跳过 \(shot.file)：读不到"); continue }
+          let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: sourcePath) as CFURL, nil),
+          let rawImage = CGImageSourceCreateImageAtIndex(src, 0, nil)
+    else {
+        print("跳过 \(shot.file)：读不到")
+        continue
+    }
 
     guard let ctx = CGContext(data: nil, width: Int(canvasW), height: Int(canvasH),
                               bitsPerComponent: 8, bytesPerRow: 0,
@@ -311,50 +297,101 @@ for shot in walkthrough ? walkthroughShots : shots {
                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
     else { print("建画布失败"); exit(1) }
 
-    // 1. 真迹截图铺满，不改一个像素
-    ctx.draw(base, in: CGRect(x: 0, y: 0, width: canvasW, height: canvasH))
-
-    // 2. 顶部标题条：完全不透明，把状态栏整个盖掉。
-    //    渐变半透明会让状态栏时间透出来（踩过），也不符合商店宣传图的干净观感。
-    let headerH = shot.headerH
-    ctx.setFillColor(headerBG)
-    ctx.fill(CGRect(x: 0, y: cgY(headerH), width: canvasW, height: headerH))
-
-    // 按语言取文案：先查本语言，缺失回落 en，再缺失用文件名占位（便于发现漏配）
-    let baseName = (shot.file as NSString).deletingPathExtension
-    // 走查图文件名与正式图不同，先映射到正式图的 key 再查文案
-    let copyKey = walkthrough ? (walkthroughCopyKey[baseName] ?? baseName) : baseName
-    let pair = copy[lang]?[copyKey] ?? copy["en"]?[copyKey] ?? ("Deeplog", baseName)
-    let (title, subtitle) = pair
-
-    // CJK 与拉丁分字体：Helvetica Neue 不含 CJK，CoreText 会回退到系统字体，
-    // 但回退字体字重/基线不齐；按语言显式指定才稳。
-    // 简体/繁体共用 PingFang（繁体字形由系统负责），日文用 Hiragino Sans，韩文用 Apple SD Gothic Neo。
-    let titleFontName: String
-    let subFontName: String
-    switch lang {
-    case "zh-Hans", "zh-Hant":
-        titleFontName = "PingFangSC-Semibold"; subFontName = "PingFangSC-Regular"
-    case "ja":
-        titleFontName = "HiraginoSans-W6"; subFontName = "HiraginoSans-W3"
-    case "ko":
-        titleFontName = "AppleSDGothicNeo-Bold"; subFontName = "AppleSDGothicNeo-Regular"
-    default:
-        titleFontName = "HelveticaNeue-Bold"; subFontName = "HelveticaNeue"
+    // 1. 暖纸白渐变底
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    if let gradient = CGGradient(colorsSpace: colorSpace,
+                                 colors: [bgTop, bgBottom] as CFArray,
+                                 locations: [0.0, 1.0]) {
+        ctx.drawLinearGradient(gradient,
+                               start: CGPoint(x: 0, y: canvasH),
+                               end: CGPoint(x: 0, y: 0),
+                               options: [])
     }
-    // 标题条左右各留 96pt，可用宽度 1128；留 28pt 余量防最右字形贴边。
-    let textMaxWidth: CGFloat = canvasW - 96 * 2 - 28
-    let titleFont = fittedFont(title, name: titleFontName, size: 76,
-                               maxWidth: textMaxWidth, minSize: 46)
-    let subFont = fittedFont(subtitle, name: subFontName, size: 36,
-                             maxWidth: textMaxWidth, minSize: 26)
-    let titleTop: CGFloat = shot.headerH <= 220 ? 28 : 76
-    let subTop: CGFloat = shot.headerH <= 220 ? 118 : 170
-    drawText(title, font: titleFont, color: ink, left: 96, top: titleTop, on: ctx)
-    drawText(subtitle, font: subFont, color: subink, left: 98, top: subTop, on: ctx)
 
-    // 3. 不做引线注释。真迹截图自带界面文字，引线很容易和它打架；
-    //    标题条 + 一句话说明已足以标明这张图讲什么，也是 App Store 主流做法。
+    // 2. 顶部文案（居中高张力排版）
+    let baseName = (shot.file as NSString).deletingPathExtension
+    let copyKey = walkthrough ? (walkthroughCopyKey[baseName] ?? baseName) : baseName
+    let (eyebrow, title, subtitle) = copy[lang]?[copyKey] ?? copy["en"]?[copyKey] ?? ("DEEPLOG", "Hours, not streaks.", baseName)
+
+    let maxW = canvasW - 140
+    let eyebrowFont = fittedFont(eyebrow, candidates: fontCandidates(role: "eyebrow", lang: lang),
+                                 size: 28, maxWidth: maxW, minSize: 20)
+    let titleFont = fittedFont(title, candidates: fontCandidates(role: "title", lang: lang),
+                               size: 112, maxWidth: maxW, minSize: 64)
+    let subFont = fittedFont(subtitle, candidates: fontCandidates(role: "sub", lang: lang),
+                             size: 42, maxWidth: maxW, minSize: 28)
+
+    drawCenteredText(eyebrow, font: eyebrowFont, color: eyebrowInk, top: 180, on: ctx)
+    drawCenteredText(title, font: titleFont, color: titleInk, top: 245, on: ctx)
+    drawCenteredText(subtitle, font: subFont, color: subInk, top: 392, on: ctx)
+
+    // 3. 准备渲染图（若指定局部裁切，先从原图精确截取；否则去掉顶部 125px 状态栏使卡片更干净）
+    let displayImage: CGImage
+    if let cropRect = shot.sourceCropTop,
+       let cropped = rawImage.cropping(to: cropRect) {
+        displayImage = cropped
+    } else {
+        let topTrim: CGFloat = 125
+        let fullW = CGFloat(rawImage.width)
+        let fullH = CGFloat(rawImage.height)
+        let trimRect = CGRect(x: 0, y: topTrim, width: fullW, height: max(1, fullH - topTrim))
+        displayImage = rawImage.cropping(to: trimRect) ?? rawImage
+    }
+
+    // 4. 计算圆角投影容器尺寸
+    let destRect: CGRect
+    if let customSize = shot.cardSize {
+        let cardX = (canvasW - customSize.width) / 2
+        // 局部卡片在下方画布黄金位垂直居中偏上
+        let areaTop: CGFloat = 620
+        let areaH = canvasH - areaTop - 160
+        let cardTop = areaTop + (areaH - customSize.height) / 2
+        destRect = CGRect(x: cardX, y: canvasH - cardTop - customSize.height,
+                          width: customSize.width, height: customSize.height)
+    } else {
+        // 完整 App 页面卡片：宽 1020，等比缩放并居于 540..2740 区间
+        let targetW: CGFloat = 1020
+        let aspect = CGFloat(displayImage.height) / max(1, CGFloat(displayImage.width))
+        let maxH: CGFloat = 2160
+        var cardW = targetW
+        var cardH = cardW * aspect
+        if cardH > maxH {
+            cardH = maxH
+            cardW = cardH / aspect
+        }
+        let cardX = (canvasW - cardW) / 2
+        let cardTop: CGFloat = 550 + (maxH - cardH) / 2
+        destRect = CGRect(x: cardX, y: canvasH - cardTop - cardH, width: cardW, height: cardH)
+    }
+
+    let cornerRadius: CGFloat = shot.cardSize != nil ? 44 : 68
+    let roundedPath = CGPath(roundedRect: destRect,
+                             cornerWidth: cornerRadius,
+                             cornerHeight: cornerRadius,
+                             transform: nil)
+
+    // 柔和外投影
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: -24), blur: 64, color: shadowColor)
+    ctx.setFillColor(bgTop)
+    ctx.addPath(roundedPath)
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    // 圆角裁剪填充真迹截图
+    ctx.saveGState()
+    ctx.addPath(roundedPath)
+    ctx.clip()
+    ctx.draw(displayImage, in: destRect)
+    ctx.restoreGState()
+
+    // 1.5pt 暖灰描边增加物理质感
+    ctx.saveGState()
+    ctx.setStrokeColor(frameBorder)
+    ctx.setLineWidth(2.0)
+    ctx.addPath(roundedPath)
+    ctx.strokePath()
+    ctx.restoreGState()
 
     guard let image = ctx.makeImage() else { print("\(shot.file) 出图失败"); continue }
     let prefix = lang == "en" ? "annotated" : "annotated-\(lang)"
@@ -364,5 +401,5 @@ for shot in walkthrough ? walkthroughShots : shots {
     else { print("无法写入 \(url.path)"); continue }
     CGImageDestinationAddImage(dest, image, nil)
     guard CGImageDestinationFinalize(dest) else { print("PNG 编码失败"); continue }
-    print("生成 annotated-\(shot.file)")
+    print("生成 \(prefix)-\(shot.file)")
 }

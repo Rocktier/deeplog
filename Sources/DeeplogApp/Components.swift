@@ -231,7 +231,7 @@ struct DistributionBar: View {
                     Circle().fill(segments[i].color).frame(width: 8, height: 8)
                     Text(segments[i].title).font(.caption)
                     Spacer()
-                    Text("\(Format.hours(segments[i].hours)) h")
+                    Text(Format.naturalDuration(hours: segments[i].hours))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                     Text("\(Int((segments[i].share * 100).rounded()))%")
