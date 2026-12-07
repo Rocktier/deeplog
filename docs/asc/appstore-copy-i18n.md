@@ -720,13 +720,103 @@ Petites améliorations.
 
 ---
 
+## What's New — 1.5
+
+> 只写用户感知得到的变化。`leftAppAt` 清理、快照同步、渲染闸门这类内部改动不写。
+> 9 语齐备；新增 `es-ES` / `pt-BR` / `fr-FR` 与本轮 9 语版本页一起填。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+Log past sessions or edit existing ones directly from any project timeline.
+More natural duration formatting (2h 12m instead of 2.2 h) across the app.
+On-demand 3-day free trial: explore your first project freely, and start your trial whenever you're ready for unlimited projects, full heatmap, and CSV export.
+Refined localization for Spanish, Portuguese (Brazil), and French.
+```
+
+### zh-Hans
+
+```
+支持从项目时间线补录过往练习记录，或修改已有记录的起止时间、焦点与备注。
+应用内时长统一改用更直观的自然格式（如 2h 12m）。
+3 天免费试用改为按需开启：首个项目可自由无限期使用，首次尝试新建第二个项目、导出 CSV 或查看完整年度热力图时再激活试用。
+全面优化西班牙语、巴西葡萄牙语与法语本地化体验。
+```
+
+### zh-Hant
+
+```
+支援於專案時間線補錄過往練習記錄，或修改現有記錄的起訖時間、焦點與備註。
+App 內時長統一改用更直覺的自然格式（如 2h 12m）。
+3 天免費試用改為按需開啟：首個專案可自由無限期使用，首次嘗試建立第二個專案、匯出 CSV 或檢視完整年度熱力圖時再啟用試用。
+全面最佳化西班牙語、巴西葡萄牙語與法語在地化體驗。
+```
+
+### ja
+
+```
+プロジェクトのタイムラインから、過去のセッションを手動で記録・編集できるようになりました。
+アプリ内の時間表示をより自然な形式（例：2h 12m）に統一しました。
+3日間の無料トライアルをオンデマンド開始に変更：最初のプロジェクトは期限なしで自由に使え、2つ目のプロジェクト作成やCSV書き出し時にトライアルを開始できます。
+スペイン語、ポルトガル語（ブラジル）、フランス語のローカライズを改善しました。
+```
+
+### ko
+
+```
+프로젝트 타임라인에서 지난 세션을 직접 추가하거나 기존 기록의 시간과 메모를 수정할 수 있습니다.
+앱 내 시간 표시를 더 읽기 쉬운 자연 형식(2h 12m)으로 통일했습니다.
+3일 무료 체험을 온디맨드 방식으로 변경: 첫 프로젝트는 기한 없이 자유롭게 사용하고, 두 번째 프로젝트나 CSV 내보내기 시점에 체험을 시작하세요.
+스페인어, 포르투갈어(브라질), 프랑스어 현지화를 다듬었습니다.
+```
+
+### de
+
+```
+Vergangene Einheiten direkt in der Projekt-Zeitleiste nachtragen oder bestehende Einträge bearbeiten.
+Natürlichere Zeitangaben (2h 12m statt 2,2 h) in der gesamten App.
+3-Tage-Testphase auf Abruf: Das erste Projekt bleibt dauerhaft frei nutzbar; der Test startet erst, wenn Sie ein zweites Projekt anlegen oder CSV exportieren möchten.
+Verbesserte Lokalisierung für Spanisch, Portugiesisch (Brasilien) und Französisch.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+Registra sesiones pasadas o edita las existentes directamente desde la línea temporal de cada proyecto.
+Formato de duración más natural (2h 12m en lugar de 2.2 h) en toda la app.
+Prueba gratuita de 3 días bajo demanda: usa tu primer proyecto libremente y activa la prueba cuando quieras proyectos ilimitados o exportación CSV.
+Localización completa y pulida al español, portugués (Brasil) y francés.
+```
+
+### pt-BR
+
+```
+Registre sessões passadas ou edite sessões existentes direto na linha do tempo de cada projeto.
+Exibição de duração mais natural (2h 12m em vez de 2.2 h) em todo o app.
+Teste grátis de 3 dias sob demanda: use seu primeiro projeto livremente e ative o teste quando quiser projetos ilimitados ou exportação CSV.
+Localização completa e refinada para espanhol, português (Brasil) e francês.
+```
+
+### fr-FR
+
+```
+Ajoutez des sessions passées ou modifiez vos entrées existantes directement depuis la chronologie d'un projet.
+Affichage des durées plus naturel (2h 12m au lieu de 2.2 h) dans toute l'application.
+Essai gratuit de 3 jours à la demande : profitez librement de votre premier projet et activez l'essai lorsque vous souhaitez des projets illimités ou l'export CSV.
+Localisation complète et soignée en espagnol, portugais (Brésil) et français.
+```
+
+---
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
    「商店说日语、App 说英语」。
 2. **ASC 的语言要靠「添加语言」逐个加**，每个语言都要填 Name / Subtitle / Keywords /
    Description，Promotional Text 可不填，What's New 必填。
-3. **截图按语言分开**（ASC 支持每 locale 一套）。1.4 先复用英文截图，日/韩/德截图等真机
+3. **截图按语言分开**（ASC 支持每 locale 一套）。1.5 的 6.9" 槽位已换成 ASO v3 暖纸白 10 张成品
+   （`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`，英文基线，9 语可复用）；日/韩/德/西/葡/法
+   的独立截图等真机走查后再补——本机无模拟器，多语言文字量不能保证不裁切。以下为 1.4 原始记录：1.4 先复用英文截图，日/韩/德截图等真机
    走查后再补——本机无模拟器，多语言文字量不能保证不裁切。
 4. **Promotional Text 随时能改**（不触发重新提审）；Subtitle 与 Keywords 改一次要跟着版本走。
 5. **德语的 What's New 不要用「Sie」和「du」混着写**，全文统一 Sie（与本文件一致）。
