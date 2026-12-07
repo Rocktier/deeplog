@@ -51,6 +51,9 @@ VERSION = os.environ.get("ASC_VERSION", "1.5")
 BUILD = os.environ.get("ASC_BUILD", "8")
 PRIMARY = os.environ.get("ASC_PRIMARY_LOCALE", "en-US")
 SHOT_DIR = os.environ.get("ASC_SHOT_DIR", "docs/asc/screenshots/aso-v3-2026-12")
+# 1320×2868 是 6.9 寸尺寸；ASC API 的枚举里 6.9 与 6.7 合并在 APP_IPHONE_67，
+# 旧枚举 APP_IPHONE_69 已在 2026-12 前后被移除，故按顺序试。
+SHOT_TYPES = [t.strip() for t in os.environ.get("ASC_SHOT_TYPE", "APP_IPHONE_67,APP_IPHONE_69").split(",") if t.strip()]
 BUNDLE_ID = os.environ.get("ASC_BUNDLE_ID", "com.rocktier.deeplog")
 
 # 文档里写 de，ASC 的 locale 代码是 de-DE
@@ -225,7 +228,7 @@ class ASC:
         self.token = make_token(key_id, issuer_id, key_path)
 
     def request(self, method: str, path: str, body: dict | None = None, raw: bytes | None = None,
-                headers: dict | None = None, quiet: bool = False) -> dict:
+                headers: dict | None = None, quiet: bool = False, soft: bool = False) -> dict:
         url = path if path.startswith("http") else f"{API}{path}"
         data = None
         all_headers = {"Authorization": f"Bearer {self.token}"}
@@ -243,6 +246,10 @@ class ASC:
                 return json.loads(payload) if payload else {}
         except urllib.error.HTTPError as error:
             detail = error.read().decode("utf-8", "replace")
+            if soft:
+                if not quiet:
+                    print(f"[soft {error.code}] {method} {path[:100]}\n{detail[:400]}")
+                return {}
             if not quiet:
                 print(f"[HTTP {error.code}] {method} {path[:120]}")
                 print(detail[:1500])
@@ -356,6 +363,18 @@ def cmd_inspect(api: ASC) -> int:
                   f" promo={len(a.get('promotionalText') or '')}"
                   f" whatsnew={len(a.get('whatsNew') or '')}"
                   f" support={a.get('supportUrl')}")
+
+    if target:
+        print(f"\n=== {VERSION} 截图集 ===")
+        for locale, row in sorted(localizations(api, target["id"]).items()):
+            sets = api.get(f"/appStoreVersionLocalizations/{row['id']}/appScreenshotSets?limit=20").get("data", [])
+            if not sets:
+                continue
+            detail = []
+            for item in sets:
+                shots = api.get(f"/appScreenshotSets/{item['id']}/appScreenshots?limit=20").get("data", [])
+                detail.append(f"{item['attributes'].get('screenshotDisplayType')}×{len(shots)}")
+            print(f"  {locale:9s} {'  '.join(detail)}")
 
     print("\n=== appInfos ===")
     infos = api.get(f"/apps/{app_id}/appInfos?limit=10").get("data", [])
@@ -526,7 +545,7 @@ def cmd_screenshots(api: ASC, app_id: str | None = None) -> int:
     loc_id = locs[PRIMARY]["id"]
 
     sets = api.get(f"/appStoreVersionLocalizations/{loc_id}/appScreenshotSets?limit=20").get("data", [])
-    target = next((s for s in sets if s["attributes"].get("screenshotDisplayType") == "APP_IPHONE_69"), None)
+    target = next((s for s in sets if s["attributes"].get("screenshotDisplayType") in SHOT_TYPES), None)
     if target:
         existing = api.get(f"/appScreenshotSets/{target['id']}/appScreenshots?limit=20").get("data", [])
         if existing:
@@ -536,14 +555,20 @@ def cmd_screenshots(api: ASC, app_id: str | None = None) -> int:
         api.request("DELETE", f"/appScreenshotSets/{target['id']}")
         print("旧截图集已删除")
 
-    created_set = api.request("POST", "/appScreenshotSets", {
-        "data": {"type": "appScreenshotSets",
-                 "attributes": {"screenshotDisplayType": "APP_IPHONE_69"},
-                 "relationships": {"appStoreVersionLocalization": {
-                     "data": {"type": "appStoreVersionLocalizations", "id": loc_id}}}}
-    }).get("data", {})
+    created_set = {}
+    for display_type in SHOT_TYPES:
+        created_set = api.request("POST", "/appScreenshotSets", {
+            "data": {"type": "appScreenshotSets",
+                     "attributes": {"screenshotDisplayType": display_type},
+                     "relationships": {"appStoreVersionLocalization": {
+                         "data": {"type": "appStoreVersionLocalizations", "id": loc_id}}}}
+        }, soft=True).get("data") or {}
+        if created_set:
+            print(f"截图集 {created_set['id']}（{display_type}）")
+            break
+    if not created_set:
+        raise SystemExit(f"创建截图集失败：{SHOT_TYPES} 全部不可用")
     set_id = created_set["id"]
-    print(f"截图集 {set_id}（APP_IPHONE_69）")
 
     pending: list[tuple[str, str]] = []  # (screenshot id, 文件名)
     for path in shot_files():
