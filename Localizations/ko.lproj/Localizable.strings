@@ -11,7 +11,7 @@
 "%@ hours. The hardest part is behind you." = "%@시간. 가장 힘든 구간은 지나왔어요.";
 "%@ hours. This is turning into a practice." = "%@시간. 이제 연습이 되어가고 있어요.";
 "%@ hours. You stopped counting a while ago." = "%@시간. 꽤 전에 세는 걸 그만뒀죠.";
-"%@ · %@ h · %lld days" = "%@ · %@ h · %lld일";
+"%@ · %@ · %lld days" = "%@ · %@ · %lld일";
 "%@ · running" = "%@ · 진행 중";
 "%lld h %@ min" = "%lld h %@분";
 "%lld min" = "%lld분";
@@ -63,7 +63,7 @@
 "Deep Mode" = "딥 모드";
 "Deep Mode & Guided Access" = "딥 모드 & 안내 모드";
 "Deep Mode complete" = "딥 모드 완료";
-"Deep Mode in the last %lld days: %lld finished as promised · %lld interrupted." = "최근 %lld일간 딥 모드: %lld회는 약속대로 완료 · %lld회 중단.";
+"Deep Mode in the last %lld days: %lld completed · %lld ended early." = "최근 %lld일간 딥 모드: %lld회 완료 · %lld회 조기 종료.";
 "Deep Mode · %lld min" = "딥 모드 · %lld분";
 "Deep Mode · %lld min commitment" = "딥 모드 · %lld분 약속";
 "Deep Mode ›" = "딥 모드 ›";
@@ -129,7 +129,6 @@
 "Make it yours" = "내 것으로 만들기";
 "Minutes" = "분";
 "Morning" = "아침";
-"Most of your hours land in the %@." = "시간의 대부분은 %@에 몰려 있어요.";
 "Name" = "이름";
 "New Project" = "새 프로젝트";
 "No practice project yet. Create one in Deeplog first." = "아직 연습 프로젝트가 없어요. Deeplog에서 먼저 만들어 주세요.";
@@ -204,6 +203,7 @@
 "Something went wrong while %@: %@" = "%@ 중 문제가 발생했어요: %@";
 "Sound" = "소리";
 "Start" = "시작";
+"Start 3-day free trial" = "3일 무료 체험 시작";
 "Start Deep Mode" = "딥 모드 시작";
 "Start a practice session for a project. Any running session is paused." = "프로젝트의 연습 세션을 시작해요. 진행 중인 세션은 일시정지돼요.";
 "Start a practice session from Control Center." = "제어 센터에서 연습 세션을 시작해요.";
@@ -223,16 +223,16 @@
 "This file has no rows." = "이 파일에는 행이 없어요.";
 "This file is not a Deeplog backup." = "이 파일은 Deeplog 백업이 아니에요.";
 "This month" = "이번 달";
-"This month %@ h · %@ h vs the same point last month" = "이번 달 %@ h · 지난달 같은 시점보다 %@ h";
-"This month %@ h · level with the same point last month" = "이번 달 %@ h · 지난달 같은 시점과 같음";
+"This month %@ · %@ vs the same point last month" = "이번 달 %@ · 지난달 같은 시점보다 %@";
+"This month %@ · level with the same point last month" = "이번 달 %@ · 지난달 같은 시점과 같음";
 "This time won't be saved" = "이 시간은 저장되지 않아요";
 "This week" = "이번 주";
 "Timer" = "타이머";
 "Today" = "오늘";
-"Today %@ h · Total %@ h" = "오늘 %@ h · 누적 %@ h";
+"Today %@ · Total %@" = "오늘 %@ · 누적 %@";
 "Today, this week, and the hours behind what you're becoming." = "오늘, 이번 주, 그리고 당신이 되어가는 것 뒤의 시간.";
 "Total" = "누적";
-"Total %@ h in this project" = "이 프로젝트 누적 %@ h";
+"Total %@ in this project" = "이 프로젝트 누적 %@";
 "Total invested" = "총 투자";
 "Track a few sessions to see your distribution." = "몇 번 기록하면 분포가 보여요.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "당신이 되어가는 것 뒤의 시간을 기록하세요 —\n의도된 연습을 눈에 보이게.";
@@ -254,6 +254,7 @@
 "Where did you improve today?" = "오늘 어디가 나아졌나요?";
 "Yest." = "어제";
 "Yesterday" = "어제";
+"You log most of your time in the %@." = "대부분의 시간을 %@에 기록하고 있어요.";
 "Your why — shown on Home" = "나의 이유 — 홈에 표시";
 "Your why — shown under the title on Home" = "나의 이유 — 홈 제목 아래에 표시";
 "adding a session" = "기록 추가하기";

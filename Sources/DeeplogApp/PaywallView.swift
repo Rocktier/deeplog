@@ -69,6 +69,20 @@ struct PaywallView: View {
 
             Spacer()
 
+            if store.canStartTrial {
+                Button {
+                    store.startTrial()
+                    dismiss()
+                } label: {
+                    Text("Start 3-day free trial")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+                .padding(.bottom, 10)
+            }
+
             Button {
                 purchasing = true
                 Task {

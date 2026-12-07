@@ -161,7 +161,7 @@ struct ProjectRow: View {
                 }
             }
             Spacer(minLength: 8)
-            Text("\(Format.hours(hours)) h")
+            Text(Format.naturalDuration(hours: hours))
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)

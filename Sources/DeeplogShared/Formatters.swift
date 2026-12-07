@@ -10,6 +10,23 @@ enum Format {
         return String(format: "%.0f", h)
     }
 
+    /// 自然时长："2h 12m" / "45m" / "2h" / "120h"（≥ 100h 省略分钟）。
+    static func naturalDuration(hours h: Double) -> String {
+        let totalMinutes = max(0, Int((h * 60).rounded()))
+        let hrs = totalMinutes / 60
+        let mins = totalMinutes % 60
+        if hrs >= 100 {
+            return "\(hrs)h"
+        }
+        if hrs == 0 {
+            return "\(mins)m"
+        }
+        if mins == 0 {
+            return "\(hrs)h"
+        }
+        return "\(hrs)h \(mins)m"
+    }
+
     /// 计时显示：>= 1h 为 h:mm:ss，否则 mm:ss。
     static func clock(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds))

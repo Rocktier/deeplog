@@ -177,8 +177,8 @@ struct ProjectDetailView: View {
             // TripleStatsRow 的 label 是 String（StatBlock 内部 Text(value) 直出），
             // 不走自动查表，这里显式取译文。
             TripleStatsRow(values: [
-                ("\(Format.hours(app.totalHours(of: project))) h", String(localized: "Total")),
-                ("\(Format.hours(monthHours)) h", String(localized: "This month")),
+                (Format.naturalDuration(hours: app.totalHours(of: project)), String(localized: "Total")),
+                (Format.naturalDuration(hours: monthHours), String(localized: "This month")),
                 ("\(app.streakDays(for: project)) d", String(localized: "Streak")),
             ])
             .padding(.vertical, 6)

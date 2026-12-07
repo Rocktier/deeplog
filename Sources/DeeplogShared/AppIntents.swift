@@ -111,7 +111,7 @@ struct StartPracticeIntent: AppIntent {
         try await IntentStore.repository.save(session: session)
         WidgetCenter.shared.reloadAllTimelines()
         let today = try Self.todayHours(sessions: try await IntentStore.repository.allSessions(), at: now)
-        return .result(dialog: "Started \(project.title). \(Format.hours(today)) h logged today.")
+        return .result(dialog: "Started \(project.title). \(Format.naturalDuration(hours: today)) logged today.")
     }
 
     static func todayHours(sessions: [PracticeSession], at now: Date) throws -> Double {
@@ -155,7 +155,7 @@ struct PracticeTodayIntent: AppIntent {
         let now = Date()
         let sessions = try await IntentStore.repository.allSessions()
         let hours = try StartPracticeIntent.todayHours(sessions: sessions, at: now)
-        return .result(dialog: "\(Format.hours(hours)) h logged today.")
+        return .result(dialog: "\(Format.naturalDuration(hours: hours)) logged today.")
     }
 }
 
