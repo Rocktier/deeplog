@@ -75,6 +75,25 @@ check_xcodebuild_sees_udid() {
 
 wait_boot_if_needed
 
+# boot 模式的判据只认「真的起来了」。
+# 为什么不复用 -showdestinations 闸门：设备在 Data Migration 期间会被
+# xcodebuild -showdestinations 漏列（2026-12-07 storekit-live 实测：同一 UDID
+# 上一步 build-for-testing 被接受、这一步 gate 判死），闸门会把正常设备误杀。
+if [ "$BOOT_MODE" = "boot" ]; then
+  for attempt in 1 2 3; do
+    if xcrun simctl list devices | grep -q "$UDID.*(Booted)"; then
+      echo "Simulator $UDID is booted (attempt $attempt)"
+      exit 0
+    fi
+    echo "Attempt $attempt: $UDID not Booted yet; re-booting..."
+    xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+    sleep 10
+  done
+  echo "ERROR: Simulator $UDID never reached Booted state" >&2
+  xcrun simctl list devices >&2
+  exit 1
+fi
+
 for attempt in 1 2; do
   if check_xcodebuild_sees_udid; then
     echo "Simulator $UDID is visible to xcodebuild (attempt $attempt)"
