@@ -626,6 +626,29 @@ def cmd_screenshots(api: ASC, app_id: str | None = None) -> int:
     return 1
 
 
+def ensure_review_detail(api: ASC, version: dict, base: dict | None) -> None:
+    """审核备注（App Review Information）是挂在版本上的，新版本页是空的，缺了会拒绝提交。"""
+    detail = api.get(f"/appStoreVersions/{version['id']}/appStoreReviewDetail", quiet=True).get("data")
+    if detail:
+        print("审核备注已存在")
+        return
+    if not base:
+        print("没有可参照的旧版本，跳过审核备注")
+        return
+    source = api.get(f"/appStoreVersions/{base['id']}/appStoreReviewDetail", quiet=True).get("data")
+    if not source:
+        print("旧版本也没有审核备注，跳过")
+        return
+    attrs = {k: v for k, v in source["attributes"].items()
+             if k in {"contactFirstName", "contactLastName", "contactPhone", "contactEmail",
+                      "demoAccountName", "demoAccountPassword", "demoAccountRequired", "notes"}}
+    api.request("POST", "/appStoreReviewDetails", {
+        "data": {"type": "appStoreReviewDetails", "attributes": attrs,
+                 "relationships": {"appStoreVersion": {
+                     "data": {"type": "appStoreVersions", "id": version["id"]}}}}})
+    print(f"已从 {base['attributes'].get('versionString')} 复制审核备注")
+
+
 def cmd_submit(api: ASC) -> int:
     app_id = resolve_app(api)
     version = pick_version(api, app_id, VERSION)
@@ -643,6 +666,8 @@ def cmd_submit(api: ASC) -> int:
         "data": {"type": "appStoreVersions", "id": version["id"],
                  "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
     print(f"已挂 build {BUILD}")
+
+    ensure_review_detail(api, version, previous_version(api, app_id))
 
     submissions = api.get(f"/apps/{app_id}/reviewSubmissions?limit=10").get("data", [])
     open_sub = next((s for s in submissions
