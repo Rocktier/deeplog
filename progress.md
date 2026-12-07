@@ -90,6 +90,37 @@
   `storekit-live` 最终 `cancelled` 而非 `failure`。收尾阶段应停止 push 再跑全量。
 - Git Data API 上传 blob 偶发 `HTTP 400`（8MB 图批里一次），加 5 次重试后全通。
 
+### 步骤 5 · CI 收口：5-job 干净全绿（2026-12-08 00:52 · run `47863371462`）
+
+原派单里唯一没收口的是 `storekit-live` 缺一次干净全绿。当晚它反复挂模拟器基建
+（boot 后设备不可见 / 90s 内 entitlement 未交付），修完闸门与 allowance 后仍被排队取消反复打乱，
+最后用「停手 → 单点触发 → 只补被取消的那个 job」走通：
+
+- `47850742268`（attempt 2）：`storekit-live` 首次真绿——3 例 0 失败，**30.3s** 跑完
+  （`testClearedTransactionsStopUnlocking` 27.4s / `testLivePurchaseUnlocks` 2.7s /
+  `testPurchaseSurvivesFreshInstall` 0.14s），证明 180s 轮询 + 240/300 allowance 的修法有效；
+  同 run 的 `screenshots` / `widget-compile` 也 ✅，但 `test-and-build` 与 `storekit-test` 被取消。
+- `47863371462`（`5631063`，attempt 2）**五 job 全 ✅**：
+
+  | job | 结果 | 证据 |
+  |---|---|---|
+  | `test-and-build` | ✅ 2m52s | macOS 上 `swift run CoreTests/DataTests` 全过 |
+  | `widget-compile` | ✅ 2m31s | 扩展 target 编译通过 |
+  | `storekit-test` | ✅ 14m | UI 4 例 0 失败，`153.758s`；`PaywallTapUITests` 56.2s、`SimulatorCoverageUITests` 97.6s |
+  | `storekit-live` | ✅ 14m8s | 3 例 0 失败 `43.167s`，无 rerun |
+  | `screenshots` | ✅ 13m20s | 18 屏入库 `appstore-screenshots`（3.1MB），含 `12/13/14-large-text-*`、`09b-insights-bottom` |
+
+- `screenshots` 在第一次排队 25 分钟后被判 `cancelled`，单 job `gh run rerun --job` 后 13m20s 绿。
+- `asc-status` `47870219222` 复核：`1.5 | WAITING_FOR_REVIEW`、`1.4 | READY_FOR_SALE`、`build 8 | VALID`、
+  `com.rocktier.deeplog.pro | APPROVED`——**状态没退，不需要重新提交**。
+
+#### 新增坑：排队取消会伪装成失败
+
+GitHub 的 macOS runner 队列在 24–25 分钟后会把仍是 `queued` 的 job 判 `cancelled`，
+`steps` 数组为空、没有任何日志。看起来像产品挂了，其实是没抢到机器。
+同一天里 `47850683280` / `47850742268` / `47863371462` 各被取消过一个 job。
+判据：`gh api .../jobs` 里该 job `steps` 为空 + `conclusion=cancelled` → 直接 `--job` 补跑，不要改代码。
+
 ---
 
 ## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图 + Card B 补录微调）
@@ -1190,11 +1221,11 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | 1.3 线上 `READY_FOR_SALE`（build 6）；1.4（build 7）提审中、`WAITING_FOR_REVIEW`；**1.5 三条 feature 分支已全部绿**：A（9 语 + 商店文案）与 D（多语言宣传图）在 PR #8，B（补录焦点 + 会话微调删除）在 stacked PR #9；C 核实为已满足无需改动。全程未动 `CFBundleShortVersionString`（`project.yml:85` 仍 "1.4"） |
-| Where am I going? | 等 1.4 过审 → 先合 PR #8（A+D）再合 PR #9（B）→ 升 1.5 版本号发版 → 真机三项手感确认（转场、浅深零白闪、德语裁切）→ ar RTL 与 Dispatch C 的 OpenPencil 版式重构另立卡 |
+| Where am I? | `1.4 (build 7)` 线上 `READY_FOR_SALE`；**`1.5 (build 8)` 已提审 `WAITING_FOR_REVIEW`**（版本 `8826a04d`，提交单 `d9b737fd`，`AFTER_APPROVAL`，过审自动上线）；1.5 的 9 语 App 内文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地；5-job CI `47863371462` 全绿 |
+| Where am I going? | 等 Apple 审核（平均 24–48h）→ 过审自动上线 → 开 1.6（RTL `ar` 专项另立卡）；期间推进真机四项待验（转场手感、浅深零白闪、德/西/法长词裁切、CloudKit 双设备 + StoreKit 沙盒） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
-| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier |
-| What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡全部进 master 并提审；1.5 的 A（es/pt-BR/fr 扩语，9 语 287 条）/ D（9 语宣传图脚本 + 三语示范套图）/ B（补录校验 + 会话微调删除）三条分支都以全绿收口 |
+| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier；⑧ macOS runner 排队 24–25 分钟会把仍 `queued` 的 job 判 `cancelled`（`steps` 为空），像失败其实是没抢到机器；⑨ ASC 截图槽位枚举会随年份漂移（6.9 与 6.7 已并为 `APP_IPHONE_67`），写死就会 409 |
+| What have I done? | 1.1/1.2/1.3/1.4 四版上线；**1.5 全流程收口并已提审**：PR 栈合入（#8/#12/#13）→ 升号 1.5 → build 8 上传 `VALID` → ASC API 建版本页/11 语/10 张图/提交审核 → 5-job CI 干净全绿；ASC 发版从「每天守网页 + 2FA」改成四条命令 |
 
 ---
 

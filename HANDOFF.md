@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-07 21:45（**1.5 已提审 `WAITING_FOR_REVIEW`**；ASC 全流程改走 API 脚本，不再需要网页登录）
+> **更新于**：2026-12-08 01:00（**1.5 已提审 `WAITING_FOR_REVIEW`**，等 Apple 审核；**5-job CI 已干净全绿收口**；ASC 全流程走 API 脚本，不再需要网页登录）
 
 ---
 
@@ -13,7 +13,7 @@
 | 审核中版本 | `1.5 (build 8)` `WAITING_FOR_REVIEW`（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`，`asc-status.yml` `47832629652` 核验） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
 | 仓库主干 | `Rocktier/deeplog` `master` HEAD `781de5f`（其后仅台账提交）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
-| 最新实测 CI | push 3/3 全绿（`47825411033` 及此后每次）；5-job `47805463256`：`test-and-build`/`widget-compile`/`screenshots` ✅、`storekit-test` rerun ✅，`storekit-live` **被后续 push 的并发组取消**（非产品失败），最终复验见下 |
+| 最新实测 CI | **5-job 全绿** `47863371462`（`master` `5631063`）：`test-and-build` ✅ / `widget-compile` ✅ / `storekit-test` ✅（UI 4 例 0 失败）/ `screenshots` ✅（18 屏，artifact `appstore-screenshots`）/ `storekit-live` ✅（3 例 0 失败，43.2s，无 rerun） |
 | 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（288 词条/语）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
 | 发版入口 | **`gh workflow run asc-release.yml -f mode=inspect\|prepare\|screenshots\|submit`**；文案源 `docs/asc/appstore-copy-i18n.md`；宣传图源 `docs/asc/screenshots/aso-v3-2026-12/` |
@@ -38,9 +38,11 @@
    - `submit` `47832458329`：复制审核备注 → 提交单 `d9b737fd` → `submitted: true`
 5. ⏳ **等审核**：`1.5` 过审后自动上线（`AFTER_APPROVAL`）；`1.4` 在此之前继续在售
 
-> **还欠一项**：`storekit-live` 的干净全绿记录。它在 `47805463256` 里被后续 push 的并发组取消，
-> 之前几次挂的是 iOS 18.6 模拟器基建（boot 后 `xcodebuild` 看不见设备 / 90s 内 entitlement 未交付）。
-> 收口动作：master 不再 push 之后单独 `gh workflow run ci.yml --ref master`，让它跑满 5-job。
+> **CI 已收口（2026-12-08 00:52）**：`storekit-live` 的干净全绿记录已拿到——5-job `47863371462`
+> （`5631063`）五 job 全 ✅，`storekit-live` 3 例 0 失败 43.2s，未依赖 rerun。
+> 前一晚 `47805463256` / `47850742268` 的失败是 iOS 18.6 模拟器基建抖动与排队取消，非产品缺陷。
+> **`1.5` 状态复核仍为 `WAITING_FOR_REVIEW`（`asc-status` `47870219222`），不需要再次提交**；
+> 下一次 ASC 动作只在两种情况下发生：Apple 退回（改后重跑 `mode=submit`）或过审上线后开 1.6。
 
 ### Dispatch B · 1.6 / 后续预备队列
 
@@ -55,11 +57,12 @@
 每次交付完成，直接覆盖下方模板并同步追加 `progress.md`：
 
 ```markdown
-- Last Task: Dispatch A · 1.5 收口发版（已提审 WAITING_FOR_REVIEW）
-- Head Commit: `781de5f` + 本台账提交（master；含 ASC API 发版自动化）
-- Verified CI: `47821813077`（release build 8 ✅）、`47832629652`（asc-status：1.5 WAITING_FOR_REVIEW）、
-  `47831062452`（prepare）、`47831976535`（screenshots 10/10 COMPLETE）、`47832458329`（submit）；
-  push 3/3 全绿。`storekit-live` 仍需一次干净的全绿记录（见 Dispatch A 备注）
+- Last Task: Dispatch A · 1.5 收口发版（已提审 `WAITING_FOR_REVIEW`；5-job CI 全绿收口）
+- Head Commit: `5631063` + 本次台账提交（master；含 ASC API 发版自动化与 CI 冷启动修复）
+- Verified CI: `47821813077`（release build 8 ✅）、`47831062452`（prepare）、`47831976535`
+  （screenshots 10/10 COMPLETE）、`47832458329`（submit）、`47832629652` 与 `47870219222`
+  （asc-status：1.5 `WAITING_FOR_REVIEW` / 1.4 `READY_FOR_SALE` / build 8 `VALID`）、
+  **`47863371462` 5-job 全绿**（`test-and-build`、`widget-compile`、`storekit-test`、`screenshots`、`storekit-live`）
 - Files Touched: scripts/asc_release.py（新）、.github/workflows/asc-release.yml（新）、
   docs/asc/screenshots/aso-v3-2026-12/（10 张入库）、docs/asc/release-1.5-checklist.md、
   docs/asc/appstore-copy-i18n.md、HANDOFF.md、progress.md
@@ -68,7 +71,9 @@
 - New Pitfalls / Remaining Risks: ① `APP_IPHONE_69` 已从 API 枚举移除，6.9 与 6.7 合并为
   `APP_IPHONE_67`；② 分片 PUT 不能带 `Authorization`，否则 400；③ 新版本页会继承上一版截图集，
   换图必须先删；④ 审核备注是版本级的，不复制会被拒；⑤ 线上有 `pl` 槽位不在九语清单里；
-  ⑥ 对 master 频繁 push 会用并发组把跑着的 5-job 掐掉，收尾阶段要停止 push
+  ⑥ 对 master 频繁 push 会用并发组把跑着的 5-job 掐掉，收尾阶段要停止 push；⑦ macOS runner
+  排队约 24–25 分钟后会把仍是 `queued` 的 job 判 `cancelled`（`steps` 为空，不是失败）——
+  收尾只单点触发一次、只 `--job` 补跑被取消的那个，不要整跑重开
 
 ```
 
@@ -86,6 +91,9 @@
 ### CI、测试与 Git 坑
 - **环境边界**：本机无完整 Xcode / iOS Simulator，所有 iOS 编译、单测、UI 测试以 GitHub Actions（`macos-26`）为唯一真值。
 - **触发规则**：`screenshots` 与 `storekit-live` 仅在 `workflow_dispatch` 运行，push 时跳过；UI 走查已加 `dismissPendingSystemAlert` 清系统相册权限弹窗；**渲染断言绿 ≠ 视觉正确**（必须拉 `widget-renders` / `appstore-screenshots` artifact 肉眼看图）。
+- **macOS 排队取消**：`screenshots` / `storekit-test` 在队列里躺 24–25 分钟后会被判 `cancelled`
+  （`steps` 为空、无失败日志，极易被误读成产品挂掉）。同一 SHA 同时存在 push run 与 dispatch run 时更易触发。
+  收尾姿势：master 停手 → 单点 `gh workflow run ci.yml --ref master` → 哪个 job 被取消就 `gh run rerun <run> --job <id>` 单独补，别整跑重开。
 - **Stacked PR 防坑**：合并上游 PR 时**先**把下游 PR 的 base 改到 `master`，**再** `--delete-branch`；
   基分支一删，下游 PR 直接 `CLOSED`，且闭态不能改 base、不能 reopen，只能重建 PR。
 - **本机网络现状（2026-12-07）**：`git fetch/push` 走代理稳定 `CONNECT tunnel failed 502`；
