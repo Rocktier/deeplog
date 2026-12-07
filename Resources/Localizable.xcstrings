@@ -32,6 +32,24 @@
             "state": "translated",
             "value": "全部專案 %@ h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h en todos los proyectos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h em todos os projetos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h sur tous les projets"
+          }
         }
       }
     },
@@ -65,6 +83,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天 %@ h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h hoy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h hoje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h aujourd’hui"
           }
         }
       }
@@ -100,6 +136,24 @@
             "state": "translated",
             "value": "累計 %@ h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h en total"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h no total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h au total"
+          }
         }
       }
     },
@@ -133,6 +187,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 小時。已經進入深水區。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Ya estás en aguas profundas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Agora é fundo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. On entre dans le vif."
           }
         }
       }
@@ -168,6 +240,24 @@
             "state": "translated",
             "value": "%@ 小時。走得這麼遠的人比你以為的少。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Menos personas llegan hasta aquí de lo que imaginas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Menos pessoas chegam até aqui do que você imagina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Moins de gens vont aussi loin que vous ne le pensez."
+          }
         }
       }
     },
@@ -201,6 +291,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 小時。這不是連續打卡 —— 是你親手建立的習慣。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. No es una racha: es un hábito que construiste."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Não é uma sequência: é um hábito que você construiu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Pas une série : une habitude que vous avez construite."
           }
         }
       }
@@ -236,6 +344,24 @@
             "state": "translated",
             "value": "%@ 小時。那不是連續 —— 那是一批作品。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Eso no es una racha: es un cuerpo de trabajo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Isso não é uma sequência: é um corpo de trabalho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Ce n’est pas une série : c’est un ensemble de travail."
+          }
         }
       }
     },
@@ -269,6 +395,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 小時。最難的部分已經過去了。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Lo más difícil ya quedó atrás."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. A parte mais difícil ficou para trás."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Le plus dur est derrière vous."
           }
         }
       }
@@ -304,6 +448,24 @@
             "state": "translated",
             "value": "%@ 小時。這正在變成一種練習。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Esto se está convirtiendo en una práctica."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Isso está se tornando uma prática."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Cela devient une pratique."
+          }
         }
       }
     },
@@ -337,6 +499,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 小時。你早就不數了。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Dejaste de contar hace tiempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ horas. Você parou de contar há algum tempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heures. Vous avez cessé de compter il y a longtemps."
           }
         }
       }
@@ -372,6 +552,24 @@
             "state": "translated",
             "value": "%@ · %@ h · %lld 天"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ h · %lld días"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ h · %lld dias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ h · %lld jours"
+          }
         }
       }
     },
@@ -405,6 +603,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 進行中"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · en curso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · em andamento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · en cours"
           }
         }
       }
@@ -440,6 +656,24 @@
             "state": "translated",
             "value": "%lld h %@ 分鐘"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h y %@ min"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h e %@ min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h et %@ min"
+          }
         }
       }
     },
@@ -473,6 +707,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 分鐘"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min."
           }
         }
       }
@@ -508,6 +760,24 @@
             "state": "translated",
             "value": "投入 %lld 分鐘"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min invertidos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min investidos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min investies"
+          }
         }
       }
     },
@@ -541,6 +811,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "在%2$@練了 %1$lld 分鐘，已存入你的紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld min en %2$@. Guardado en tu registro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld min em %2$@. Registrado no seu histórico."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld min sur %2$@. Enregistré dans votre journal."
           }
         }
       }
@@ -576,6 +864,24 @@
             "state": "translated",
             "value": "%lld 分鐘 · 從 %@ 開始"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de %lld min · iniciada %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão de %lld min · iniciada %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session de %lld min · commencée %@"
+          }
         }
       }
     },
@@ -609,6 +915,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
           }
         }
       }
@@ -644,6 +968,24 @@
             "state": "translated",
             "value": "1 年"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 año"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 an"
+          }
         }
       }
     },
@@ -677,6 +1019,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "3 天免費試用 · 一次買斷 · 永久屬於你"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 días de prueba gratis · pago único · tuyo para siempre"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 dias de teste grátis · pagamento único · seu para sempre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 jours d’essai gratuit · achat unique · à vous pour toujours"
           }
         }
       }
@@ -712,6 +1072,24 @@
             "state": "translated",
             "value": "30 天"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 días"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 dias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 jours"
+          }
         }
       }
     },
@@ -745,6 +1123,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "免費版只顯示最近 30 天 —— 解鎖後可看一整年。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo 30 días en el plan gratuito: desbloquea un año completo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janela de 30 dias no plano gratuito — desbloqueie um ano inteiro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre de 30 jours dans l’offre gratuite — débloquez une année entière."
           }
         }
       }
@@ -780,6 +1176,24 @@
             "state": "translated",
             "value": "一份備份是一個 JSON 檔案，包含全部專案和紀錄。還原只補缺少的部分，從不覆蓋你的紀錄。CSV 匯入支援 Toggl 匯出，或 Date / Project / Duration 三欄。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una copia de seguridad es un archivo JSON con todos tus proyectos y sesiones. Restaurar solo añade lo que falta: nunca sobrescribe tu registro. La importación CSV acepta exportaciones de Toggl o columnas Fecha / Proyecto / Duración."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um backup é um arquivo JSON com todos os projetos e sessões. Restaurar só adiciona o que falta — nunca sobrescreve seu histórico. A importação CSV aceita exportações do Toggl ou colunas Data / Projeto / Duração."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une sauvegarde est un fichier JSON contenant tous vos projets et sessions. La restauration n’ajoute que ce qui manque — elle n’écrase jamais votre journal. L’import CSV accepte les exports Toggl ou les colonnes Date / Projet / Durée."
+          }
         }
       }
     },
@@ -813,6 +1227,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "進行中"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ACTIVO"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ATIVO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ACTIF"
           }
         }
       }
@@ -848,6 +1280,24 @@
             "state": "translated",
             "value": "已封存（%lld）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARCHIVADO (%lld)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARQUIVADO (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARCHIVÉ (%lld)"
+          }
         }
       }
     },
@@ -881,6 +1331,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "關於"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
           }
         }
       }
@@ -916,6 +1384,24 @@
             "state": "translated",
             "value": "強調色"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color de acento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor de destaque"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d’accent"
+          }
         }
       }
     },
@@ -949,6 +1435,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "活躍天數"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días activos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias ativos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours actifs"
           }
         }
       }
@@ -984,6 +1488,24 @@
             "state": "translated",
             "value": "新增"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
         }
       }
     },
@@ -1017,6 +1539,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "補登一次紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir sesión manual"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar sessão manual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une session manuellement"
           }
         }
       }
@@ -1052,6 +1592,24 @@
             "state": "translated",
             "value": "補登紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir registro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar registro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une entrée"
+          }
         }
       }
     },
@@ -1085,6 +1643,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "新增 %lld 個專案、%lld 條紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se añadieron %lld proyectos y %lld sesiones."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foram adicionados %lld projetos e %lld sessões."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld projets et %lld sessions ajoutés."
           }
         }
       }
@@ -1120,6 +1696,24 @@
             "state": "translated",
             "value": "新增 %lld 個專案、%lld 條紀錄，略過 %lld 個已存在的。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se añadieron %lld proyectos y %lld sesiones. Se omitieron %lld que ya existían."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foram adicionados %lld projetos e %lld sessões. %lld já existentes foram ignorados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld projets et %lld sessions ajoutés. %lld déjà existants ignorés."
+          }
         }
       }
     },
@@ -1153,6 +1747,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "下午"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por la tarde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à tarde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’après-midi"
           }
         }
       }
@@ -1188,6 +1800,24 @@
             "state": "translated",
             "value": "外觀"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparência"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence"
+          }
         }
       }
     },
@@ -1221,6 +1851,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "封存"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiver"
           }
         }
       }
@@ -1256,6 +1904,24 @@
             "state": "translated",
             "value": "封存「%@」？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Archivar «%@»?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivar “%@”?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiver « %@ » ?"
+          }
         }
       }
     },
@@ -1289,6 +1955,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "封存專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivar proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivar projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiver le projet"
           }
         }
       }
@@ -1324,6 +2008,24 @@
             "state": "translated",
             "value": "封存的專案會留在封存區，不計入免費版的專案數。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los proyectos archivados permanecen en tu archivo y no cuentan para el plan gratuito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projetos arquivados ficam no arquivo e não contam para o plano gratuito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les projets archivés restent dans vos archives et ne comptent pas dans l’offre gratuite."
+          }
         }
       }
     },
@@ -1357,6 +2059,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "返回"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
           }
         }
       }
@@ -1392,6 +2112,24 @@
             "state": "translated",
             "value": "備份"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de seguridad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cópia de segurança"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde"
+          }
         }
       }
     },
@@ -1425,6 +2163,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "CSV 匯出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV"
           }
         }
       }
@@ -1460,6 +2216,24 @@
             "state": "translated",
             "value": "CSV 匯出與備份屬於 Deeplog Pro。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La exportación CSV y las copias de seguridad forman parte de Deeplog Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A exportação CSV e os backups fazem parte do Deeplog Pro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’export CSV et les sauvegardes font partie de Deeplog Pro."
+          }
         }
       }
     },
@@ -1493,6 +2267,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
@@ -1528,6 +2320,24 @@
             "state": "translated",
             "value": "檢查中…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
         }
       }
     },
@@ -1561,6 +2371,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "關閉"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         }
       }
@@ -1596,6 +2424,24 @@
             "state": "translated",
             "value": "完成提示音"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido de finalización"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som de conclusão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son de fin de session"
+          }
         }
       }
     },
@@ -1629,6 +2475,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
           }
         }
       }
@@ -1664,6 +2528,24 @@
             "state": "translated",
             "value": "無法讀取檔案：%@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el archivo: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o arquivo: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le fichier : %@"
+          }
         }
       }
     },
@@ -1697,6 +2579,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer"
           }
         }
       }
@@ -1732,6 +2632,24 @@
             "state": "translated",
             "value": "建立一個專案，開始記錄\n你正在成為的那個人背後的時間。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un proyecto y empieza a registrar\nlas horas detrás de lo que estás llegando a ser."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie um projeto e comece a registrar\nas horas por trás do que você está se tornando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez un projet et commencez à suivre\nles heures derrière ce que vous devenez."
+          }
         }
       }
     },
@@ -1765,6 +2683,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un projet"
           }
         }
       }
@@ -1800,6 +2736,24 @@
             "state": "translated",
             "value": "建立第一個專案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea tu primer proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie seu primeiro projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez votre premier projet"
+          }
         }
       }
     },
@@ -1833,6 +2787,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "持續累計"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro acumulado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico acumulado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal cumulé"
           }
         }
       }
@@ -1868,6 +2840,24 @@
             "state": "translated",
             "value": "自訂"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisé"
+          }
         }
       }
     },
@@ -1901,6 +2891,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深色"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OSCURO"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESCURO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SOMBRE"
           }
         }
       }
@@ -1936,6 +2944,24 @@
             "state": "translated",
             "value": "深度模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MODO PROFUNDO"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MODO PROFUNDO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MODE PROFOND"
+          }
         }
       }
     },
@@ -1969,6 +2995,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "分佈"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DISTRIBUCIÓN"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DISTRIBUIÇÃO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉPARTITION"
           }
         }
       }
@@ -2004,6 +3048,24 @@
             "state": "translated",
             "value": "資料"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données"
+          }
         }
       }
     },
@@ -2037,6 +3099,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深度模式"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond"
           }
         }
       }
@@ -2072,6 +3152,24 @@
             "state": "translated",
             "value": "深度模式與引導使用模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo y Acceso guiado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo e Acesso Guiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond et Accès guidé"
+          }
         }
       }
     },
@@ -2105,6 +3203,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深度模式已到點"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo completado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo concluído"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond terminé"
           }
         }
       }
@@ -2140,6 +3256,24 @@
             "state": "translated",
             "value": "最近 %lld 天的深度模式：%lld 次按承諾完成 · %lld 次中斷。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo en los últimos %lld días: %lld terminados como se prometió · %lld interrumpidos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo nos últimos %lld dias: %lld concluídos como prometido · %lld interrompidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond sur les %lld derniers jours : %lld terminés comme promis · %lld interrompus."
+          }
         }
       }
     },
@@ -2173,6 +3307,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深度模式 · %lld 分鐘"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo · %lld min"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo · %lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond · %lld min"
           }
         }
       }
@@ -2208,6 +3360,24 @@
             "state": "translated",
             "value": "深度模式 · 承諾 %lld 分鐘"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo · compromiso de %lld min"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo · compromisso de %lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond · engagement de %lld min"
+          }
         }
       }
     },
@@ -2241,6 +3411,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深度模式 ›"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo ›"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo profundo ›"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode profond ›"
           }
         }
       }
@@ -2276,6 +3464,24 @@
             "state": "translated",
             "value": "捨棄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
         }
       }
     },
@@ -2309,6 +3515,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "捨棄會徹底刪除這次紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar elimina esta sesión por completo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar remove esta sessão por completo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer efface cette session entièrement"
           }
         }
       }
@@ -2344,6 +3568,24 @@
             "state": "translated",
             "value": "捨棄這次紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la session"
+          }
         }
       }
     },
@@ -2377,6 +3619,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "捨棄會徹底刪除這次紀錄，且無法復原。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar elimina esta sesión por completo. No se puede deshacer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar remove esta sessão por completo. Isso não pode ser desfeito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer efface cette session entièrement. Cette action est irréversible."
           }
         }
       }
@@ -2412,6 +3672,24 @@
             "state": "translated",
             "value": "完成"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
         }
       }
     },
@@ -2445,6 +3723,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le projet"
           }
         }
       }
@@ -2480,6 +3776,24 @@
             "state": "translated",
             "value": "提前結束"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar antes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar antes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer plus tôt"
+          }
         }
       }
     },
@@ -2513,6 +3827,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "結束時間必須晚於開始時間"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El fin debe ser posterior al inicio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O fim deve ser depois do início"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fin doit être après le début"
           }
         }
       }
@@ -2548,6 +3880,24 @@
             "state": "translated",
             "value": "結束本次"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer la session"
+          }
         }
       }
     },
@@ -2581,6 +3931,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "結束正在執行的練習工作階段，並存進你的紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina la sesión en curso y la guarda en tu registro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerra a sessão em andamento e a salva no seu histórico."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine la session en cours et enregistrez-la dans votre journal."
           }
         }
       }
@@ -2616,6 +3984,24 @@
             "state": "translated",
             "value": "結束"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fim"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
         }
       }
     },
@@ -2649,6 +4035,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "請輸入一個大於 0 的小時數。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un número de horas positivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite um número de horas positivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nombre d’heures positif."
           }
         }
       }
@@ -2684,6 +4088,24 @@
             "state": "translated",
             "value": "傍晚"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por la noche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à noite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le soir"
+          }
         }
       }
     },
@@ -2717,6 +4139,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出 CSV"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter en CSV"
           }
         }
       }
@@ -2752,6 +4192,24 @@
             "state": "translated",
             "value": "匯出備份（JSON）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar copia (JSON)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar backup (JSON)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter la sauvegarde (JSON)"
+          }
         }
       }
     },
@@ -2785,6 +4243,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出失敗：%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al exportar: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao exportar: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de l’export : %@"
           }
         }
       }
@@ -2820,6 +4296,24 @@
             "state": "translated",
             "value": "完成一次紀錄，這頁就會開始累積 —— 總時長、你出現過的日子，以及時間去了哪裡。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina una sesión y esta página empieza a llenarse: totales, los días que apareciste y adónde fueron las horas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conclua uma sessão e esta página começa a se preencher: totais, os dias em que você apareceu e para onde foram as horas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminez une session et cette page commence à se remplir : totaux, jours de présence et destination des heures."
+          }
         }
       }
     },
@@ -2853,6 +4347,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "結束紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluir sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer la session"
           }
         }
       }
@@ -2888,6 +4400,24 @@
             "state": "translated",
             "value": "專注"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfoque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentration"
+          }
         }
       }
     },
@@ -2921,6 +4451,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "專注 · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfoque · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foco · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentration · %@"
           }
         }
       }
@@ -2956,6 +4504,24 @@
             "state": "translated",
             "value": "跟隨系統外觀"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir la apariencia del sistema"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir a aparência do sistema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre l’apparence du système"
+          }
         }
       }
     },
@@ -2989,6 +4555,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "想要真正鎖住，請用系統的引導使用模式："
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para un bloqueo real, usa el Acceso guiado del sistema:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para um bloqueio real, use o Acesso Guiado do sistema:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour un vrai verrouillage, utilisez l’Accès guidé du système :"
           }
         }
       }
@@ -3024,6 +4608,24 @@
             "state": "translated",
             "value": "免費試用 —— 還剩 %lld 天"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis — quedan %lld días"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste grátis — restam %lld dias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essai gratuit — %lld jours restants"
+          }
         }
       }
     },
@@ -3057,6 +4659,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "免費試用 —— 還剩 1 天"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis — queda 1 día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste grátis — resta 1 dia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essai gratuit — 1 jour restant"
           }
         }
       }
@@ -3092,6 +4712,24 @@
             "state": "translated",
             "value": "免費版：1 個進行中專案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis: 1 proyecto activo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis: 1 projeto ativo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit : 1 projet actif"
+          }
         }
       }
     },
@@ -3125,6 +4763,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "免費版：30 天熱力圖 · 14 天歷史"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis: mapa de 30 días · historial de 14 días"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis: mapa de 30 dias · histórico de 14 dias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit : heatmap 30 jours · historique 14 jours"
           }
         }
       }
@@ -3160,6 +4816,24 @@
             "state": "translated",
             "value": "免費版：無"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis: —"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis: —"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit : —"
+          }
         }
       }
     },
@@ -3193,6 +4867,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "完整熱力圖與歷史"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa completo e historial"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa completo e histórico"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heatmap et historique complets"
           }
         }
       }
@@ -3228,6 +4920,24 @@
             "state": "translated",
             "value": "目標（可選）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif (facultatif)"
+          }
         }
       }
     },
@@ -3261,6 +4971,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "練得不錯"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gran sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ótima sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonne session"
           }
         }
       }
@@ -3296,6 +5024,24 @@
             "state": "translated",
             "value": "引導使用模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso guiado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso Guiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès guidé"
+          }
         }
       }
     },
@@ -3329,6 +5075,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "引導使用模式 + 深度模式，把你的 iPhone 變成只做一件事的練習裝置。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso guiado + modo profundo convierten tu iPhone en un dispositivo de una sola función: practicar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso Guiado + modo profundo transformam seu iPhone em um dispositivo de uma única função: praticar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’Accès guidé + le mode profond transforment votre iPhone en un appareil dédié à une seule tâche : pratiquer."
           }
         }
       }
@@ -3364,6 +5128,24 @@
             "state": "translated",
             "value": "熱力圖"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAPA DE CALOR"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAPA DE CALOR"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CARTE DE CHALEUR"
+          }
         }
       }
     },
@@ -3397,6 +5179,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "首頁"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
           }
         }
       }
@@ -3432,6 +5232,24 @@
             "state": "translated",
             "value": "你今天已經記錄了多少練習。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánta práctica has registrado hoy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto você praticou e registrou hoje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de pratique vous avez enregistrée aujourd’hui."
+          }
         }
       }
     },
@@ -3465,6 +5283,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "我想彈蕭邦的夜曲"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiero tocar los Nocturnos de Chopin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quero tocar os Noturnos de Chopin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je veux jouer les Nocturnes de Chopin"
           }
         }
       }
@@ -3500,6 +5336,24 @@
             "state": "translated",
             "value": "以後再說"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo haré después"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farei depois"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je le ferai plus tard"
+          }
         }
       }
     },
@@ -3533,6 +5387,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯入 CSV…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar CSV…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar CSV…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un CSV…"
           }
         }
       }
@@ -3568,6 +5440,24 @@
             "state": "translated",
             "value": "匯入失敗：%@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al importar: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao importar: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de l’import : %@"
+          }
         }
       }
     },
@@ -3601,6 +5491,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯入 %lld 條紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se importaron %lld sesiones."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foram importadas %lld sessões."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions importées."
           }
         }
       }
@@ -3636,6 +5544,24 @@
             "state": "translated",
             "value": "匯入 %lld 條紀錄，略過 %lld 行無法讀取。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se importaron %lld sesiones. Se omitieron %lld filas ilegibles."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foram importadas %lld sessões. %lld linhas ilegíveis foram ignoradas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions importées. %lld lignes illisibles ignorées."
+          }
         }
       }
     },
@@ -3669,6 +5595,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "洞察"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Análisis"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Análises"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyses"
           }
         }
       }
@@ -3704,6 +5648,24 @@
             "state": "translated",
             "value": "已中斷 · 你離開了 App"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrumpida · saliste de la app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompida · você saiu do app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompue · vous avez quitté l’app"
+          }
         }
       }
     },
@@ -3737,6 +5699,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續計時"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir cronometrando"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar cronometrando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer le chrono"
           }
         }
       }
@@ -3772,6 +5752,24 @@
             "state": "translated",
             "value": "近 12 個月"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÚLTIMOS 12 MESES"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÚLTIMOS 12 MESES"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 DERNIERS MOIS"
+          }
         }
       }
     },
@@ -3805,6 +5803,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "淺色"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLARO"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLARO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLAIR"
           }
         }
       }
@@ -3840,6 +5856,24 @@
             "state": "translated",
             "value": "最近：%@ · %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última: %@ · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última: %@ · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière : %@ · %@"
+          }
         }
       }
     },
@@ -3873,6 +5907,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "深夜"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de madrugada"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de madrugada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la nuit"
           }
         }
       }
@@ -3908,6 +5960,24 @@
             "state": "translated",
             "value": "離開 App 會把這次紀錄標記為中斷"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de la app marca esta sesión como interrumpida"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair do app marca esta sessão como interrompida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter l’app marque cette session comme interrompue"
+          }
         }
       }
     },
@@ -3941,6 +6011,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "淺色與深色隨 iPhone 切換"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro y oscuro cambian con tu iPhone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro e escuro mudam com seu iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair et sombre suivent votre iPhone"
           }
         }
       }
@@ -3976,6 +6064,24 @@
             "state": "translated",
             "value": "調成你的樣子"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazlo tuyo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faça seu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites-le vôtre"
+          }
         }
       }
     },
@@ -4009,6 +6115,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "分鐘"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min."
           }
         }
       }
@@ -4044,6 +6168,24 @@
             "state": "translated",
             "value": "早上"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por la mañana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de manhã"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le matin"
+          }
         }
       }
     },
@@ -4077,6 +6219,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的大部分投入集中在%@。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de tus horas caen en %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioria das suas horas fica em %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La majorité de vos heures se situent %@."
           }
         }
       }
@@ -4112,6 +6272,24 @@
             "state": "translated",
             "value": "名稱"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
         }
       }
     },
@@ -4145,6 +6323,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "新增專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau projet"
           }
         }
       }
@@ -4180,6 +6376,24 @@
             "state": "translated",
             "value": "還沒有練習專案，請先在 Deeplog 裡建立一個。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no tienes un proyecto de práctica. Crea uno primero en Deeplog."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há um projeto de prática. Crie um primeiro no Deeplog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun projet de pratique pour l’instant. Créez-en un d’abord dans Deeplog."
+          }
         }
       }
     },
@@ -4213,6 +6427,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有可讀的行，已略過 %lld 行（日期或時長無法解析）。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay filas legibles. Se omitieron %lld filas con fechas o duraciones ilegibles."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há linhas legíveis. %lld linhas com datas ou durações ilegíveis foram ignoradas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune ligne lisible. %lld lignes avec dates ou durées illisibles ignorées."
           }
         }
       }
@@ -4248,6 +6480,24 @@
             "state": "translated",
             "value": "目前沒有正在執行的工作階段。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna sesión en curso ahora mismo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sessão está em andamento agora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session n’est en cours."
+          }
         }
       }
     },
@@ -4281,6 +6531,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個檔案裡沒有紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron sesiones en este archivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sessão encontrada neste arquivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session trouvée dans ce fichier."
           }
         }
       }
@@ -4316,6 +6584,24 @@
             "state": "translated",
             "value": "還沒有可匯出的紀錄。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay sesiones para exportar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há sessões para exportar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session à exporter pour l’instant."
+          }
         }
       }
     },
@@ -4349,6 +6635,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "還沒有紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay sesiones"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há sessões"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session pour l’instant"
           }
         }
       }
@@ -4384,6 +6688,24 @@
             "state": "translated",
             "value": "紀錄還不夠，看不出你通常在什麼時候坐下來練。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay suficientes registros para mostrar cuándo sueles empezar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há registros suficientes para mostrar quando você costuma começar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas assez d’entrées pour afficher votre heure habituelle de début."
+          }
         }
       }
     },
@@ -4417,6 +6739,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "未登入"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin iniciar sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connecté"
           }
         }
       }
@@ -4452,6 +6792,24 @@
             "state": "translated",
             "value": "備註（可選）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note (facultative)"
+          }
         }
       }
     },
@@ -4485,6 +6843,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "這份備份裡沒有新內容 —— 你的紀錄裡都有了。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada nuevo en esta copia: tu registro ya lo tiene todo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada de novo neste backup — seu histórico já tem tudo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de nouveau dans cette sauvegarde — votre journal contient déjà tout."
           }
         }
       }
@@ -4520,6 +6896,24 @@
             "state": "translated",
             "value": "還沒有紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay nada registrado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há nada registrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d’enregistré pour l’instant"
+          }
         }
       }
     },
@@ -4553,6 +6947,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "確定"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'accord"
           }
         }
       }
@@ -4588,6 +7000,24 @@
             "state": "translated",
             "value": "已開啟"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
+          }
         }
       }
     },
@@ -4621,6 +7051,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "一個承諾，沒有暫停。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compromiso. Sin pausa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um compromisso. Sem pausa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un engagement. Pas de pause."
           }
         }
       }
@@ -4656,6 +7104,24 @@
             "state": "translated",
             "value": "深度模式到點時響一聲輕提示。預設關閉，與你的音樂混音，並遵循靜音開關。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tono suave cuando una sesión de modo profundo alcanza el tiempo prometido. Desactivado por defecto, se mezcla con tu música y respeta el modo silencio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um som suave quando uma sessão de modo profundo atinge o tempo prometido. Desativado por padrão, mistura-se com sua música e respeita o modo silencioso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un son discret lorsqu’une session en mode profond atteint le temps promis. Désactivé par défaut, il se mélange à votre musique et respecte le mode silencieux."
+          }
         }
       }
     },
@@ -4689,6 +7155,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開 Deeplog 開始"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Deeplog para empezar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Deeplog para começar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Deeplog pour commencer"
           }
         }
       }
@@ -4724,6 +7208,24 @@
             "state": "translated",
             "value": "打開「設定 → 輔助使用 → 引導使用模式」並開啟。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Ajustes → Accesibilidad → Acceso guiado y actívalo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra Ajustes → Acessibilidade → Acesso Guiado e ative-o."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Réglages → Accessibilité → Accès guidé et activez-le."
+          }
         }
       }
     },
@@ -4757,6 +7259,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫停"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspendre"
           }
         }
       }
@@ -4792,6 +7312,24 @@
             "state": "translated",
             "value": "暫停練習"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar la práctica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar a prática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre la pratique en pause"
+          }
         }
       }
     },
@@ -4825,6 +7363,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫停正在執行的練習工作階段，不另開一條新的。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa la sesión en curso sin iniciar una nueva."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa a sessão em andamento sem iniciar uma nova."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met en pause la session en cours sans en démarrer une nouvelle."
           }
         }
       }
@@ -4860,6 +7416,24 @@
             "state": "translated",
             "value": "已暫停"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
+          }
         }
       }
     },
@@ -4893,6 +7467,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "選一個配得上你的 iPhone 的主題。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un tema que combine con tu iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um tema que combine com seu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un thème qui correspond à votre iPhone."
           }
         }
       }
@@ -4928,6 +7520,24 @@
             "state": "translated",
             "value": "最近 %lld 天的練習熱力圖"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de calor de práctica de los últimos %lld días"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de calor de prática dos últimos %lld dias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heatmap de pratique des %lld derniers jours"
+          }
         }
       }
     },
@@ -4961,6 +7571,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "練習海報預覽"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del póster de práctica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévia do pôster de prática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu de l’affiche de pratique"
           }
         }
       }
@@ -4996,6 +7624,24 @@
             "state": "translated",
             "value": "練習專案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto de práctica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projeto de prática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet de pratique"
+          }
         }
       }
     },
@@ -5029,6 +7675,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今日投入"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practicado hoy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praticado hoje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pratiqué aujourd’hui"
           }
         }
       }
@@ -5064,6 +7728,24 @@
             "state": "translated",
             "value": "過去 %2$lld 天裡有 %1$lld 天在練。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practicaste %1$lld de los últimos %2$lld días."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você praticou em %1$lld dos últimos %2$lld dias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez pratiqué %1$lld des %2$lld derniers jours."
+          }
         }
       }
     },
@@ -5097,6 +7779,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "過去 365 天裡有 %lld 天在練。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practicaste %lld de los últimos 365 días."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você praticou em %lld dos últimos 365 dias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez pratiqué %lld des 365 derniers jours."
           }
         }
       }
@@ -5132,6 +7832,24 @@
             "state": "translated",
             "value": "長按專案，或點一下「排序」來調整順序"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado un proyecto o toca Reordenar para ordenar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressione e segure um projeto ou toque em Reordenar para classificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez un projet enfoncé ou touchez Réorganiser pour trier"
+          }
         }
       }
     },
@@ -5165,6 +7883,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "隱私權政策"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de Privacidade"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
           }
         }
       }
@@ -5200,6 +7936,24 @@
             "state": "translated",
             "value": "專案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet"
+          }
         }
       }
     },
@@ -5233,6 +7987,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "專案名稱"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome do projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du projet"
           }
         }
       }
@@ -5268,6 +8040,24 @@
             "state": "translated",
             "value": "專案選項"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones del proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções do projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options du projet"
+          }
         }
       }
     },
@@ -5301,6 +8091,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyectos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projetos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projets"
           }
         }
       }
@@ -5336,6 +8144,24 @@
             "state": "translated",
             "value": "購買失敗"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error en la compra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha na compra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de l’achat"
+          }
         }
       }
     },
@@ -5369,6 +8195,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "購買"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achats"
           }
         }
       }
@@ -5404,6 +8248,24 @@
             "state": "translated",
             "value": "最近"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIENTE"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECENTE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉCENT"
+          }
         }
       }
     },
@@ -5437,6 +8299,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "反思（可選）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REFLEXIÓN (OPCIONAL)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REFLEXÃO (OPCIONAL)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉFLEXION (FACULTATIVE)"
           }
         }
       }
@@ -5472,6 +8352,24 @@
             "state": "translated",
             "value": "節律"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RITMO"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RITMO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RYTHME"
+          }
         }
       }
     },
@@ -5505,6 +8403,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "隨時可以開始。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo cuando tú quieras."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto quando você quiser."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt quand vous le serez."
           }
         }
       }
@@ -5540,6 +8456,24 @@
             "state": "translated",
             "value": "排序"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reordenar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reordenar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réorganiser"
+          }
         }
       }
     },
@@ -5573,6 +8507,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "調整專案順序"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reordenar proyectos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reordenar projetos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réorganiser les projets"
           }
         }
       }
@@ -5608,6 +8560,24 @@
             "state": "translated",
             "value": "還原"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer"
+          }
         }
       }
     },
@@ -5641,6 +8611,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "回復購買"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer les achats"
           }
         }
       }
@@ -5676,6 +8664,24 @@
             "state": "translated",
             "value": "還原失敗"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al restaurar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao restaurar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la restauration"
+          }
         }
       }
     },
@@ -5709,6 +8715,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "還原失敗：%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al restaurar: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao restaurar: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la restauration : %@"
           }
         }
       }
@@ -5744,6 +8768,24 @@
             "state": "translated",
             "value": "從備份還原…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar desde copia…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar do backup…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer depuis une sauvegarde…"
+          }
         }
       }
     },
@@ -5777,6 +8819,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "還原專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer le projet"
           }
         }
       }
@@ -5812,6 +8872,24 @@
             "state": "translated",
             "value": "繼續"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retomar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre"
+          }
         }
       }
     },
@@ -5845,6 +8923,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "進行中"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em andamento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }
@@ -5880,6 +8976,24 @@
             "state": "translated",
             "value": "紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESIONES"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSÕES"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SÉANCES"
+          }
         }
       }
     },
@@ -5913,6 +9027,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
           }
         }
       }
@@ -5948,6 +9080,24 @@
             "state": "translated",
             "value": "儲存紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer la session"
+          }
         }
       }
     },
@@ -5981,6 +9131,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已儲存"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré"
           }
         }
       }
@@ -6016,6 +9184,24 @@
             "state": "translated",
             "value": "已存入你的紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en tu registro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo no seu histórico"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré dans votre journal"
+          }
         }
       }
     },
@@ -6049,6 +9235,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "看見你的練習在複利"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira cómo crece tu práctica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja sua prática crescer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyez votre pratique porter ses fruits"
           }
         }
       }
@@ -6084,6 +9288,24 @@
             "state": "translated",
             "value": "看見你的練習在複利。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira cómo crece tu práctica."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja sua prática crescer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyez votre pratique porter ses fruits."
+          }
         }
       }
     },
@@ -6117,6 +9339,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "本次專注"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfoque de la sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foco da sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentration de la session"
           }
         }
       }
@@ -6152,6 +9392,24 @@
             "state": "translated",
             "value": "設定密碼，只有你能結束這次工作階段。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Establece un código para que solo tú puedas terminar la sesión."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defina uma senha para que só você possa encerrar a sessão."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Définissez un code pour que vous seul puissiez terminer la session."
+          }
         }
       }
     },
@@ -6185,6 +9443,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
           }
         }
       }
@@ -6220,6 +9496,24 @@
             "state": "translated",
             "value": "分享"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager"
+          }
         }
       }
     },
@@ -6253,6 +9547,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享月度"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir mes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar mês"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager le mois"
           }
         }
       }
@@ -6288,6 +9600,24 @@
             "state": "translated",
             "value": "分享海報"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir póster"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar pôster"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager l’affiche"
+          }
         }
       }
     },
@@ -6321,6 +9651,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享這次紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir esta sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar esta sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager cette session"
           }
         }
       }
@@ -6356,6 +9704,24 @@
             "state": "translated",
             "value": "僅顯示最近 %lld 天 —— 解鎖後可看全部歷史。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrando los últimos %lld días: desbloquea el historial completo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrando os últimos %lld dias — desbloqueie o histórico completo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage des %lld derniers jours — débloquez l’historique complet."
+          }
         }
       }
     },
@@ -6389,6 +9755,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "跳過"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pular"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer"
           }
         }
       }
@@ -6424,6 +9808,24 @@
             "state": "translated",
             "value": "發生錯誤"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo salió mal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo deu errado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur est survenue"
+          }
         }
       }
     },
@@ -6457,6 +9859,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@時出錯：%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo salió mal al %@: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo deu errado ao %@: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur est survenue lors de %@ : %@"
           }
         }
       }
@@ -6492,6 +9912,24 @@
             "state": "translated",
             "value": "音效"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son"
+          }
         }
       }
     },
@@ -6525,6 +9963,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer"
           }
         }
       }
@@ -6560,6 +10016,24 @@
             "state": "translated",
             "value": "開始深度模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar modo profundo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar modo profundo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer le mode profond"
+          }
         }
       }
     },
@@ -6593,6 +10067,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "為某個專案開始一次練習。正在執行的工作階段會先暫停。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia una sesión de práctica para un proyecto. Cualquier sesión en curso se pausa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia uma sessão de prática para um projeto. Qualquer sessão em andamento é pausada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarre une session de pratique pour un projet. Toute session en cours est mise en pause."
           }
         }
       }
@@ -6628,6 +10120,24 @@
             "state": "translated",
             "value": "從控制中心開始一次練習。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia una sesión de práctica desde el Centro de control."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia uma sessão de prática pela Central de Controle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarre une session de pratique depuis le Centre de contrôle."
+          }
         }
       }
     },
@@ -6661,6 +10171,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始第一次紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar primera sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar primeira sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer la première session"
           }
         }
       }
@@ -6696,6 +10224,24 @@
             "state": "translated",
             "value": "從模板開始…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar desde una plantilla…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar por um modelo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer depuis un modèle…"
+          }
         }
       }
     },
@@ -6729,6 +10275,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始練習"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar práctica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar prática"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer la pratique"
           }
         }
       }
@@ -6764,6 +10328,24 @@
             "state": "translated",
             "value": "開始第一次紀錄？\n只需一下 —— 你只管專注，時間交給我們。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Iniciar tu primera sesión?\nUn toque: céntrate en el trabajo, nosotros llevamos el tiempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sua primeira sessão?\nUm toque: foque no trabalho, nós cuidamos do tempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer votre première session ?\nUn seul geste : concentrez-vous, nous gérons le temps."
+          }
         }
       }
     },
@@ -6797,6 +10379,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始 %@ · 結束 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciada %@ · terminada %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciada %@ · encerrada %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencée %@ · terminée %@"
           }
         }
       }
@@ -6832,6 +10432,24 @@
             "state": "translated",
             "value": "開始"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début"
+          }
         }
       }
     },
@@ -6865,6 +10483,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "連續"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sequência"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série"
           }
         }
       }
@@ -6900,6 +10536,24 @@
             "state": "translated",
             "value": "本週"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTA SEMANA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTA SEMANA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CETTE SEMAINE"
+          }
         }
       }
     },
@@ -6933,6 +10587,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "目標 %lld h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo %lld h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta %lld h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif %lld h"
           }
         }
       }
@@ -6968,6 +10640,24 @@
             "state": "translated",
             "value": "目標小時數（可選）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas objetivo (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas meta (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heures objectif (facultatif)"
+          }
         }
       }
     },
@@ -7001,6 +10691,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "主題 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème %@"
           }
         }
       }
@@ -7036,6 +10744,24 @@
             "state": "translated",
             "value": "這份備份由更新版本的 Deeplog 產生（格式 %lld，目前版本最高支援 %lld）。請先更新 App。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia fue creada por una versión más reciente de Deeplog (formato %lld; esta versión lee hasta %lld). Actualiza la app primero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este backup foi feito por uma versão mais recente do Deeplog (formato %lld, esta versão lê até %lld). Atualize o app primeiro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde a été créée par une version plus récente de Deeplog (format %lld, cette version lit jusqu’à %lld). Mettez d’abord l’app à jour."
+          }
         }
       }
     },
@@ -7069,6 +10795,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個檔案裡沒有紀錄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no tiene filas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo não tem linhas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne contient aucune ligne."
           }
         }
       }
@@ -7104,6 +10848,24 @@
             "state": "translated",
             "value": "這不是 Deeplog 的備份檔案。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no es una copia de Deeplog."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo não é um backup do Deeplog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas une sauvegarde Deeplog."
+          }
         }
       }
     },
@@ -7137,6 +10899,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "本月"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mês"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois-ci"
           }
         }
       }
@@ -7172,6 +10952,24 @@
             "state": "translated",
             "value": "本月 %@ h · 比上月同期 %@ h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes %@ h · %@ h frente al mismo punto del mes pasado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mês %@ h · %@ h vs o mesmo ponto do mês passado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois %@ h · %@ h par rapport au même moment le mois dernier"
+          }
         }
       }
     },
@@ -7205,6 +11003,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "本月 %@ h · 與上月同期持平"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes %@ h · igual al mismo punto del mes pasado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mês %@ h · igual ao mesmo ponto do mês passado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois %@ h · au même niveau qu’au même moment le mois dernier"
           }
         }
       }
@@ -7240,6 +11056,24 @@
             "state": "translated",
             "value": "這段時間不會被儲存"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este tiempo no se guardará"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este tempo não será salvo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce temps ne sera pas enregistré"
+          }
         }
       }
     },
@@ -7273,6 +11107,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "本週"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
           }
         }
       }
@@ -7308,6 +11160,24 @@
             "state": "translated",
             "value": "計時"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronómetro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronômetro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chronomètre"
+          }
         }
       }
     },
@@ -7341,6 +11211,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
           }
         }
       }
@@ -7376,6 +11264,24 @@
             "state": "translated",
             "value": "今天 %@ h · 累計 %@ h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy %@ h · Total %@ h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje %@ h · Total %@ h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui %@ h · Total %@ h"
+          }
         }
       }
     },
@@ -7409,6 +11315,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天、本週，以及你正在成為的那個人背後的時間。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy, esta semana y las horas detrás de lo que estás llegando a ser."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje, esta semana e as horas por trás do que você está se tornando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui, cette semaine, et les heures derrière ce que vous devenez."
           }
         }
       }
@@ -7444,6 +11368,24 @@
             "state": "translated",
             "value": "累計"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total general"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total geral"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total général"
+          }
         }
       }
     },
@@ -7477,6 +11419,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個專案累計 %@ h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total %@ h en este proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total %@ h neste projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total %@ h sur ce projet"
           }
         }
       }
@@ -7512,6 +11472,24 @@
             "state": "translated",
             "value": "累計投入"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total invertido"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total investido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total investi"
+          }
         }
       }
     },
@@ -7545,6 +11523,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "紀錄幾次之後就能看到分布。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra algunas sesiones para ver tu distribución."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre algumas sessões para ver sua distribuição."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez quelques sessions pour voir votre répartition."
           }
         }
       }
@@ -7580,6 +11576,24 @@
             "state": "translated",
             "value": "記錄你正在成為的那個人背後的時間 ——\n讓刻意練習看得見。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra las horas detrás de lo que estás llegando a ser:\npráctica deliberada, hecha visible."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre as horas por trás do que você está se tornando —\nprática deliberada, tornada visível."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivez les heures derrière ce que vous devenez —\nune pratique délibérée, rendue visible."
+          }
         }
       }
     },
@@ -7613,6 +11627,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "練完後再次連按三下（輸入密碼）退出。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando termines, pulsa tres veces de nuevo (con tu código) para salir."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao terminar, toque três vezes novamente (com sua senha) para sair."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois terminé, triple-cliquez à nouveau (avec votre code) pour quitter."
           }
         }
       }
@@ -7648,6 +11680,24 @@
             "state": "translated",
             "value": "在深度模式裡連按三下側邊按鈕鎖住裝置。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsa tres veces el botón lateral dentro del modo profundo para bloquear el dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque três vezes o botão lateral no modo profundo para bloquear o dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triple-cliquez sur le bouton latéral en mode profond pour verrouiller l’appareil."
+          }
         }
       }
     },
@@ -7681,6 +11731,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "iOS 上的真正鎖定"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueo real en iOS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueio real no iOS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrai verrouillage sur iOS"
           }
         }
       }
@@ -7716,6 +11784,24 @@
             "state": "translated",
             "value": "無法連接 App Store，請檢查網路後再試一次。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede acceder a la App Store. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível acessar a App Store. Verifique sua conexão e tente novamente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’accéder à l’App Store. Vérifiez votre connexion et réessayez."
+          }
         }
       }
     },
@@ -7749,6 +11835,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法使用"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponível"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible"
           }
         }
       }
@@ -7784,6 +11888,24 @@
             "state": "translated",
             "value": "無限專案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyectos ilimitados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projetos ilimitados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projets illimités"
+          }
         }
       }
     },
@@ -7817,6 +11939,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖 Deeplog Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear Deeplog Pro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear o Deeplog Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloquer Deeplog Pro"
           }
         }
       }
@@ -7852,6 +11992,24 @@
             "state": "translated",
             "value": "以 %@ 解鎖"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear por %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear por %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloquer pour %@"
+          }
         }
       }
     },
@@ -7885,6 +12043,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法辨識這些欄位。支援 Toggl 匯出，或 Date / Project / Duration 三欄。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columnas CSV no reconocidas. Se admiten exportación de Toggl o columnas Fecha / Proyecto / Duración."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colunas CSV não reconhecidas. Aceitos: exportação do Toggl ou colunas Data / Projeto / Duração."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colonnes CSV non reconnues. Prise en charge : export Toggl ou colonnes Date / Projet / Durée."
           }
         }
       }
@@ -7920,6 +12096,24 @@
             "state": "translated",
             "value": "版本"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version de l'app"
+          }
         }
       }
     },
@@ -7953,6 +12147,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "這段時間在做什麼？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿En qué trabajaste?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No que você trabalhou?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur quoi avez-vous travaillé ?"
           }
         }
       }
@@ -7988,6 +12200,24 @@
             "state": "translated",
             "value": "這次練習專注做什麼？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿En qué te centrarás en esta sesión?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em que você vai focar nesta sessão?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur quoi vous concentrer pendant cette session ?"
+          }
         }
       }
     },
@@ -8021,6 +12251,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天專注做什麼？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuál es tu enfoque de hoy?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual é o seu foco de hoje?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est votre objectif du jour ?"
           }
         }
       }
@@ -8056,6 +12304,24 @@
             "state": "translated",
             "value": "今天專注做什麼？（可選）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuál es tu enfoque de hoy? (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual é o seu foco de hoje? (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est votre objectif du jour ? (facultatif)"
+          }
         }
       }
     },
@@ -8089,6 +12355,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "時間"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuándo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand"
           }
         }
       }
@@ -8124,6 +12408,24 @@
             "state": "translated",
             "value": "今天哪裡進步了？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿En qué mejoraste hoy?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onde você melhorou hoje?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où avez-vous progressé aujourd’hui ?"
+          }
         }
       }
     },
@@ -8157,6 +12459,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "昨天"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier"
           }
         }
       }
@@ -8192,6 +12512,24 @@
             "state": "translated",
             "value": "昨天"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier"
+          }
         }
       }
     },
@@ -8225,6 +12563,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的初衷 —— 顯示在首頁"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu motivo, visible en Inicio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu porquê — exibido no Início"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre pourquoi — affiché sur l’accueil"
           }
         }
       }
@@ -8260,6 +12616,24 @@
             "state": "translated",
             "value": "你的初衷 —— 顯示在首頁標題下方"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu motivo, bajo el título en Inicio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu porquê — exibido sob o título no Início"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre pourquoi — sous le titre sur l’accueil"
+          }
         }
       }
     },
@@ -8293,6 +12667,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "補登紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "añadir una sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adicionar uma sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ajout d’une session"
           }
         }
       }
@@ -8328,6 +12720,24 @@
             "state": "translated",
             "value": "關閉上一次紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cerrar la sesión anterior"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "encerrar a sessão anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clôture de la session précédente"
+          }
         }
       }
     },
@@ -8361,6 +12771,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "捨棄這次紀錄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "descartar la sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "descartar a sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suppression de la session"
           }
         }
       }
@@ -8396,6 +12824,24 @@
             "state": "translated",
             "value": "例如：100"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ej. 100"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ex. 100"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ex. 100"
+          }
         }
       }
     },
@@ -8429,6 +12875,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "例如：鋼琴"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ej. Piano"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ex. Piano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ex. Piano"
           }
         }
       }
@@ -8464,6 +12928,24 @@
             "state": "translated",
             "value": "結束計時"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terminar la sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "concluir a sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fin de la session"
+          }
         }
       }
     },
@@ -8497,6 +12979,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "小時"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "h hoy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "h hoje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "h aujourd’hui"
           }
         }
       }
@@ -8532,6 +13032,24 @@
             "state": "translated",
             "value": "小時累計"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "horas en total"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "horas no total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heures au total"
+          }
         }
       }
     },
@@ -8565,6 +13083,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud 同步"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización con iCloud"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronização com iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation iCloud"
           }
         }
       }
@@ -8600,6 +13136,24 @@
             "state": "translated",
             "value": "iOS 不允許 App 鎖定裝置，所以深度模式是誠實的：離開 App 會把這次紀錄標記為中斷 —— 不懲罰。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no permite que las apps bloqueen el dispositivo, así que el modo profundo es honesto: salir de la app marca la sesión como interrumpida, sin castigo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iOS não permite que apps bloqueiem o dispositivo, então o modo profundo é honesto: sair do app marca a sessão como interrompida — sem punição."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS n’autorise pas les apps à verrouiller l’appareil : le mode profond est donc honnête — quitter l’app marque la session comme interrompue, sans punition."
+          }
         }
       }
     },
@@ -8633,6 +13187,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯入專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar proyectos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar projetos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "import de projets"
           }
         }
       }
@@ -8668,6 +13240,24 @@
             "state": "translated",
             "value": "匯入紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar sesiones"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar sessões"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "import de sessions"
+          }
         }
       }
     },
@@ -8701,6 +13291,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "中斷"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "interrumpida"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "interrompida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "interrompue"
           }
         }
       }
@@ -8736,6 +13344,24 @@
             "state": "translated",
             "value": "載入資料"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cargando tus datos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "carregando seus dados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chargement de vos données"
+          }
         }
       }
     },
@@ -8769,6 +13395,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "標記中斷"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "marcar la sesión como interrumpida"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "marcar a sessão como interrompida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "marquage de la session comme interrompue"
           }
         }
       }
@@ -8804,6 +13448,24 @@
             "state": "translated",
             "value": "目標 %@ h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de un objetivo de %@ h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de uma meta de %@ h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur un objectif de %@ h"
+          }
         }
       }
     },
@@ -8837,6 +13499,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "目標 %@ h · 已達 %@ h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %@ h · %@ h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %@ h · %@ h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur %@ h · %@ h"
           }
         }
       }
@@ -8872,6 +13552,24 @@
             "state": "translated",
             "value": "目標 %lld h"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur %lld h"
+          }
         }
       }
     },
@@ -8905,6 +13603,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已暫停"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en pausa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pausada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en pause"
           }
         }
       }
@@ -8940,6 +13656,24 @@
             "state": "translated",
             "value": "暫停計時"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pausar el cronómetro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pausar o cronômetro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mise en pause du chrono"
+          }
         }
       }
     },
@@ -8973,6 +13707,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "準備範例資料"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "preparando datos de ejemplo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "preparando dados de exemplo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "préparation des données d’exemple"
           }
         }
       }
@@ -9008,6 +13760,24 @@
             "state": "translated",
             "value": "為自己的練習留檔"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "regístratelo para ti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "registre para você"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enregistrez pour vous"
+          }
         }
       }
     },
@@ -9041,6 +13811,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續計時"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reanudar el cronómetro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "retomar o cronômetro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reprise du chrono"
           }
         }
       }
@@ -9076,6 +13864,24 @@
             "state": "translated",
             "value": "進行中"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en curso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em andamento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en cours"
+          }
         }
       }
     },
@@ -9109,6 +13915,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "進行中 · 自 %@ 起"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en curso · desde %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em andamento · desde %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en cours · depuis %@"
           }
         }
       }
@@ -9144,6 +13968,24 @@
             "state": "translated",
             "value": "儲存深度模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guardando el modo profundo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salvando o modo profundo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enregistrement du mode profond"
+          }
         }
       }
     },
@@ -9177,6 +14019,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存專案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guardando el proyecto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salvando o projeto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enregistrement du projet"
           }
         }
       }
@@ -9212,6 +14072,24 @@
             "state": "translated",
             "value": "儲存紀錄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guardando la sesión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salvando a sessão"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enregistrement de la session"
+          }
         }
       }
     },
@@ -9245,6 +14123,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存專注內容"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guardando tu enfoque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salvando seu foco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enregistrement de votre concentration"
           }
         }
       }
@@ -9280,6 +14176,24 @@
             "state": "translated",
             "value": "開始深度模式"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciando el modo profundo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciando o modo profundo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "démarrage du mode profond"
+          }
         }
       }
     },
@@ -9314,6 +14228,24 @@
             "state": "translated",
             "value": "開始計時"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciando el cronómetro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciando o cronômetro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "démarrage du chrono"
+          }
         }
       }
     },
@@ -9347,6 +14279,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aujourd’hui"
           }
         }
       }

@@ -1,7 +1,8 @@
-# Deeplog — ASC 多语言商店文案（1.4 提交用）
+# Deeplog — ASC 多语言商店文案（1.4 提交用，1.5 扩语追加中）
 
-> 用途：ASC 里 1.4 版本各语言字段照抄本文件。英文基线见 `appstore-copy.md`，本文只补
-> `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`，并从 1.4 起同步维护。
+> 用途：ASC 里各语言字段照抄本文件。英文基线见 `appstore-copy.md`，本文补
+> `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`（1.4），并从 1.5 起追加
+> `es-ES` / `es-MX` / `pt-BR` / `fr-FR`。
 >
 > 红线：无一万小时叙事 ✓ 无 streak / 徽章 / 排行榜 / 彩带 ✓ 无「限时」「最后一次」类催促 ✓
 > 不承诺「锁住手机」（iOS 做不到，文案里明说是「标记中断」）✓
@@ -22,6 +23,10 @@
 | ja | `Deeplog - 練習タイマー` |
 | ko | `Deeplog - 연습 타이머` |
 | de | `Deeplog - Übungstimer` |
+| es-ES | `Deeplog - Temporizador` |
+| es-MX | `Deeplog - Temporizador` |
+| pt-BR | `Deeplog - Cronômetro` |
+| fr-FR | `Deeplog - Chrono` |
 
 命名口径：品牌名 `Deeplog` 一律前置不译，「- 」后面只放品类词。品类词不写 Pomodoro /
 番茄钟——这个 App 不是番茄工作法，写错会招来错误预期的差评，也踩了「不夸大」的红线。
@@ -36,6 +41,10 @@
 | ja | `意志、練習、積み上げ。` |
 | ko | `의지. 연습. 진전.` |
 | de | `Wille. Praxis. Fortschritt.` |
+| es-ES | `Voluntad. Práctica. Progreso.` |
+| es-MX | `Voluntad. Práctica. Progreso.` |
+| pt-BR | `Vontade. Prática. Progresso.` |
+| fr-FR | `Volonté. Pratique. Progrès.` |
 
 ## Promotional Text（≤170，可随版本改、不用重新提审）
 
@@ -47,6 +56,10 @@
 | ja | `意図的な練習のための、静かなタイマー。ホーム画面から今日の時間が見え、アプリを開かずに練習を始められます。` |
 | ko | `의도된 연습을 위한 조용한 타이머. 홈 화면에서 오늘의 시간을 보고, 앱을 열지 않고 바로 연습을 시작하세요.` |
 | de | `Ein leiser Timer für bewusste Praxis. Jetzt auf dem Home-Bildschirm – heutige Stunden sehen und ohne die App zu öffnen starten.` |
+| es-ES | `Un temporizador silencioso para la práctica deliberada. Ahora en tu pantalla de inicio: ve las horas de hoy e inicia una sesión sin abrir la app.` |
+| es-MX | `Un temporizador silencioso para la práctica deliberada. Ahora en tu pantalla de inicio: ve las horas de hoy e inicia una sesión sin abrir la app.` |
+| pt-BR | `Um cronômetro silencioso para a prática deliberada. Agora na sua tela inicial: veja as horas de hoje e inicie uma sessão sem abrir o app.` |
+| fr-FR | `Un chrono silencieux pour la pratique délibérée. Désormais sur votre écran d’accueil : voyez les heures du jour et démarrez sans ouvrir l’app.` |
 
 ## Keywords（≤100，逗号分隔，不重复 App 名里的词）
 
@@ -58,6 +71,10 @@
 | ja | `練習,タイマー,集中,習慣,記録,自律,時間管理,継続,振り返り,意志` |
 | ko | `연습,타이머,집중,습관,기록,자기관리,시간관리,회고,의지` |
 | de | `praxis,timer,fokus,disziplin,gewohnheit,zeitmanagement,üben,lernen,konzentration` |
+| es-ES | `práctica,temporizador,concentración,hábito,disciplina,gestión del tiempo,ejercicio,aprender` |
+| es-MX | `práctica,temporizador,concentración,hábito,disciplina,gestión del tiempo,ejercicio,aprender` |
+| pt-BR | `prática,cronômetro,foco,hábito,disciplina,gestão do tempo,treino,aprender` |
+| fr-FR | `pratique,chrono,concentration,habitude,discipline,gestion du temps,exercice,apprendre` |
 
 ASO 口径：每门语言都留了「练习 / 专注 / 习惯 / 时间管理」这一组核心词，因为 Deeplog 的
 搜索入口就是这几类；`deeplog` 本身不写进 keywords（App 名已含，重复浪费字符）。
@@ -320,6 +337,218 @@ Sessions liegen auf Ihrem Gerät und in Ihrem privaten iCloud. Wir erheben nicht
 kein Konto, keine Analyse, kein Tracking.
 ```
 
+### es-ES
+
+```
+No se trata de 10.000 horas. Se trata de la siguiente.
+
+Deeplog es un temporizador silencioso para la práctica deliberada: piano, idiomas,
+escritura, código, cualquier cosa a la que vuelves. Hace una cosa y la hace bien:
+hacer visible el esfuerzo a largo plazo.
+
+SIN MOTIVACIÓN, SOLO REGISTRO
+
+La motivación se apaga. El registro queda. Cada sesión terminada es una prueba silenciosa
+de que estuviste ahí. Abre Deeplog cuando no te apetezca: el registro habla por ti.
+
+EMPIEZA CON UN TOQUE
+
+Sin cuenta, sin ritual. Escribe en qué trabajas, pulsa iniciar y deja el móvil.
+El tiempo sigue exacto aunque bloquees la pantalla o salgas de la app.
+
+MODO PROFUNDO
+
+Una promesa, sin botón de pausa. Si sales de la app, la sesión se marca como interrumpida:
+se registra tal como fue. Sin castigo. Sin celebración.
+
+VER EL EFECTO ACUMULADO
+
+Un anillo de progreso para cada habilidad que mantienes, un mapa de calor que se llena
+día a día. Esta semana, este mes, todo el tiempo. Ver curvarse la gráfica es la motivación
+más suave, porque es tuya.
+
+GRATIS
+• 1 proyecto
+• Mapa de 30 días e historial de 14 días
+• Temporización en segundo plano y modo profundo
+• Sincronización iCloud (tu propia cuenta)
+
+DEEPLOG PRO — PAGO ÚNICO
+• Proyectos ilimitados
+• Mapa de calor de todo el año e historial completo
+• Exportación CSV
+• 3 días de prueba gratis. Sin suscripción, sin renovación.
+
+DISEÑO CONTENIDO
+
+Sin rachas, sin insignias, sin clasificaciones, sin confeti. Tu práctica es tuya;
+Deeplog solo lleva el registro.
+
+PRIVACIDAD
+
+Las sesiones están en tu dispositivo y en tu iCloud privado. No recogemos nada:
+sin cuenta, sin análisis, sin rastreo.
+```
+
+### es-MX
+
+```
+No se trata de 10,000 horas. Se trata de la siguiente.
+
+Deeplog es un temporizador silencioso para la práctica deliberada: piano, idiomas,
+escritura, código, cualquier cosa a la que regresas. Hace una cosa y la hace bien:
+hacer visible el esfuerzo a largo plazo.
+
+SIN MOTIVACIÓN, SOLO REGISTRO
+
+La motivación se apaga. El registro queda. Cada sesión terminada es una prueba silenciosa
+de que estuviste ahí. Abre Deeplog cuando no tengas ganas: el registro habla por ti.
+
+EMPIEZA CON UN TOQUE
+
+Sin cuenta, sin ritual. Escribe en qué trabajas, presiona iniciar y deja el celular.
+El tiempo sigue exacto aunque bloquees la pantalla o salgas de la app.
+
+MODO PROFUNDO
+
+Una promesa, sin botón de pausa. Si sales de la app, la sesión se marca como interrumpida:
+se registra tal como fue. Sin castigo. Sin celebración.
+
+VER EL EFECTO ACUMULADO
+
+Un anillo de progreso para cada habilidad que mantienes, un mapa de calor que se llena
+día con día. Esta semana, este mes, todo el tiempo. Ver curvarse la gráfica es la motivación
+más suave, porque es tuya.
+
+GRATIS
+• 1 proyecto
+• Mapa de 30 días e historial de 14 días
+• Temporización en segundo plano y modo profundo
+• Sincronización iCloud (tu propia cuenta)
+
+DEEPLOG PRO — PAGO ÚNICO
+• Proyectos ilimitados
+• Mapa de calor de todo el año e historial completo
+• Exportación CSV
+• 3 días de prueba gratis. Sin suscripción, sin renovación.
+
+DISEÑO CONTENIDO
+
+Sin rachas, sin insignias, sin clasificaciones, sin confeti. Tu práctica es tuya;
+Deeplog solo lleva el registro.
+
+PRIVACIDAD
+
+Las sesiones están en tu dispositivo y en tu iCloud privado. No recopilamos nada:
+sin cuenta, sin análisis, sin rastreo.
+```
+
+### pt-BR
+
+```
+Não se trata de 10.000 horas. Trata-se da próxima.
+
+O Deeplog é um cronômetro silencioso para a prática deliberada: piano, idiomas, escrita,
+código, qualquer coisa à qual você volta. Faz uma coisa e faz bem: tornar visível
+o esforço de longo prazo.
+
+SEM MOTIVAÇÃO, SÓ REGISTRO
+
+A motivação passa. O registro fica. Cada sessão concluída é uma prova silenciosa de que
+você esteve lá. Abra o Deeplog quando não estiver com vontade: o registro fala por você.
+
+COMECE COM UM TOQUE
+
+Sem conta, sem ritual. Escreva no que você trabalha, toque em iniciar e largue o celular.
+O tempo corre exato mesmo com a tela bloqueada ou fora do app.
+
+MODO PROFUNDO
+
+Uma promessa, sem botão de pausa. Sair do app marca a sessão como interrompida:
+registrada como foi. Sem punição. Sem comemoração.
+
+VER O EFEITO ACUMULADO
+
+Um anel de progresso para cada habilidade que você mantém, um mapa de calor que enche
+dia a dia. Esta semana, este mês, todo o tempo. Ver a curva se mexer é a motivação
+mais suave, porque é sua.
+
+GRÁTIS
+• 1 projeto
+• Mapa de 30 dias e histórico de 14 dias
+• Cronometragem em segundo plano e modo profundo
+• Sincronização iCloud (sua própria conta)
+
+DEEPLOG PRO — PAGAMENTO ÚNICO
+• Projetos ilimitados
+• Mapa de calor do ano inteiro e histórico completo
+• Exportação CSV
+• 3 dias de teste grátis. Sem assinatura, sem renovação.
+
+DESIGN CONTIDO
+
+Sem sequências, sem emblemas, sem rankings, sem confete. Sua prática é sua;
+o Deeplog só guarda o registro.
+
+PRIVACIDADE
+
+As sessões ficam no seu dispositivo e no seu iCloud privado. Não coletamos nada:
+sem conta, sem análise, sem rastreamento.
+```
+
+### fr-FR
+
+```
+Ce n'est pas une question de 10 000 heures. C'est la suivante qui compte.
+
+Deeplog est un chrono silencieux pour la pratique délibérée : piano, langues, écriture,
+code, tout ce auquel vous revenez. Il fait une seule chose et la fait bien :
+rendre visible l'effort à long terme.
+
+PAS DE MOTIVATION, JUSTE LE JOURNAL
+
+La motivation s'estompe. Le journal reste. Chaque session terminée est une preuve discrète
+que vous étiez là. Ouvrez Deeplog quand vous n'en avez pas envie : le journal parle pour vous.
+
+UN SEUL GESTE POUR COMMENCER
+
+Pas de compte, pas de rituel. Notez ce sur quoi vous travaillez, appuyez sur démarrer,
+posez le téléphone. Le temps reste exact même écran verrouillé ou hors de l'app.
+
+MODE PROFOND
+
+Un engagement, pas de bouton pause. Quitter l'app marque la session comme interrompue :
+enregistrée telle quelle. Sans punition. Sans célébration.
+
+VOIR L'EFFET S'ACCUMULER
+
+Un anneau de progression pour chaque compétence que vous entretenez, une carte de chaleur
+qui se remplit jour après jour. Cette semaine, ce mois, toute la période. Voir la courbe
+bouger est la motivation la plus douce, parce qu'elle est la vôtre.
+
+GRATUIT
+• 1 projet
+• Carte de 30 jours et historique de 14 jours
+• Chronométrage en arrière-plan et mode profond
+• Synchronisation iCloud (votre propre compte)
+
+DEEPLOG PRO — ACHAT UNIQUE
+• Projets illimités
+• Carte de chaleur sur un an et historique complet
+• Export CSV
+• 3 jours d'essai gratuit. Pas d'abonnement, pas de renouvellement.
+
+DESIGN DISCRET
+
+Pas de séries, pas de badges, pas de classement, pas de confettis. Votre pratique vous
+appartient ; Deeplog ne fait que tenir le journal.
+
+CONFIDENTIALITÉ
+
+Les sessions restent sur votre appareil et dans votre iCloud privé. Nous ne collectons rien :
+pas de compte, pas d'analyse, pas de suivi.
+```
+
 ---
 
 ## What's New — 1.4
@@ -435,6 +664,60 @@ Kleinigkeiten.
 • Abschnittsüberschriften brechen bei großer Schrift nicht mehr um
 ```
 
+### es-ES / es-MX
+
+```
+Tu idioma.
+• Japonés, coreano y alemán: app y widget completamente traducidos, junto al inglés y ambas variantes del chino
+
+Más rápido de empezar.
+• Inicia o pausa una sesión directamente en el widget, sin abrir la app
+• Nuevo botón en el Centro de Control para lo mismo
+
+Hecho para la mesilla.
+• StandBy: un reloj grande y centrado, legible desde lejos
+
+Detalles menores.
+• Transición más fluida entre el temporizador y tus proyectos
+• Los encabezados de sección ya no se parten en dos líneas con texto grande
+```
+
+### pt-BR
+
+```
+Seu idioma.
+• Japonês, coreano e alemão: app e widget totalmente traduzidos, junto com o inglês e as duas variantes do chinês
+
+Mais rápido para começar.
+• Inicie ou pause uma sessão direto no widget, sem abrir o app
+• Novo botão na Central de Controle para o mesmo
+
+Feito para a mesinha.
+• StandBy: um relógio grande e centralizado, legível de longe
+
+Detalhes menores.
+• Transição mais suave entre o cronômetro e seus projetos
+• Os títulos de seção não quebram mais em duas linhas com fonte grande
+```
+
+### fr-FR
+
+```
+Votre langue.
+• Japonais, coréen et allemand : app et widget entièrement traduits, avec l'anglais et les deux variantes du chinois
+
+Démarrer plus vite.
+• Démarrez ou mettez en pause une session directement sur le widget, sans ouvrir l'app
+• Nouveau bouton dans le Centre de contrôle pour la même chose
+
+Pensé pour la table de nuit.
+• StandBy : un grand cadran centré, lisible à distance
+
+Petites améliorations.
+• Transition plus fluide entre le chrono et vos projets
+• Les titres de section ne se coupent plus en deux lignes avec une grande police
+```
+
 ---
 
 ## 提交顺序与坑
@@ -456,7 +739,7 @@ Kleinigkeiten.
 python3 - <<'PY'
 import re
 text = open("docs/asc/appstore-copy-i18n.md", encoding="utf-8").read()
-limits = {"Design": 30, "Subtitle": 30, "Promotional": 170, "Keywords": 100}
+limits = {"App Name": 30, "Subtitle": 30, "Promotional Text": 170, "Keywords": 100}
 for block in ["App Name", "Subtitle", "Promotional Text", "Keywords"]:
     section = text.split(f"## {block}")[1].split("\n## ")[0]
     for line in section.splitlines():
@@ -466,7 +749,9 @@ for block in ["App Name", "Subtitle", "Promotional Text", "Keywords"]:
         if len(cells) < 2:
             continue
         locale, value = cells[0], cells[1].strip("`")
-        limit = limits[block.split()[0] if block != "Promotional Text" else "Promotional"]
+        if value.startswith("见 "):  # 指向另一份文档的引用，不参与校验
+            continue
+        limit = limits[block]
         if len(value) > limit:
             print(f"超限 {block} / {locale}: {len(value)} > {limit}")
 print("检查完成")
