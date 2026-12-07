@@ -38,12 +38,13 @@
    - **唯一未收口项**：`storekit-live`（run `47805463256`）连续 4 次挂在 iOS 18.6 模拟器基建
      （boot 后 `xcodebuild` 不可见 / 90 秒轮询窗内 entitlement 未交付），当前仍在 rerun；
      同代码 1.4 也是 rerun 才绿，判定非产品缺陷。
-4. ⏳ **ASC 建 `1.5` 版本页 + 9 语配置 + ASO v3 宣传图提审**（使用 `ego-browser`）
-   - 登录态已过期（`/login?authResult=FAILED`），已 `task.handOff()` 交用户完成账号 + 2FA；
-     恢复后接同一 space（id `2`）继续。
-   - 待办：新建 `1.5` 版本页挂 `build 8`（`AFTER_APPROVAL`）→ 填 9 语 What's New（
-     `docs/asc/appstore-copy-i18n.md` 的 1.5 段）→ 新增 `es-ES`/`pt-BR`/`fr-FR` 六字段 →
-     换 6.9" 槽位 10 张 ASO v3 图 → 提交 → `asc-status.yml` 核验 `1.5 | WAITING_FOR_REVIEW`。
+4. ⏳ **ASC 建 `1.5` 版本页 + 9 语配置 + ASO v3 宣传图提审**（**下一棒主任务**，使用 `ego-browser`）
+   - 先核查 `gh run view 47805463256` 中 `storekit-live` rerun 状态。
+   - 检查 `ego-browser` 登录态（若仍为 `/login?authResult=FAILED`，则 `task.handOff()` 请用户完成账号 + 2FA；恢复后继续）：
+     1. 在 `https://appstoreconnect.apple.com/apps/6840284722/distribution` 新建 `1.5` 版本页，挂入 `build 8`，确认发布方式为 `AFTER_APPROVAL`。
+     2. 替换 6.9" 槽位为 `/Users/danglei/Downloads/deeplog-v1.5-aso-v3/` 的 10 张 ASO v3 暖纸白宣传图（1320×2868），核对顺序与满 10 张缩略图。
+     3. 填入 9 语 What's New（`docs/asc/appstore-copy-i18n.md` 的 `## What's New — 1.5`），并为新增语种 `es-ES`、`pt-BR`、`fr-FR` 补全六字段商店文案。
+     4. 保存并提交审核后，跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog` 核验 `1.5 | IOS | WAITING_FOR_REVIEW`，再回写 `docs/asc/release-1.5-checklist.md`、`progress.md` 与本文件。
 
 ### Dispatch B · 1.6 / 后续预备队列
 
