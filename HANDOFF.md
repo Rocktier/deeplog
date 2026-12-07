@@ -91,6 +91,10 @@
 ### CI、测试与 Git 坑
 - **环境边界**：本机无完整 Xcode / iOS Simulator，所有 iOS 编译、单测、UI 测试以 GitHub Actions（`macos-26`）为唯一真值。
 - **触发规则**：`screenshots` 与 `storekit-live` 仅在 `workflow_dispatch` 运行，push 时跳过；UI 走查已加 `dismissPendingSystemAlert` 清系统相册权限弹窗；**渲染断言绿 ≠ 视觉正确**（必须拉 `widget-renders` / `appstore-screenshots` artifact 肉眼看图）。
+- **包级单测只信 CI**：`Packages/DeeplogCore` / `Packages/DeeplogData` 的 `swift run CoreTests` /
+  `DataTests` 已固化在 `test-and-build` 里（`47863371462` 实测 107 / 84 例全过），本机不需要留 `.build`
+  （曾累积 512M）。仍要本地跑时加 `--scratch-path /tmp/deeplog-build`。
+  **不建议给该 job 加 SPM 缓存**：耗时大头是 `xcodebuild`，macOS cache 跨 Xcode 版本易失效。
 - **macOS 排队取消**：`screenshots` / `storekit-test` 在队列里躺 24–25 分钟后会被判 `cancelled`
   （`steps` 为空、无失败日志，极易被误读成产品挂掉）。同一 SHA 同时存在 push run 与 dispatch run 时更易触发。
   收尾姿势：master 停手 → 单点 `gh workflow run ci.yml --ref master` → 哪个 job 被取消就 `gh run rerun <run> --job <id>` 单独补，别整跑重开。
@@ -138,6 +142,9 @@ gh workflow run release.yml --repo Rocktier/deeplog -f build_number=7
 gh run view <run-id> --repo Rocktier/deeplog --log-failed
 # 校验多语言同步无漂移
 python3 scripts/sync_localizations.py --check
+# 本机跑包级单测（产物丢 /tmp，仓库里不落 .build；CI 的 test-and-build 已覆盖同样两条）
+swift run --package-path Packages/DeeplogCore --scratch-path /tmp/deeplog-build CoreTests
+swift run --package-path Packages/DeeplogData --scratch-path /tmp/deeplog-build DataTests
 ```
 
 ---

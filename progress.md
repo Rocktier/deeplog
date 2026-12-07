@@ -121,6 +121,21 @@ GitHub 的 macOS runner 队列在 24–25 分钟后会把仍是 `queued` 的 job
 同一天里 `47850683280` / `47850742268` / `47863371462` 各被取消过一个 job。
 判据：`gh api .../jobs` 里该 job `steps` 为空 + `conclusion=cancelled` → 直接 `--job` 补跑，不要改代码。
 
+#### 清理与本地缓存（2026-12-08 01:00）
+
+- 删 `Packages/DeeplogCore/.build`（254M）与 `Packages/DeeplogData/.build`（258M），仓库体积 551M → 39M。
+  两者是被 `.gitignore` 忽略的 SPM 缓冲，来自 12-06 / 12-07 本机手动 `swift run`，删掉不影响 CI 任何环节。
+- 顺带清掉 `/tmp` 六份台账底稿（`handoff-master/new.md`、`progress-master/new.md`、`h2.md`、`p2.md`）。
+- **包级构建本来就在 GitHub 上跑**，不是本地专属：`test-and-build` 依次执行
+  `sync_localizations.py --check` → `swift run --package-path Packages/DeeplogCore CoreTests` →
+  `swift run --package-path Packages/DeeplogData DataTests` → `xcodegen generate` → `xcodebuild build`。
+  `47863371462` 实测：`CoreTests: 107 passed, 0 failed`、`DataTests: 84 passed, 0 failed`，
+  CoreTests 全量编译 13.36s，job 总时长 2m52s，末行 `** BUILD SUCCEEDED **`。
+- **决定：不给 `test-and-build` 加 SPM 缓存**。该 job 的耗时大头是 `xcodebuild` 而不是 SPM 解析/编译；
+  macOS runner 的 cache 跨 Xcode 版本容易失效、命中率不稳，省 10–15 秒不值得多一层维护面。
+  等 job 时长真涨起来（或 `xcodebuild` 拆成独立 job 后）再议。
+- 本机若仍要跑包级单测，用 `--scratch-path` 把产物丢到 `/tmp`，仓库里不再落 `.build`。
+
 ---
 
 ## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图 + Card B 补录微调）
