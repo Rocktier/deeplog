@@ -24,6 +24,10 @@ struct ProjectDetailView: View {
     @State private var showEdit = false
     @State private var confirmArchive = false
     @State private var showShare = false
+    /// 正在微调的历史会话（点行或左滑 Edit 都会进这里）。
+    @State private var editingSession: PracticeSession?
+    /// 等待确认删除的会话（左滑 Delete 触发，先问再删）。
+    @State private var pendingDelete: PracticeSession?
 
     /// 海报数据源：最近一次 focus/note（record for yourself 的素材）。
     private var posterFocusLine: String? {
@@ -94,6 +98,26 @@ struct ProjectDetailView: View {
         }
         .sheet(isPresented: $showEdit) {
             EditProjectSheet(project: project)
+        }
+        .sheet(item: $editingSession) { session in
+            EditSessionSheet(session: session)
+        }
+        .confirmationDialog(
+            "Delete this session?",
+            isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let session = pendingDelete {
+                    Task { await app.deleteSession(session) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This cannot be undone.")
         }
         .confirmationDialog(
             "Archive \"\(project.title)\"?",
@@ -169,6 +193,21 @@ struct ProjectDetailView: View {
                 Section {
                     ForEach(group.sessions) { session in
                         SessionRow(session: session, theme: theme)
+                            .contentShape(Rectangle())
+                            .onTapGesture { editingSession = session }
+                            .accessibilityAddTraits(.isButton)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    pendingDelete = session
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                Button {
+                                    editingSession = session
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                            }
                     }
                 } header: {
                     Text(Format.dayStamp(group.day, now: app.now))
@@ -210,7 +249,10 @@ struct ProjectDetailView: View {
     }
 }
 
-/// 补录表单（R2Q3）：起止时间 + 备注；倒挂时内联报错。
+/// 补录表单（R2Q3）：起止时间 + 可选焦点 / 备注。
+///
+/// 三条校验来自 `SessionEditing`，改一个日期就实时重算——不让用户按下「Add」
+/// 才知道自己填了未来时间。补录一律不标 Deep Mode（见 AppModel.addManualSession）。
 struct ManualSessionSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
@@ -218,21 +260,38 @@ struct ManualSessionSheet: View {
 
     let project: Project
 
+    /// 默认：一小时前开始，刚刚结束。多数补录都是「练完才想起来没按开始」。
     @State private var start = Date().addingTimeInterval(-3600)
     @State private var end = Date()
+    @State private var focus = ""
     @State private var note = ""
+    @State private var serverIssue: SessionEditIssue?
+
+    /// 实时校验：DatePicker 已经限了上限，这层是给「手输了不可能的时间」兜底。
+    private var liveIssue: SessionEditIssue? {
+        SessionEditing.validate(start: start, end: end, now: Date())
+    }
+
+    private var shownIssue: SessionEditIssue? { liveIssue ?? serverIssue }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("When") {
-                    DatePicker("Starts", selection: $start)
-                    DatePicker("Ends", selection: $end)
-                    if end <= start {
-                        Label("End must be after start", systemImage: "exclamationmark.triangle")
+                    DatePicker("Starts", selection: $start, in: ...Date())
+                    DatePicker("Ends", selection: $end, in: ...Date())
+                    LabeledContent("Duration") {
+                        Text(Format.shortDuration(max(0, end.timeIntervalSince(start))))
+                            .monospacedDigit()
+                    }
+                    if let issue = shownIssue {
+                        Label(issueText(issue), systemImage: "exclamationmark.triangle")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
+                }
+                Section("Focus (optional)") {
+                    TextField("What's today's focus?", text: $focus)
                 }
                 Section("Note (optional)") {
                     TextField("What did you work on?", text: $note, axis: .vertical)
@@ -248,15 +307,154 @@ struct ManualSessionSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
                         Task {
-                            await app.addManualSession(project: project, start: start, end: end, note: note)
-                            dismiss()
+                            let issue = await app.addManualSession(
+                                project: project,
+                                start: start,
+                                end: end,
+                                note: note,
+                                focus: focus
+                            )
+                            if let issue {
+                                serverIssue = issue
+                            } else {
+                                dismiss()
+                            }
                         }
                     }
-                    .disabled(end <= start)
+                    .disabled(shownIssue != nil)
                 }
+            }
+            .onChange(of: start) { _, _ in serverIssue = nil }
+            .onChange(of: end) { _, _ in serverIssue = nil }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    /// 校验提示：把 `SessionEditIssue` 翻成一句话。上限小时数走插值，闸门会查 `%lld`。
+    private func issueText(_ issue: SessionEditIssue) -> LocalizedStringKey {
+        switch issue {
+        case .endNotAfterStart: return "End must be after start"
+        case .endInFuture: return "End can't be in the future"
+        case .durationTooLong(let maxHours):
+            return "Sessions can be at most \(maxHours) hours"
+        }
+    }
+}
+
+/// 编辑单条历史会话：改起止时间（时长随之重算）或整条删除。
+///
+/// 为什么单独做而不复用补录表单：这里改的是**已经存在的记录**，
+/// 除了起止，还牵涉「删掉它」这个不可撤销动作，得有自己的确认。
+struct EditSessionSheet: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+
+    let session: PracticeSession
+
+    @State private var start: Date
+    @State private var end: Date
+    @State private var serverIssue: SessionEditIssue?
+    @State private var confirmDelete = false
+
+    init(session: PracticeSession) {
+        self.session = session
+        // 未结束的会话（理论上不该出现在历史里）按累计秒数推出一个 end，避免出现空日期。
+        let s = session.startedAt
+        let e = session.endedAt ?? s.addingTimeInterval(max(session.accumulatedSeconds, 60))
+        _start = State(initialValue: s)
+        _end = State(initialValue: e)
+    }
+
+    private var liveIssue: SessionEditIssue? {
+        SessionEditing.validate(start: start, end: end, now: Date())
+    }
+
+    private var shownIssue: SessionEditIssue? { liveIssue ?? serverIssue }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("When") {
+                    DatePicker("Starts", selection: $start, in: ...Date())
+                    DatePicker("Ends", selection: $end, in: ...Date())
+                    LabeledContent("Duration") {
+                        Text(Format.shortDuration(max(0, end.timeIntervalSince(start))))
+                            .monospacedDigit()
+                    }
+                    if let issue = shownIssue {
+                        Label(issueText(issue), systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                if let focus = session.focus {
+                    Section("Session focus") {
+                        Text(focus)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let note = session.note {
+                    Section("Note") {
+                        Text(note)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Section {
+                    Button("Delete session", role: .destructive) { confirmDelete = true }
+                } footer: {
+                    Text("Editing a record only changes this entry. Nothing else is touched.")
+                }
+            }
+            .navigationTitle("Edit record")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        Task {
+                            let issue = await app.editSession(session, start: start, end: end)
+                            if let issue {
+                                serverIssue = issue
+                            } else {
+                                dismiss()
+                            }
+                        }
+                    }
+                    .disabled(shownIssue != nil)
+                }
+            }
+            .onChange(of: start) { _, _ in serverIssue = nil }
+            .onChange(of: end) { _, _ in serverIssue = nil }
+            .confirmationDialog(
+                "Delete this session?",
+                isPresented: $confirmDelete,
+                titleVisibility: .visible
+            ) {
+                Button("Delete", role: .destructive) {
+                    Task {
+                        await app.deleteSession(session)
+                        dismiss()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This cannot be undone.")
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func issueText(_ issue: SessionEditIssue) -> LocalizedStringKey {
+        switch issue {
+        case .endNotAfterStart: return "End must be after start"
+        case .endInFuture: return "End can't be in the future"
+        case .durationTooLong(let maxHours):
+            return "Sessions can be at most \(maxHours) hours"
+        }
     }
 }
 

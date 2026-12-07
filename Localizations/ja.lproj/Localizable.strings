@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "ディープモード · %lld 分";
 "Deep Mode · %lld min commitment" = "ディープモード · %lld 分の約束";
 "Deep Mode ›" = "ディープモード ›";
+"Delete" = "削除";
+"Delete session" = "この記録を削除";
+"Delete this session?" = "この記録を削除しますか？";
 "Discard" = "破棄";
 "Discard removes this session entirely" = "破棄するとこの記録は完全に削除されます";
 "Discard session" = "この記録を破棄";
 "Discarding removes this session entirely. This cannot be undone." = "破棄するとこの記録は完全に削除され、元に戻せません。";
 "Done" = "完了";
+"Duration" = "記録時間";
+"Edit" = "編集";
 "Edit project" = "プロジェクトを編集";
+"Edit record" = "記録を編集";
+"Editing a record only changes this entry. Nothing else is touched." = "編集するのはこの記録だけです。ほかの記録には影響しません。";
+"End can't be in the future" = "終了時刻は現在より後にできません";
 "End early" = "早めに終了";
 "End must be after start" = "終了は開始より後にしてください";
 "End session" = "この記録を終了";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "1 回記録を終えると、このページが少しずつ埋まります — 合計、練習した日、時間の使い道。";
 "Finish session" = "記録を終了";
 "Focus" = "集中";
+"Focus (optional)" = "フォーカス（任意）";
 "Focus · %@" = "集中 · %@";
 "Follow System Appearance" = "システムの外観に合わせる";
 "For a true lock-in, use the system's Guided Access:" = "本当に固定したいときは、システムのアクセスガイドを使ってください：";
@@ -131,6 +140,7 @@
 "No sessions yet" = "記録はまだありません";
 "Not enough entries yet to show when you usually sit down." = "記録がまだ足りず、ふだん座る時間帯がわかりません。";
 "Not signed in" = "未サインイン";
+"Note" = "メモ";
 "Note (optional)" = "メモ（任意）";
 "Nothing new in this backup — your log already has it all." = "このバックアップに新しい内容はありません — 記録にはすでにすべて入っています。";
 "Nothing recorded yet" = "まだ記録がありません";
@@ -181,6 +191,7 @@
 "See your practice compound" = "積み上がる練習を見る";
 "See your practice compound." = "積み上がる練習を見てみましょう。";
 "Session focus" = "この練習の集中内容";
+"Sessions can be at most %lld hours" = "1 回の記録は最長 %lld 時間です";
 "Set a passcode so only you can end the session." = "パスコードを設定すると、このセッションを終了できるのはあなただけになります。";
 "Settings" = "設定";
 "Share" = "共有";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "目標時間（任意）";
 "Theme %@" = "テーマ %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "このバックアップは新しい Deeplog で作成されました（形式 %lld、このバージョンは %lld まで対応）。先にアプリを更新してください。";
+"This cannot be undone." = "この操作は取り消せません。";
 "This file has no rows." = "このファイルには行がありません。";
 "This file is not a Deeplog backup." = "このファイルは Deeplog のバックアップではありません。";
 "This month" = "今月";
