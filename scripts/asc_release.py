@@ -255,6 +255,21 @@ class ASC:
                 print(detail[:1500])
             raise SystemExit(f"ASC 请求失败：{method} {path[:80]} → {error.code}") from error
 
+    def upload_put(self, url: str, chunk: bytes, headers: dict) -> None:
+        """分片上传：只带 uploadOperations 给的 header。
+
+        关键坑：不能附 Authorization。苹果的对象存储对多余 header 直接 400 Invalid request，
+        而且这里的 URL 是预签名地址，不需要 JWT。
+        """
+        request = urllib.request.Request(url, data=chunk, headers=headers, method="PUT")
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                response.read()
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode("utf-8", "replace")
+            print(f"[HTTP {error.code}] PUT {url[:90]}\n{detail[:600]}")
+            raise SystemExit(f"分片上传失败 → {error.code}") from error
+
     def get(self, path: str, quiet: bool = False) -> dict:
         return self.request("GET", path, quiet=quiet)
 
@@ -584,8 +599,7 @@ def cmd_screenshots(api: ASC, app_id: str | None = None) -> int:
         operations = reserved["attributes"].get("uploadOperations") or []
         for op in operations:
             chunk = data[op["offset"]: op["offset"] + op["length"]]
-            api.request(op["method"], op["url"], raw=chunk,
-                        headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            api.upload_put(op["url"], chunk, {h["name"]: h["value"] for h in op.get("requestHeaders", [])})
         api.request("PATCH", f"/appScreenshots/{shot_id}", {
             "data": {"type": "appScreenshots", "id": shot_id,
                      "attributes": {"uploaded": True,
