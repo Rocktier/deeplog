@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-06 21:25（HEAD `487f027`；1.4 已提审，等待审核）
+> **更新于**：2026-12-07 16:12（`1.4 (build 7)` 已过审 `READY_FOR_SALE`；进入 1.5 收口发版）
 
 ---
 
@@ -9,90 +9,46 @@
 
 | 维度 | 当前事实 |
 |---|---|
-| 线上版本 | `1.3 (build 6)` `READY_FOR_SALE`（2026-12-05T18:09:48Z 自动上线，`releaseType=AFTER_APPROVAL`） |
-| 审核中版本 | `1.4 (build 7)` `WAITING_FOR_REVIEW`（2026-12-06 17:41 北京提交，`AFTER_APPROVAL`；过审后自动替换 1.3） |
+| 线上版本 | `1.4 (build 7)` `READY_FOR_SALE`（`releaseType=AFTER_APPROVAL`，`asc-status.yml` run `47777642443` 核验） |
+| 审核中版本 | 无（1.4 已过审，准备合入并提审 1.5） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `487f027`（1.4 六张卡 `Card 0`–`Card 5` + PR #7 全部合入；版本号已升 1.4） |
-| 最新实测 CI | 升号后 push `47630000057`（3/3 ✅）、5-job 复验 `47631081198`（重跑后 5/5 ✅）、release build 7 `47633462518`（✅）、ASC 核验 `47634485043`（✅）、`archive-check` `47612796827`（✅） |
-| 当前版本号 | `project.yml:85` 已升 `"1.4"`；build **`7`** 已上传 ASC 并 `VALID`；下一个可用 build 号为 `8` |
-| 多语言现状 | 6 语齐备（`en` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`，275 词条/语）；ASC 五语商店文案已配置到 1.4 版本页，源文档 `docs/asc/appstore-copy-i18n.md` |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `487f027`（1.4 基线）；1.5 PR 栈待依次合入：`#8` → `#9` → `#10` |
+| 最新实测 CI | PR #10 `47684730875`（3/3 ✅）；`workflow_dispatch` `47686812697`（`widget-compile`/`test-and-build`/`storekit-test`/`screenshots` ✅，`storekit-live` 因 iOS 18.6 慢模拟器超时抖动失败，合入 `master` 后重跑复验） |
+| 当前版本号 | `project.yml:85` 现为 `"1.4"`；build **`7`** 在售；下一个可用 build 号为 **`8`** |
+| 多语言现状 | `master` 6 语；1.5 PR 栈已扩至 **9 语**（新增 `es`/`pt-BR`/`fr`，共 288 词条/语） |
+| 本地就绪资产 | 1.5 真迹 ASO v3 暖纸白宣传图 10 张：`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`；9 语更新日志：`/Users/danglei/Downloads/deeplog-v1.5-asc-metadata.md` |
 
 ---
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch A · 1.4 收口发版（✅ 已完成，2026-12-06 17:41 提审；下方为执行记录保留）
+### Dispatch A · 1.5 收口发版（今日主线 · 2026-12-07）
 
-按以下顺序执行，每步必须看到明确通过证据后再进下一步：
+> 历史记录：`1.4 (build 7)` 已于 2026-12-07 `READY_FOR_SALE`（提审流程详见 `progress.md` 与 `docs/asc/release-1.4-checklist.md`）。
 
-1. **升版本号与落清单**
-   - 修改 `project.yml:85`：`CFBundleShortVersionString: "1.3"` → `"1.4"`（同步更新注释中 build 号起点为 `7`）。
-   - 新增 `docs/asc/release-1.4-checklist.md`（参考 `release-1.3-checklist.md`，登记 build 7、六语覆盖、ASC 五语本地化清单）。
-   - 提交 `release(1.4): 升版本号至 1.4 并补齐发版清单` 并推送至 `origin/master`。
-2. **升号后 CI 复验**
-   - 等 push 自动触发的 `ci.yml` 三 job（`test-and-build` / `widget-compile` / `storekit-test`）全绿。
-   - 触发一次 `workflow_dispatch`（默认 `en`）跑满 5-job 验证英文 18 屏与 `storekit-live` 在 `1.4` 下全绿；取消多余重复排队 run 防抢 `macos-26` 槽位。
-3. **打包上传 `build 7`**
-   - 执行：`gh workflow run release.yml --repo Rocktier/deeplog -f build_number=7`
-   - 核实日志：Card 0 加入的旧 API 开发证清理逻辑生效（未触碰个人证书）、`ARCHIVE SUCCEEDED`、`EXPORT SUCCEEDED`。
-   - 跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog`，确认输出 `build 7 | VALID | expired=False`。
-4. **ASC 建 `1.4` 版本页 + 多语言配置 + 提审**（使用 `ego-browser`，先跑 `ego-browser skill` 读指南；登录态过期则 `await task.handOff()` 请用户登录+2FA，绝不硬绕）
-   - 在 `https://appstoreconnect.apple.com/apps/6840284722/distribution` 点「添加 iOS App」建 `1.4` 版本页。
-   - **主语言 `en-US`**：填 1.4 What's New（见 `docs/asc/appstore-copy.md` / `appstore-copy-i18n.md`），挂入 `build 7`，核对发布方式为 `自动发布此版本 (AFTER_APPROVAL)`、保留评分、沿用现存 10 张 6.9"（1320×2868）截图。
-   - **新增/更新 5 个本地化语言**（`zh-Hans`、`zh-Hant`、`ja`、`ko`、`de`）：从 `docs/asc/appstore-copy-i18n.md` 逐字段填入 Name / Subtitle / Promotional Text / Description / Keywords / What's New；截图暂继承主语言 6.9" 图。
-   - 点「保存」→「添加以供审核」→ 抽屉确认 `iOS App 1.4 (7)` →「提交以供审核」。
-   - 结束后单独脚本 `await task.finish({ keep: [] })` 关闭任务空间。
-5. **API 二次核验与回写台账**
-   - 跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog`，确认 `1.4 | IOS | WAITING_FOR_REVIEW | releaseType=AFTER_APPROVAL`、`build 7 | VALID`、`com.rocktier.deeplog.pro | APPROVED`。
-   - 更新 `docs/asc/release-1.4-checklist.md`、`progress.md`、`task_plan.md` 与本文件 `## 3. Execution Receipt`。
+按以下顺序执行，每步看到明确通过证据后再进下一步：
 
-### Dispatch B · 1.5 预备队列（1.4 提审后再开，勿提前动）
+1. **合入 1.5 PR 栈与同步台账**
+   - 按顺序合入 `master`：`PR #8`（Card A 扩语 `es`/`pt-BR`/`fr` + Card D）→ `PR #9`（Card B 补录/编辑）→ `PR #10`（Card E `Xh Ym` + 英文润色 + 按需 3 天试用 + ASO v3 批处理脚本）。
+   - 切回 `master` 拉取最新并同步更新 `progress.md`。
+2. **升版本号与发版清单**
+   - 修改 `project.yml:85`：`CFBundleShortVersionString: "1.4"` → `"1.5"`（同步注释 build 号起点 `8`）。
+   - 新增 `docs/asc/release-1.5-checklist.md`，核对 `docs/asc/appstore-copy-i18n.md` 中 9 语（含新增 `es` / `pt-BR` / `fr`）商店文案。
+   - 提交 `release(1.5): 升版本号至 1.5 并补齐发版清单` 并推送 `origin/master`。
+3. **5-job 全量复验 & 打包上传 `build 8`**
+   - 确认 `master` push CI（3-job）全绿后，触发 `gh workflow run ci.yml --ref master` 跑满 5-job（重点确保 `storekit-live` 绿灯；若遇 iOS 18.6 模拟器基建抖动则 `gh run rerun --failed`）。
+   - 执行 `gh workflow run release.yml --repo Rocktier/deeplog -f build_number=8`，并用 `asc-status.yml` 核验 `build 8 | VALID | expired=False`。
+4. **ASC 建 `1.5` 版本页 + 9 语配置 + ASO v3 宣传图提审**（使用 `ego-browser`）
+   - 在 `https://appstoreconnect.apple.com/apps/6840284722/distribution` 新建 `1.5` 版本页，挂入 `build 8`，确认 `AFTER_APPROVAL`。
+   - 填入 9 语 What's New（文案见 `/Users/danglei/Downloads/deeplog-v1.5-asc-metadata.md`），并为新增语种 `es-ES`、`pt-BR`、`fr-FR` 补全六字段商店文案（见 `docs/asc/appstore-copy-i18n.md`）。
+   - 替换 6.9"（1320×2868）宣传图为新版 ASO v3 暖纸白撞色 10 张成品（`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`）。
+   - 提交审核后跑 `asc-status.yml` 确认 `1.5 | IOS | WAITING_FOR_REVIEW`，并更新 `HANDOFF.md` / `progress.md`。
 
-- **扩语（第一优先）**：`es` + `pt-BR`。流程：往 `Resources/Localizable.xcstrings` 加语种 → `python3 scripts/sync_localizations.py --check` → 扩两 target 的 `CFBundleLocalizations` → 补单测覆盖率闸门 → 补 `docs/asc/appstore-copy-i18n.md` → `workflow_dispatch` 跑对应语种截图肉眼验无裁切。
+### Dispatch B · 1.6 / 后续预备队列
+
 - **RTL 专项（单独立卡）**：`ar`。必须前置全界面 RTL 镜像审计（不可只靠静态断言）。
-- **用户侧真机待验（TestFlight `build 6`/`7`）**：Card 4 转场开合手感（展开 0.36s snappy / 收起 0.26s）、浅↔深主题切换零白闪、德语真机长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
-
-### Dispatch C · ASO 宣传图重构与局部特写（OpenPencil 视觉方案）
-
-**背景与目标**：旧版 `scripts/compose-store-screenshots.swift` 为「整屏铺满 + 顶部遮盖条 + 细灰引线」，无法突出 1.4 的桌面交互式 Widget、StandBy 横屏、月报海报与洞察 RHYTHM 局部亮点。先由执行 Agent 用 **OpenPencil** 画出代表性样张供用户评审定调（样张/临时对比图输出到 `/Users/danglei/Downloads/` 或确认后入 `docs/asc/`）。
-
-#### 局部特写三条硬规则（绝不允许裁断或混入杂物）
-1. **独立组件优先直出，不做暴力截图裁切**：Widget（`widget-small` / `widget-medium` / `widget-large`）、StandBy（`widget-standby`）、`SharePosterView` 海报优先直接取 `ImageRenderer` 导出的独立完整卡片 PNG（天然无 TabBar、无状态栏、无相邻控件边缘）。
-2. **整屏局部取卡必须走容器完整边界框**：若必须从整屏截图中抠局部模块（如 Insights 的热力图卡、RHYTHM 节律卡、Projects 列表卡），在 `DeeplogUITests` 里按目标卡片的 `accessibilityIdentifier` 读取真实 `frame` 矩形（含完整圆角容器与 `16pt` 内边距），按容器外沿精准裁剪并套上同圆角 `clipPath`，**严禁出现文字切半、边框断线或边缘混入半截 Tab 栏/无关按钮**。
-3. **出图四边边缘自检**：每张图生成后必须用视觉/读取检查四边 `24px` 边缘带，发现任何半截字母、残缺图标或多余分割线即判废重切。
-
-#### 三种版式分工（1320×2868，6.9"）
-- **版式 1 · 整机悬浮（Hero Frame）**：用于核心全页流程（Home / Timer / Deep Mode）。真实手机截图等比缩至画布宽 `78%`（`1030px`）居中下放、圆角 `88px` + `1px` 微弱冷光描边（`#FFFFFF` 10%）；顶部保留 `460px` 高呼吸感标题区，不再盖住 App 顶部内容。
-- **版式 2 · 局部完整卡片特写（Card Spotlight）**：用于交互式 Widget、StandBy 床头模式、Insights 节律/热力图、月报海报。从独立渲染图或完整容器裁剪取卡，放大至画布宽 `86%`（`1135px`）居中悬浮，配合单条极简指示标签（如 `Tap Start or Pause directly`），四周彻底干净无杂物。
-- **版式 3 · 焦点放大镜（Callout Spotlight）**：用于在全页上下文中突出某个小操作（如「暂停态直接结束」「长按或 Reorder 排序」）。全屏底图缩为 `76%` 置底并降透明度至 `0.45`，上方悬浮放大的完整独立操作卡片/控制条（`1.18x`），形成清晰的景深与主次聚焦。
-
-#### OpenPencil 范例提示词（直接复制执行，先出 3 张样张）
-
-```text
-请使用 OpenPencil 在画布尺寸 1320×2868px（App Store 6.9" 规范）下，为 Deeplog（极简长期刻意练习计时器）绘制 3 张新版宣传图样张（输出 PNG 到 /Users/danglei/Downloads/deeplog-aso-v2-preview/），用于确认视觉风格后再批量脚本化。
-
-【统一视觉 Token（Blue Hour 深色克制美学）】
-- 画布背景：深海军蓝渐变 #0E1116 → #131A24（极弱径向微光 #82BFF5 8% 位于卡片后方）
-- 主标题：SF Pro Display Bold 88px，行高 1.08，字距 -0.02em，纯白偏冷 #F6F7F9，左对齐或居中对齐（三张保持统一），边距 96px
-- 副标题：SF Pro Text Regular 44px，#9AA8B8，与主标题间距 24px；严禁使用感叹号、emoji、彩带、连胜火苗等浮夸装饰
-- 强调色：#82BFF5（仅用于极细引导线/圆点标记或 1px 描边微光）
-- 素材约束：所有界面内容必须 100% 源自真实 UI 截图或真实组件渲染图（可先用仓库 docs/asc/screenshots/ 或 latest CI artifact 里的真实截图/widget-renders），禁止凭空捏造不存在的 UI；任何局部特写卡片必须保留完整圆角边界和内边距，四边严禁出现切半的文字、断掉的列表线、TabBar 残影或多余控件。
-
-【样张 1 · 版式 1 整机悬浮（Home 概览）】
-- 主标题："Your practice, at a glance."
-- 副标题："One tap to begin. Honest hours kept."
-- 构图：顶部留足 480px 纯净文案区；下方居中放置带细微外边框（1px rgba(255,255,255,0.12)，圆角 84px，柔和投影）的完整 Home 真实屏幕截图（宽度 1030px，底部留白 90px）。
-
-【样张 2 · 版式 2 局部完整卡片特写（交互式 Widget + StandBy）】
-- 主标题："Start from your Home Screen."
-- 副标题："Interactive widgets & StandBy ready."
-- 构图：不使用整屏手机截图。取独立的 `widget-medium` 完整圆角卡片图（放大至宽 1135px 居中偏上）与 `widget-standby` 完整横屏床头卡片图（宽 1135px 居中偏下），两张独立卡片垂直间距 72px，卡片外缘圆角与内部 padding 100% 完整，无任何桌面壁纸杂物或系统状态栏干扰。在 medium 卡右上角 Start/Pause 按钮旁加一条极简 2px 水平引导线与小字标注 "Start or pause in place"（34px #82BFF5）。
-
-【样张 3 · 版式 3 局部卡片聚焦（Insights 节律画像特写）】
-- 主标题："See when you focus best."
-- 副标题："Time-of-day rhythm & Deep Mode commitment."
-- 构图：底层放置 Insights 完整截图（宽 980px，降亮度/透明度至 40% 作为上下文背景）；上层居中偏下悬浮一张清晰放大的「RHYTHM 卡片完整局部特写」（必须严格沿着该卡片自己的圆角矩形外框截取，包含完整标题、四时段分布条与承诺率数字，四周额外加 1px rgba(130,191,245,0.35) 描边与深色投影），确保特写卡片内外均无任何截断文字或混入下方的按钮残片。
-```
+- **用户侧真机待验**：Card 4 转场开合手感、浅↔深主题切换零白闪、德/西/法长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
+- **ASO v3 批处理已落地**：局部特写硬规则（零半截文字、零 TabBar/滚动条残影）已固化至 `scripts/compose-store-screenshots.swift`。
 
 ---
 
