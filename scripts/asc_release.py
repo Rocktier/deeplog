@@ -67,6 +67,8 @@ TARGET_LOCALES = [
     "es-MX",
     "pt-BR",
     "fr-FR",
+    # 线上 1.4 还有 pl（波兰语）这个槽位，内容是英文模板；保留它以免商店列表回退
+    "pl",
 ]
 
 
@@ -172,6 +174,12 @@ def parse_copy() -> dict[str, dict[str, str]]:
             for field, value in baseline.items():
                 entry.setdefault(field, value)
         payload[locale] = entry
+
+    # 文档里没写的语种（例如线上的 pl 槽位）用英文兜底，避免商店列表回退成空白
+    primary_entry = payload[PRIMARY]
+    for locale in TARGET_LOCALES:
+        for field, value in primary_entry.items():
+            payload[locale].setdefault(field, value)
     return {"version_fields": payload, "app_fields": names}
 
 
@@ -435,44 +443,62 @@ def cmd_prepare(api: ASC) -> int:
         if locale in existing:
             body = {"data": {"type": "appStoreVersionLocalizations", "id": existing[locale]["id"],
                              "attributes": attributes}}
-            api.request("PATCH", f"/appStoreVersionLocalizations/{existing[locale]['id']}", body)
-            print(f"  更新本地化 {locale}")
+            try:
+                api.request("PATCH", f"/appStoreVersionLocalizations/{existing[locale]['id']}", body)
+                print(f"  更新本地化 {locale}")
+            except SystemExit as error:
+                problems.append(f"{locale}: {error}")
         else:
             body = {"data": {"type": "appStoreVersionLocalizations",
                              "attributes": {"locale": locale, **attributes},
                              "relationships": {"appStoreVersion": {
                                  "data": {"type": "appStoreVersions", "id": version_id}}}}}
-            api.request("POST", "/appStoreVersionLocalizations", body)
-            print(f"  新建本地化 {locale}")
+            try:
+                api.request("POST", "/appStoreVersionLocalizations", body)
+                print(f"  新建本地化 {locale}")
+            except SystemExit as error:
+                problems.append(f"{locale}: {error}")
 
     # App 名 / 副标题 属于 appInfo 层，只补新增语种
     if app_fields:
-        infos = api.get(f"/apps/{app_id}/appInfos?limit=10").get("data", [])
-        info_rows = [i for i in infos if i["attributes"].get("appStoreState") != "READY_FOR_DISTRIBUTION"]
-        info = (info_rows or infos)[0]
-        rows = api.get(f"/appInfos/{info['id']}/appInfoLocalizations?limit=50").get("data", [])
-        present = {r["attributes"]["locale"]: r for r in rows}
-        for locale in TARGET_LOCALES:
-            fields = app_fields.get(locale, {})
-            attributes = {k: v for k, v in (("name", fields.get("App Name")),
-                                            ("subtitle", fields.get("Subtitle"))) if v}
-            if not attributes:
-                continue
-            if locale in present:
-                current = present[locale]["attributes"]
-                if all(current.get(k) == v for k, v in attributes.items()):
+        info = None
+        for _ in range(10):
+            infos = api.get(f"/apps/{app_id}/appInfos?limit=10").get("data", [])
+            editable = [i for i in infos if i["attributes"].get("appStoreState") == "PREPARE_FOR_SUBMISSION"]
+            info = (editable or infos or [None])[0]
+            if editable:
+                break
+            time.sleep(6)
+        if info is None:
+            problems.append("找不到 appInfo")
+        else:
+            print(f"\nappInfo {info['id']} state={info['attributes'].get('appStoreState')}")
+            rows = api.get(f"/appInfos/{info['id']}/appInfoLocalizations?limit=50").get("data", [])
+            present = {r["attributes"]["locale"]: r for r in rows}
+            for locale in TARGET_LOCALES:
+                fields = app_fields.get(locale, {})
+                attributes = {k: v for k, v in (("name", fields.get("App Name")),
+                                                ("subtitle", fields.get("Subtitle"))) if v}
+                if not attributes:
                     continue
-                api.request("PATCH", f"/appInfoLocalizations/{present[locale]['id']}",
-                            {"data": {"type": "appInfoLocalizations", "id": present[locale]["id"],
-                                      "attributes": attributes}})
-                print(f"  更新 appInfo {locale}: {attributes}")
-            else:
-                api.request("POST", "/appInfoLocalizations",
-                            {"data": {"type": "appInfoLocalizations",
-                                      "attributes": {"locale": locale, **attributes},
-                                      "relationships": {"appInfo": {
-                                          "data": {"type": "appInfos", "id": info["id"]}}}}})
-                print(f"  新建 appInfo {locale}: {attributes}")
+                try:
+                    if locale in present:
+                        current = present[locale]["attributes"]
+                        if all(current.get(k) == v for k, v in attributes.items()):
+                            continue
+                        api.request("PATCH", f"/appInfoLocalizations/{present[locale]['id']}",
+                                    {"data": {"type": "appInfoLocalizations",
+                                              "id": present[locale]["id"], "attributes": attributes}})
+                        print(f"  更新 appInfo {locale}: {attributes}")
+                    else:
+                        api.request("POST", "/appInfoLocalizations",
+                                    {"data": {"type": "appInfoLocalizations",
+                                              "attributes": {"locale": locale, **attributes},
+                                              "relationships": {"appInfo": {
+                                                  "data": {"type": "appInfos", "id": info["id"]}}}}})
+                        print(f"  新建 appInfo {locale}: {attributes}")
+                except SystemExit as error:
+                    problems.append(f"appInfo {locale}: {error}")
 
     if problems:
         print("\n未写入的语种：", "; ".join(problems))
