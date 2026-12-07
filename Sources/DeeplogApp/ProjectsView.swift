@@ -65,6 +65,9 @@ struct ProjectsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    // UI 测试钩子：Button(label:) 会把 ProjectRow 的可访问性合并成
+                    // 「Piano, 25.3 h」这种拼接标签，按纯标题找元素会落空。
+                    .accessibilityIdentifier("project-row-\(project.title)")
                     .contextMenu {
                         if app.activeProjects.count > 1, !editMode.isEditing {
                             Button {

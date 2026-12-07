@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "Mode profond · %lld min";
 "Deep Mode · %lld min commitment" = "Mode profond · engagement de %lld min";
 "Deep Mode ›" = "Mode profond ›";
+"Delete" = "Supprimer";
+"Delete session" = "Supprimer la séance";
+"Delete this session?" = "Supprimer cette séance ?";
 "Discard" = "Supprimer";
 "Discard removes this session entirely" = "Supprimer efface cette session entièrement";
 "Discard session" = "Supprimer la session";
 "Discarding removes this session entirely. This cannot be undone." = "Supprimer efface cette session entièrement. Cette action est irréversible.";
 "Done" = "Terminé";
+"Duration" = "Durée";
+"Edit" = "Modifier";
 "Edit project" = "Modifier le projet";
+"Edit record" = "Modifier l’entrée";
+"Editing a record only changes this entry. Nothing else is touched." = "Modifier ne change que cette entrée. Rien d’autre n’est touché.";
+"End can't be in the future" = "La fin ne peut pas être dans le futur";
 "End early" = "Terminer plus tôt";
 "End must be after start" = "La fin doit être après le début";
 "End session" = "Terminer la session";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "Terminez une session et cette page commence à se remplir : totaux, jours de présence et destination des heures.";
 "Finish session" = "Terminer la session";
 "Focus" = "Concentration";
+"Focus (optional)" = "Focus (facultatif)";
 "Focus · %@" = "Concentration · %@";
 "Follow System Appearance" = "Suivre l’apparence du système";
 "For a true lock-in, use the system's Guided Access:" = "Pour un vrai verrouillage, utilisez l’Accès guidé du système :";
@@ -131,6 +140,7 @@
 "No sessions yet" = "Aucune session pour l’instant";
 "Not enough entries yet to show when you usually sit down." = "Pas assez d’entrées pour afficher votre heure habituelle de début.";
 "Not signed in" = "Non connecté";
+"Note" = "Remarque";
 "Note (optional)" = "Note (facultative)";
 "Nothing new in this backup — your log already has it all." = "Rien de nouveau dans cette sauvegarde — votre journal contient déjà tout.";
 "Nothing recorded yet" = "Rien d’enregistré pour l’instant";
@@ -181,6 +191,7 @@
 "See your practice compound" = "Voyez votre pratique porter ses fruits";
 "See your practice compound." = "Voyez votre pratique porter ses fruits.";
 "Session focus" = "Concentration de la session";
+"Sessions can be at most %lld hours" = "Une séance peut durer %lld heures au maximum";
 "Set a passcode so only you can end the session." = "Définissez un code pour que vous seul puissiez terminer la session.";
 "Settings" = "Réglages";
 "Share" = "Partager";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "Heures objectif (facultatif)";
 "Theme %@" = "Thème %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "Cette sauvegarde a été créée par une version plus récente de Deeplog (format %lld, cette version lit jusqu’à %lld). Mettez d’abord l’app à jour.";
+"This cannot be undone." = "Cette action est irréversible.";
 "This file has no rows." = "Ce fichier ne contient aucune ligne.";
 "This file is not a Deeplog backup." = "Ce fichier n’est pas une sauvegarde Deeplog.";
 "This month" = "Ce mois-ci";

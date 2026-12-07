@@ -723,4 +723,85 @@ do {
     )
 }
 
+// MARK: - SessionEditing（补录 / 微调的时间校验）
+
+do {
+    print("[SessionEditing]")
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    // 正常一条：一小时前开始，刚刚结束
+    let start = now.addingTimeInterval(-3600)
+    TestRunner.check(
+        SessionEditing.validate(start: start, end: now, now: now) == nil,
+        "刚结束的一小时补录通过"
+    )
+
+    // 零长度 / 倒挂
+    TestRunner.check(
+        SessionEditing.validate(start: now, end: now, now: now) == .endNotAfterStart,
+        "零长度被拒"
+    )
+    TestRunner.check(
+        SessionEditing.validate(start: now, end: now.addingTimeInterval(-60), now: now) == .endNotAfterStart,
+        "结束早于开始被拒"
+    )
+
+    // 未来：超出容差要拒，落在容差内要放（设备时钟略快是常态）
+    TestRunner.check(
+        SessionEditing.validate(
+            start: now.addingTimeInterval(-3600),
+            end: now.addingTimeInterval(5 * 60),
+            now: now
+        ) == .endInFuture,
+        "结束时间在未来 5 分钟被拒"
+    )
+    TestRunner.check(
+        SessionEditing.validate(
+            start: now.addingTimeInterval(-3600),
+            end: now.addingTimeInterval(30),
+            now: now
+        ) == nil,
+        "结束时间超出 30 秒（容差内）放行"
+    )
+
+    // 时长上限：24 小时整放行，多一分钟拒绝
+    TestRunner.check(
+        SessionEditing.validate(
+            start: now.addingTimeInterval(-24 * 3600),
+            end: now,
+            now: now
+        ) == nil,
+        "正好 24 小时放行"
+    )
+    TestRunner.check(
+        SessionEditing.validate(
+            start: now.addingTimeInterval(-25 * 3600),
+            end: now,
+            now: now
+        ) == .durationTooLong(maxHours: 24),
+        "25 小时被拒（误输入防护）"
+    )
+
+    // 只改时长这条路径：按分钟推 end
+    let base = Date(timeIntervalSince1970: 1_700_000_000)
+    TestRunner.check(
+        SessionEditing.end(start: base, minutes: 90) == base.addingTimeInterval(5400),
+        "90 分钟推出正确 end"
+    )
+    TestRunner.check(
+        SessionEditing.end(start: base, minutes: 0) == base.addingTimeInterval(60),
+        "0 分钟被夹到 1 分钟（不出零长度会话）"
+    )
+
+    // 每个 issue 都要有对应词条 key，避免 UI 拿到空气
+    TestRunner.check(
+        SessionEditIssue.endInFuture.messageKey == "End can't be in the future",
+        "未来时间有对应本地化 key"
+    )
+    TestRunner.check(
+        SessionEditIssue.durationTooLong(maxHours: 24).messageKey.contains("%lld"),
+        "超时长提示带占位符（小时数是变量）"
+    )
+}
+
 TestRunner.finish()

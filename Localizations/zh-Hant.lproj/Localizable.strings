@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "深度模式 · %lld 分鐘";
 "Deep Mode · %lld min commitment" = "深度模式 · 承諾 %lld 分鐘";
 "Deep Mode ›" = "深度模式 ›";
+"Delete" = "刪除";
+"Delete session" = "刪除這條工作階段";
+"Delete this session?" = "刪除這條工作階段？";
 "Discard" = "捨棄";
 "Discard removes this session entirely" = "捨棄會徹底刪除這次紀錄";
 "Discard session" = "捨棄這次紀錄";
 "Discarding removes this session entirely. This cannot be undone." = "捨棄會徹底刪除這次紀錄，且無法復原。";
 "Done" = "完成";
+"Duration" = "時長";
+"Edit" = "修改";
 "Edit project" = "編輯專案";
+"Edit record" = "修改這條紀錄";
+"Editing a record only changes this entry. Nothing else is touched." = "修改只影響這一條紀錄，不會動到其他內容。";
+"End can't be in the future" = "結束時間不能晚於現在";
 "End early" = "提前結束";
 "End must be after start" = "結束時間必須晚於開始時間";
 "End session" = "結束本次";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "完成一次紀錄，這頁就會開始累積 —— 總時長、你出現過的日子，以及時間去了哪裡。";
 "Finish session" = "結束紀錄";
 "Focus" = "專注";
+"Focus (optional)" = "焦點（選填）";
 "Focus · %@" = "專注 · %@";
 "Follow System Appearance" = "跟隨系統外觀";
 "For a true lock-in, use the system's Guided Access:" = "想要真正鎖住，請用系統的引導使用模式：";
@@ -131,6 +140,7 @@
 "No sessions yet" = "還沒有紀錄";
 "Not enough entries yet to show when you usually sit down." = "紀錄還不夠，看不出你通常在什麼時候坐下來練。";
 "Not signed in" = "未登入";
+"Note" = "備註";
 "Note (optional)" = "備註（可選）";
 "Nothing new in this backup — your log already has it all." = "這份備份裡沒有新內容 —— 你的紀錄裡都有了。";
 "Nothing recorded yet" = "還沒有紀錄";
@@ -181,6 +191,7 @@
 "See your practice compound" = "看見你的練習在複利";
 "See your practice compound." = "看見你的練習在複利。";
 "Session focus" = "本次專注";
+"Sessions can be at most %lld hours" = "單條工作階段最長 %lld 小時";
 "Set a passcode so only you can end the session." = "設定密碼，只有你能結束這次工作階段。";
 "Settings" = "設定";
 "Share" = "分享";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "目標小時數（可選）";
 "Theme %@" = "主題 %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "這份備份由更新版本的 Deeplog 產生（格式 %lld，目前版本最高支援 %lld）。請先更新 App。";
+"This cannot be undone." = "此操作無法復原。";
 "This file has no rows." = "這個檔案裡沒有紀錄。";
 "This file is not a Deeplog backup." = "這不是 Deeplog 的備份檔案。";
 "This month" = "本月";

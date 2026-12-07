@@ -67,12 +67,20 @@
 "Deep Mode · %lld min" = "Deep Mode · %lld min";
 "Deep Mode · %lld min commitment" = "Deep Mode · %lld min commitment";
 "Deep Mode ›" = "Deep Mode ›";
+"Delete" = "Delete";
+"Delete session" = "Delete session";
+"Delete this session?" = "Delete this session?";
 "Discard" = "Discard";
 "Discard removes this session entirely" = "Discard removes this session entirely";
 "Discard session" = "Discard session";
 "Discarding removes this session entirely. This cannot be undone." = "Discarding removes this session entirely. This cannot be undone.";
 "Done" = "Done";
+"Duration" = "Duration";
+"Edit" = "Edit";
 "Edit project" = "Edit project";
+"Edit record" = "Edit record";
+"Editing a record only changes this entry. Nothing else is touched." = "Editing a record only changes this entry. Nothing else is touched.";
+"End can't be in the future" = "End can't be in the future";
 "End early" = "End early";
 "End must be after start" = "End must be after start";
 "End session" = "End session";
@@ -86,6 +94,7 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went.";
 "Finish session" = "Finish session";
 "Focus" = "Focus";
+"Focus (optional)" = "Focus (optional)";
 "Focus · %@" = "Focus · %@";
 "Follow System Appearance" = "Follow System Appearance";
 "For a true lock-in, use the system's Guided Access:" = "For a true lock-in, use the system's Guided Access:";
@@ -131,6 +140,7 @@
 "No sessions yet" = "No sessions yet";
 "Not enough entries yet to show when you usually sit down." = "Not enough entries yet to show when you usually sit down.";
 "Not signed in" = "Not signed in";
+"Note" = "Note";
 "Note (optional)" = "Note (optional)";
 "Nothing new in this backup — your log already has it all." = "Nothing new in this backup — your log already has it all.";
 "Nothing recorded yet" = "Nothing recorded yet";
@@ -181,6 +191,7 @@
 "See your practice compound" = "See your practice compound";
 "See your practice compound." = "See your practice compound.";
 "Session focus" = "Session focus";
+"Sessions can be at most %lld hours" = "Sessions can be at most %lld hours";
 "Set a passcode so only you can end the session." = "Set a passcode so only you can end the session.";
 "Settings" = "Settings";
 "Share" = "Share";
@@ -208,6 +219,7 @@
 "Target hours (optional)" = "Target hours (optional)";
 "Theme %@" = "Theme %@";
 "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first." = "This backup was made by a newer Deeplog (format %lld, this build reads up to %lld). Update the app first.";
+"This cannot be undone." = "This cannot be undone.";
 "This file has no rows." = "This file has no rows.";
 "This file is not a Deeplog backup." = "This file is not a Deeplog backup.";
 "This month" = "This month";
