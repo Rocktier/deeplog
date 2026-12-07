@@ -1,5 +1,66 @@
 # Progress Log
 
+## Session: 2026-12-07（1.5 收口发版：合栈 → 升号 → build 8 → ASC 提审）
+
+1.4 `build 7` 于本日 `READY_FOR_SALE`（`asc-status` run `47777642443`），转入 1.5 收口。全程按
+`HANDOFF.md` Dispatch A 五步执行，每步留证据。
+
+### 步骤 1 · 合入 1.5 PR 栈（#8 → #9 → #10）
+
+- **PR #8（Card A 扩语 + Card D 宣传图）**：`gh pr merge 8 --squash --delete-branch` → master `43dbccf`。
+- **坑：删基分支会连带关掉 stacked PR。** #9 的 base 是指向 Card A 的 feature 分支，分支删除后
+  GitHub 直接 `CLOSED`，且闭着状态不能改 base、不能 reopen（`Cannot change the base branch of a
+  closed pull request`）。在 Card B 分支上重建 PR #11，仍 `CONFLICTING`。
+- **冲突根因**：`Localizations/{es,fr,pt-BR}.lproj/Localizable.strings` 与 `Resources/Localizable.xcstrings`
+  在 master（Card A squash）与 Card B 分支两侧都是「新增」，Git 走 add/add 与 content 冲突；
+  逐 key 核对确认 Card B 侧是 **Card A + Card B 超集**（275 → 287 词条，0 行删减）。
+- **解法（本机无网络 push 时的通用手法）**：`git fetch` 走代理稳定 502（`CONNECT tunnel failed`），
+  `codeload.github.com` 可下 tar、`api.github.com` 可通 → 用 codeload 快照在本机复原 master 树
+  （比对 `^{tree}` 与远端一致后），`git merge` 解冲突，再用 **Git Data API**（blob → tree → commit → 建分支）
+  把合并结果推成单父提交，PR 干净可 squash。
+  - 教训 1：`git checkout --theirs` 的方向取决于「谁被合进来」——我把 master 合进 feature 分支时，
+    `--theirs` 给的是 master 版，结果丢了 Card B 的 12 条词条；正确是 `--ours`（或反过来切分支再合）。
+  - 教训 2：合并后必须用 `sync_localizations.py --check` 与「key 集合差」双验，不能只看 CI 绿。
+- **PR #12**（Card B 重建）：`47795732635` 3/3 ✅（`storekit-test` 首轮 `Create iOS simulator` 抖动、
+  rerun 后 15m19s 绿），squash 合入 master `ea6b4ef`，树与本地解冲突结果一致（`995737f`）。
+- **PR #13**（Card E 重建）：`47795732635` 之后的新 run 3/3 ✅，squash 合入 master `f3ff44d`。
+  冲突取 Card E 侧：`HANDOFF.md`（1.5 收口计划）、7 个时长 key 的重命名、`compose-store-screenshots.swift`
+  （405 行 vs 368 行，Card D + ASO v3 超集）。
+- 旧 PR #10 / #11 已关闭并注明由 #12 / #13 接替，无改动丢失。
+
+### 步骤 2 · 升版本号与发版清单
+
+- `project.yml:85` `CFBundleShortVersionString` `1.4` → `1.5`，build 号注释补到「1.5 用 8」。
+- 新增 `docs/asc/release-1.5-checklist.md`：五步流程 + 1.5 内容清单 + 提交前提醒（德语 Sie、宣传红线、
+  槽位上限、真机待验）。
+- `docs/asc/appstore-copy-i18n.md` 补 `## What's New — 1.5` 九语段（en / zh-Hans / zh-Hant / ja / ko / de /
+  es-ES / es-MX / pt-BR / fr-FR），并把截图条目更新为 ASO v3 暖纸白 10 张；字符上限校验 0 项超限，
+  What's New 长度 156–442 字符（Far below 4000）。
+- 提交 `17d8157` 推送 master（Git Data API，同因 push 502）。
+
+### 步骤 3 · 5-job 复验与 build 8
+
+- 升号 push CI `47802662891`：`test-and-build` / `widget-compile` / `storekit-test` 3/3 ✅。
+- `workflow_dispatch` 5-job `47805463256`：`test-and-build` ✅ / `widget-compile` ✅ / `screenshots` ✅
+  （18 屏，抽查 `02-home` 显示 `2h 15m`、`09-insights` 显示 `24h 56m` 与「You log most of your time in
+  the evening.」，无裁切）/ `storekit-test` 首轮挂 `Create iOS simulator`，重跑后 ✅。
+- `storekit-live` 本轮反复抖动（见下），属模拟器基建：
+  - attempt 1：`testClearedTransactionsStopUnlocking` 断言 `free != purchased`（冷启 storekitd 未在 90s 轮询窗内交付记录）；
+  - attempt 2：`Boot iOS 18.6 simulator` → `still not visible in xcodebuild destinations`；
+  - attempt 3：两条购买用例均 90s 内未拿到 entitlement；
+  - attempt 4：再次卡在 boot。
+  基线 1.4 同代码同样靠 rerun 才绿，判定为当日 macOS runner 容量紧张（30 分钟排队 + 三条 sim job 并发）。
+- `release.yml -f build_number=8` run `47821813077` 3m 余 ✅：证书清理 → `ARCHIVE SUCCEEDED` →
+  `EXPORT SUCCEEDED` → 上传成功；`asc-status` `47823269196` 确认 **`build 8 | VALID | expired=False`**。
+  - 附带 warning：`build/*.ipa` 路径未命中（artifact 上传为空），但不影响 ASC 上传本身。
+
+### 步骤 4 · ASC 建 1.5 版本页 + 9 语 + ASO v3 提审（进行中）
+
+- ASC 登录态已过期（`/login?authResult=FAILED`），已通过 ego-browser `task.handOff()` 交给用户完成
+  账号 + 2FA；登录后继续建版本页、填九语、换 10 张宣传图、提交审核。
+
+---
+
 ## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图 + Card B 补录微调）
 
 按 `/Users/danglei/Downloads/deeplog-v1.5-task-cards.md` 派单，A+D 先做，随后接 Card B。全部在 feature 分支

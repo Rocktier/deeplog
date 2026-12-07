@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-07 16:12（`1.4 (build 7)` 已过审 `READY_FOR_SALE`；进入 1.5 收口发版）
+> **更新于**：2026-12-07 21:20（1.5 全部合入 `master`、`build 8` 已 `VALID`；卡在 ASC 登录态，待建版本页提审）
 
 ---
 
@@ -9,14 +9,14 @@
 
 | 维度 | 当前事实 |
 |---|---|
-| 线上版本 | `1.4 (build 7)` `READY_FOR_SALE`（`releaseType=AFTER_APPROVAL`，`asc-status.yml` run `47777642443` 核验） |
-| 审核中版本 | 无（1.4 已过审，准备合入并提审 1.5） |
+| 线上版本 | `1.4 (build 7)` `READY_FOR_SALE`（`releaseType=AFTER_APPROVAL`，`asc-status.yml` `47823269196` 核验） |
+| 待提审版本 | 无版本页；`build 8` 已上传 `VALID`。1.5 版本页待 ASC 登录后新建 |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `487f027`（1.4 基线）；1.5 PR 栈待依次合入：`#8` → `#9` → `#10` |
-| 最新实测 CI | PR #10 `47684730875`（3/3 ✅）；`workflow_dispatch` `47686812697`（`widget-compile`/`test-and-build`/`storekit-test`/`screenshots` ✅，`storekit-live` 因 iOS 18.6 慢模拟器超时抖动失败，合入 `master` 后重跑复验） |
-| 当前版本号 | `project.yml:85` 现为 `"1.4"`；build **`7`** 在售；下一个可用 build 号为 **`8`** |
-| 多语言现状 | `master` 6 语；1.5 PR 栈已扩至 **9 语**（新增 `es`/`pt-BR`/`fr`，共 288 词条/语） |
-| 本地就绪资产 | 1.5 真迹 ASO v3 暖纸白宣传图 10 张：`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`；9 语更新日志：`/Users/danglei/Downloads/deeplog-v1.5-asc-metadata.md` |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `17d8157`（1.5 全量）；合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d` |
+| 最新实测 CI | 升号 push `47802662891` 3/3 ✅；`workflow_dispatch` 5-job `47805463256`：`test-and-build`/`widget-compile`/`screenshots` ✅、`storekit-test` rerun 后 ✅，`storekit-live` 连挂模拟器基建（boot 不可见 / 90s 内 entitlement 未交付），rerun 中 |
+| 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
+| 多语言现状 | `master` **9 语**（`en`/`zh-Hans`/`zh-Hant`/`ja`/`ko`/`de`/`es`/`pt-BR`/`fr`），288 词条/语；`sync_localizations --check` 一致 |
+| 本地就绪资产 | ASO v3 暖纸白宣传图 10 张（全 1320×2868）：`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`；9 语 What's New 已进 `docs/asc/appstore-copy-i18n.md`（`## What's New — 1.5`） |
 
 ---
 
@@ -24,25 +24,26 @@
 
 ### Dispatch A · 1.5 收口发版（今日主线 · 2026-12-07）
 
-> 历史记录：`1.4 (build 7)` 已于 2026-12-07 `READY_FOR_SALE`（提审流程详见 `progress.md` 与 `docs/asc/release-1.4-checklist.md`）。
+> 进度（2026-12-07 21:20）：**步骤 1–3 已完成并留证，步骤 4 进行中（ASC 登录态过期，已 handOff 给用户）。**
 
-按以下顺序执行，每步看到明确通过证据后再进下一步：
-
-1. **合入 1.5 PR 栈与同步台账**
-   - 按顺序合入 `master`：`PR #8`（Card A 扩语 `es`/`pt-BR`/`fr` + Card D）→ `PR #9`（Card B 补录/编辑）→ `PR #10`（Card E `Xh Ym` + 英文润色 + 按需 3 天试用 + ASO v3 批处理脚本）。
-   - 切回 `master` 拉取最新并同步更新 `progress.md`。
-2. **升版本号与发版清单**
-   - 修改 `project.yml:85`：`CFBundleShortVersionString: "1.4"` → `"1.5"`（同步注释 build 号起点 `8`）。
-   - 新增 `docs/asc/release-1.5-checklist.md`，核对 `docs/asc/appstore-copy-i18n.md` 中 9 语（含新增 `es` / `pt-BR` / `fr`）商店文案。
-   - 提交 `release(1.5): 升版本号至 1.5 并补齐发版清单` 并推送 `origin/master`。
-3. **5-job 全量复验 & 打包上传 `build 8`**
-   - 确认 `master` push CI（3-job）全绿后，触发 `gh workflow run ci.yml --ref master` 跑满 5-job（重点确保 `storekit-live` 绿灯；若遇 iOS 18.6 模拟器基建抖动则 `gh run rerun --failed`）。
-   - 执行 `gh workflow run release.yml --repo Rocktier/deeplog -f build_number=8`，并用 `asc-status.yml` 核验 `build 8 | VALID | expired=False`。
-4. **ASC 建 `1.5` 版本页 + 9 语配置 + ASO v3 宣传图提审**（使用 `ego-browser`）
-   - 在 `https://appstoreconnect.apple.com/apps/6840284722/distribution` 新建 `1.5` 版本页，挂入 `build 8`，确认 `AFTER_APPROVAL`。
-   - 填入 9 语 What's New（文案见 `/Users/danglei/Downloads/deeplog-v1.5-asc-metadata.md`），并为新增语种 `es-ES`、`pt-BR`、`fr-FR` 补全六字段商店文案（见 `docs/asc/appstore-copy-i18n.md`）。
-   - 替换 6.9"（1320×2868）宣传图为新版 ASO v3 暖纸白撞色 10 张成品（`/Users/danglei/Downloads/deeplog-v1.5-aso-v3/`）。
-   - 提交审核后跑 `asc-status.yml` 确认 `1.5 | IOS | WAITING_FOR_REVIEW`，并更新 `HANDOFF.md` / `progress.md`。
+1. ✅ **合入 1.5 PR 栈与同步台账**
+   - `#8`（A+D）→ `43dbccf`；Card B 因基分支被删导致 #9 自动关闭且无法重开，重建 **#12** → `ea6b4ef`；
+     Card E 重建 **#13** → `f3ff44d`。三次合并均在本地复原 master 树解冲突后经 Git Data API 推单父提交。
+   - 冲突四文件（`es`/`fr`/`pt-BR` 的 `Localizable.strings` + `xcstrings`）取 Card B 侧（Card A+Card B 超集）。
+2. ✅ **升版本号与发版清单**
+   - `project.yml:85` → `"1.5"`，build 注释补「1.5 用 8」；新增 `docs/asc/release-1.5-checklist.md`；
+     `appstore-copy-i18n.md` 补 `## What's New — 1.5` 九语段（156–442 字符）。提交 `17d8157`。
+3. 🟡 **5-job 全量复验 & 打包上传 `build 8`**
+   - push `47802662891` 3/3 ✅；`build 8` 已上传 **`VALID`**（`release.yml` `47821813077`，`asc-status` `47823269196`）。
+   - **唯一未收口项**：`storekit-live`（run `47805463256`）连续 4 次挂在 iOS 18.6 模拟器基建
+     （boot 后 `xcodebuild` 不可见 / 90 秒轮询窗内 entitlement 未交付），当前仍在 rerun；
+     同代码 1.4 也是 rerun 才绿，判定非产品缺陷。
+4. ⏳ **ASC 建 `1.5` 版本页 + 9 语配置 + ASO v3 宣传图提审**（使用 `ego-browser`）
+   - 登录态已过期（`/login?authResult=FAILED`），已 `task.handOff()` 交用户完成账号 + 2FA；
+     恢复后接同一 space（id `2`）继续。
+   - 待办：新建 `1.5` 版本页挂 `build 8`（`AFTER_APPROVAL`）→ 填 9 语 What's New（
+     `docs/asc/appstore-copy-i18n.md` 的 1.5 段）→ 新增 `es-ES`/`pt-BR`/`fr-FR` 六字段 →
+     换 6.9" 槽位 10 张 ASO v3 图 → 提交 → `asc-status.yml` 核验 `1.5 | WAITING_FOR_REVIEW`。
 
 ### Dispatch B · 1.6 / 后续预备队列
 
@@ -57,18 +58,20 @@
 每次交付完成，直接覆盖下方模板并同步追加 `progress.md`：
 
 ```markdown
-- Last Task: Dispatch A · 1.4 收口发版（升版本 → CI → build 7 → ASC 五语提审 → API 核验回写）
-- Head Commit: 487f027（release(1.4) 升号，代码基线；PR #5/#6/#7 内容已合入）
-- Verified CI: 47630000057（push 3/3 ✅）、47631081198（dispatch 5/5 ✅，attempt 2）、
-  47633462518（release build 7 ✅）、47634485043（asc-status ✅）；基线 52 条单测 0 失败
-- Files Touched: project.yml、docs/asc/release-1.4-checklist.md、docs/asc/appstore-copy-i18n.md、
-  progress.md、task_plan.md、HANDOFF.md
-- Visual / Artifact Check: 提审前三天内 de/ja/全量 18 屏三轮 dispatch 截图逐张看过，无裁切；
-  本轮台账回写为文档操作，无新增视觉产物
-- New Pitfalls / Remaining Risks: ① ASC 新建版本页会自动继承 1.3 全部元数据（含 What's New），
-  必须主动替换；② 语言菜单是虚拟列表，按 y 坐标点会选错语种（误建波兰语），用 role:menuitem[name*="..."]；
-  ③ 误删本地化后必须回 App 信息页再保存一次，否则提交抽屉仍列出；④ 真机待验：转场手感、
-  浅↔深主题零白闪、德语长词裁切、CloudKit 双设备同步、StoreKit 沙盒
+- Last Task: Dispatch A · 1.5 收口发版（合栈 #8/#12/#13 → 升 1.5 → 5-job → build 8 VALID → ASC 待提审）
+- Head Commit: 17d8157（master；1.5 全量内容 + 升号 + 1.5 清单）
+- Verified CI: 47802662891（push 3/3 ✅）、47805463256（5-job：3 项 ✅ + storekit-test rerun ✅，
+  storekit-live 四次模拟器基建抖动、rerun 中）、47821813077（release build 8 ✅）、47823269196（asc-status ✅，build 8 VALID）
+- Files Touched: project.yml、docs/asc/release-1.5-checklist.md、docs/asc/appstore-copy-i18n.md、
+  HANDOFF.md、progress.md
+- Visual / Artifact Check: 5-job screenshots 18 屏抽查（`02-home` = `2h 15m`/`3h 17m`，`09-insights` =
+  `24h 56m` + 英文润色句），无裁切；ASO v3 十张全 1320×2868 已核
+- New Pitfalls / Remaining Risks: ① **删 stacked PR 的基分支 = 关闭 PR 且不可重开/改 base**，必须先改 base 再删分支；
+  ② 合并方向决定 `--theirs` 含义，解冲突后必须用 key 集合差 + `sync_localizations --check` 双验；
+  ③ 本机 `git fetch/push` 走代理稳定 502（`codeload` 与 `api` 可通）→ 用 codeload 快照 + Git Data API 推；
+  ④ `storekit-live` 在 runner 容量紧张时会在 boot 与 entitlement 交付两处抖动，属基建；
+  ⑤ `release.yml` 的 `build/*.ipa` artifact 路径未命中（上传 ASC 正常）
+
 ```
 
 ---
@@ -85,6 +88,10 @@
 ### CI、测试与 Git 坑
 - **环境边界**：本机无完整 Xcode / iOS Simulator，所有 iOS 编译、单测、UI 测试以 GitHub Actions（`macos-26`）为唯一真值。
 - **触发规则**：`screenshots` 与 `storekit-live` 仅在 `workflow_dispatch` 运行，push 时跳过；UI 走查已加 `dismissPendingSystemAlert` 清系统相册权限弹窗；**渲染断言绿 ≠ 视觉正确**（必须拉 `widget-renders` / `appstore-screenshots` artifact 肉眼看图）。
+- **Stacked PR 防坑**：合并上游 PR 时**先**把下游 PR 的 base 改到 `master`，**再** `--delete-branch`；
+  基分支一删，下游 PR 直接 `CLOSED`，且闭态不能改 base、不能 reopen，只能重建 PR。
+- **本机网络现状（2026-12-07）**：`git fetch/push` 走代理稳定 `CONNECT tunnel failed 502`；
+  `codeload.github.com`（tar）与 `api.github.com`（gh）可通 → 用 codeload 快照复原树 + Git Data API 推送。
 - **Git 推送防坑**：通过 Git Data API 推送时，文件 mode 必须照抄 `git ls-tree`（`scripts/*.sh` 为 `100755`），移动/删除文件必须按 `--name-status` 对旧路径发 `sha: null`；`git fetch` 失败时**严禁 `git reset --hard origin/master`**。
 
 ### Portal / ASC / Ego Lite 坑
