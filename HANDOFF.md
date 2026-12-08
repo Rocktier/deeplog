@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-08 01:00（**1.5 已提审 `WAITING_FOR_REVIEW`**，等 Apple 审核；**5-job CI 已干净全绿收口**；ASC 全流程走 API 脚本，不再需要网页登录）
+> **更新于**：2026-12-08 10:45（**1.5 已过审并在美区实际上线**，`READY_FOR_SALE`；5-job CI 干净全绿；ASC 全流程走 API 脚本，不再需要网页登录）
 
 ---
 
@@ -9,10 +9,10 @@
 
 | 维度 | 当前事实 |
 |---|---|
-| 线上版本 | `1.4 (build 7)` `READY_FOR_SALE`（`releaseType=AFTER_APPROVAL`，`asc-status.yml` `47823269196` 核验） |
-| 审核中版本 | `1.5 (build 8)` `WAITING_FOR_REVIEW`（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`，`asc-status.yml` `47832629652` 核验） |
+| 线上版本 | **`1.5 (build 8)` `READY_FOR_SALE`**（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`；`asc-status.yml` `47972108049` 核验），公开 `itunes.apple.com/lookup` 美区返回 `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`；中国区未上架（与 IAP 剔除中国大陆一致） |
+| 审核中版本 | 无（`1.5` 已于 2026-12-08 过审自动上线；ASC 里 `1.4` 仍保留 `READY_FOR_SALE` 历史状态） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `781de5f`（其后仅台账提交）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `fb3511b`（其后仅台账提交）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
 | 最新实测 CI | **5-job 全绿** `47863371462`（`master` `5631063`）：`test-and-build` ✅ / `widget-compile` ✅ / `storekit-test` ✅（UI 4 例 0 失败）/ `screenshots` ✅（18 屏，artifact `appstore-screenshots`）/ `storekit-live` ✅（3 例 0 失败，43.2s，无 rerun） |
 | 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（288 词条/语）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
@@ -36,13 +36,15 @@
      appInfo（`PREPARE_FOR_SUBMISSION` 那份）补四个新语种的名称与副标题
    - `screenshots` `47831976535`：6.9" 槽位（`APP_IPHONE_67`）10 张全 `COMPLETE`
    - `submit` `47832458329`：复制审核备注 → 提交单 `d9b737fd` → `submitted: true`
-5. ⏳ **等审核**：`1.5` 过审后自动上线（`AFTER_APPROVAL`）；`1.4` 在此之前继续在售
+5. ✅ **过审上线（2026-12-08）**：`AFTER_APPROVAL` 自动发布，`asc-status` `47972108049` 显示
+   `1.5 | READY_FOR_SALE`；公开查询接口确认美区已在售（`currentVersionReleaseDate=2026-12-07T20:20:37Z`）。
 
 > **CI 已收口（2026-12-08 00:52）**：`storekit-live` 的干净全绿记录已拿到——5-job `47863371462`
 > （`5631063`）五 job 全 ✅，`storekit-live` 3 例 0 失败 43.2s，未依赖 rerun。
 > 前一晚 `47805463256` / `47850742268` 的失败是 iOS 18.6 模拟器基建抖动与排队取消，非产品缺陷。
-> **`1.5` 状态复核仍为 `WAITING_FOR_REVIEW`（`asc-status` `47870219222`），不需要再次提交**；
-> 下一次 ASC 动作只在两种情况下发生：Apple 退回（改后重跑 `mode=submit`）或过审上线后开 1.6。
+> **`1.5` 已过审上线（`asc-status` `47972108049`），Dispatch A 全部五步收口**；
+> 下一次 ASC 动作只在开 1.6 时发生：`project.yml` 升号 → `release.yml -f build_number=9` →
+> `asc-release.yml` 的 `prepare` → `screenshots` → `submit`。
 
 ### Dispatch B · 1.6 / 后续预备队列
 
@@ -57,11 +59,11 @@
 每次交付完成，直接覆盖下方模板并同步追加 `progress.md`：
 
 ```markdown
-- Last Task: Dispatch A · 1.5 收口发版（已提审 `WAITING_FOR_REVIEW`；5-job CI 全绿收口）
-- Head Commit: `5631063` + 本次台账提交（master；含 ASC API 发版自动化与 CI 冷启动修复）
+- Last Task: Dispatch A · 1.5 收口发版（**已过审上线，五步全收口**；5-job CI 全绿）
+- Head Commit: `fb3511b` + 本次上线回写提交（master；含 ASC API 发版自动化与 CI 冷启动修复）
 - Verified CI: `47821813077`（release build 8 ✅）、`47831062452`（prepare）、`47831976535`
-  （screenshots 10/10 COMPLETE）、`47832458329`（submit）、`47832629652` 与 `47870219222`
-  （asc-status：1.5 `WAITING_FOR_REVIEW` / 1.4 `READY_FOR_SALE` / build 8 `VALID`）、
+  （screenshots 10/10 COMPLETE）、`47832458329`（submit）、`47832629652` / `47870219222`
+  （审核中复核）、**`47972108049`（asc-status：1.5 `READY_FOR_SALE`，公开接口确认美区在售）**、
   **`47863371462` 5-job 全绿**（`test-and-build`、`widget-compile`、`storekit-test`、`screenshots`、`storekit-live`）
 - Files Touched: scripts/asc_release.py（新）、.github/workflows/asc-release.yml（新）、
   docs/asc/screenshots/aso-v3-2026-12/（10 张入库）、docs/asc/release-1.5-checklist.md、

@@ -136,6 +136,21 @@ GitHub 的 macOS runner 队列在 24–25 分钟后会把仍是 `queued` 的 job
   等 job 时长真涨起来（或 `xcodebuild` 拆成独立 job 后）再议。
 - 本机若仍要跑包级单测，用 `--scratch-path` 把产物丢到 `/tmp`，仓库里不再落 `.build`。
 
+### 步骤 6 · 过审上线（2026-12-08 10:36 · run `47972108049`）
+
+- 用户收到 Apple 的「通过」通知后，跑 `asc-status.yml` 复核：
+  **`1.5 | IOS | READY_FOR_SALE | releaseType=AFTER_APPROVAL`**，`1.4` 仍是 `READY_FOR_SALE`
+  （ASC 保留历史版本记录，不表示它还在商店前台）。`build 8 | VALID`，内购 `APPROVED`。
+- 再用公开接口确认「真的上架」，不能只看 ASC 状态：
+  `https://itunes.apple.com/lookup?id=6840284722&country=us` →
+  `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`（北京时间 12-08 04:20）、
+  `trackName=Deeplog - Practice Timer`，Release Notes 已是 1.5 文案（`2h 12m` 等）。
+  `country=cn` 查无结果，与中国区未上架一致。
+- **教训**：ASC 的 `READY_FOR_SALE` 只说明版本在可发布状态；是否真的推到商店前台，
+  必须用 `itunes.apple.com/lookup` 交叉验证版本与时间，两个源都留证才算收口。
+- `HANDOFF.md` Dispatch A 五步至此全绿；下一次 ASC 动作等 1.6：`project.yml` 升号 →
+  `release.yml -f build_number=9` → `asc-release.yml` 的 `prepare` / `screenshots` / `submit`。
+
 ---
 
 ## Session: 2026-12-06（深夜 · 1.5 Card A 扩语 + Card D 多语言宣传图 + Card B 补录微调）
@@ -1236,11 +1251,11 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | `1.4 (build 7)` 线上 `READY_FOR_SALE`；**`1.5 (build 8)` 已提审 `WAITING_FOR_REVIEW`**（版本 `8826a04d`，提交单 `d9b737fd`，`AFTER_APPROVAL`，过审自动上线）；1.5 的 9 语 App 内文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地；5-job CI `47863371462` 全绿 |
-| Where am I going? | 等 Apple 审核（平均 24–48h）→ 过审自动上线 → 开 1.6（RTL `ar` 专项另立卡）；期间推进真机四项待验（转场手感、浅深零白闪、德/西/法长词裁切、CloudKit 双设备 + StoreKit 沙盒） |
+| Where am I? | **`1.5 (build 8)` 已过审并在美区实际上线**（`READY_FOR_SALE`，`asc-status` `47972108049` + 公开 lookup `version=1.5` / 发布于 `2026-12-07T20:20:37Z`）；1.4 仍是 ASC 历史 `READY_FOR_SALE`，但商店前台已是 1.5；9 语 App 内文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地；5-job CI `47863371462` 全绿 |
+| Where am I going? | 开 1.6（`project.yml` 升号 → `build_number=9` → ASC 四步；RTL `ar` 专项另立卡）；期间推进真机四项待验（转场手感、浅深零白闪、德/西/法长词裁切、CloudKit 双设备 + StoreKit 沙盒） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier；⑧ macOS runner 排队 24–25 分钟会把仍 `queued` 的 job 判 `cancelled`（`steps` 为空），像失败其实是没抢到机器；⑨ ASC 截图槽位枚举会随年份漂移（6.9 与 6.7 已并为 `APP_IPHONE_67`），写死就会 409 |
-| What have I done? | 1.1/1.2/1.3/1.4 四版上线；**1.5 全流程收口并已提审**：PR 栈合入（#8/#12/#13）→ 升号 1.5 → build 8 上传 `VALID` → ASC API 建版本页/11 语/10 张图/提交审核 → 5-job CI 干净全绿；ASC 发版从「每天守网页 + 2FA」改成四条命令 |
+| What have I done? | **1.1–1.5 五版上线**；1.5 全流程收口：PR 栈合入（#8/#12/#13）→ 升号 1.5 → build 8 上传 `VALID` → ASC API 建版本页/11 语/10 张图/提交审核 → 5-job CI 干净全绿 → 过审自动上线；ASC 发版从「每天守网页 + 2FA」改成四条命令 |
 
 ---
 

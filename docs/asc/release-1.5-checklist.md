@@ -6,6 +6,8 @@
 > 本清单按 `HANDOFF.md` Dispatch A 的五步执行，每步留证据再进下一步。
 >
 > **1.4 已于 2026-12-07 过审 `READY_FOR_SALE`**（`1.4 | build 7`，`asc-status.yml` run `47777642443`）。
+> **1.5 已于 2026-12-08 过审并自动上线**（`1.5 | build 8`，`asc-status.yml` run `47972108049`，
+> 公开接口确认美区 `version=1.5`，发布于 `2026-12-07T20:20:37Z`）。本清单五阶段全部收口。
 
 ---
 
@@ -139,6 +141,29 @@ gh workflow run asc-status.yml --repo Rocktier/deeplog
 
 **实测**：`asc-status.yml` `47832629652` → `1.5 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`，
 `1.4 | READY_FOR_SALE`，`build 8 | VALID`。
+
+---
+
+## 阶段 4：过审上线（2026-12-08）
+
+Apple 审核通过后，不能只看 ASC 状态就宣布上线，两个源交叉验证：
+
+```bash
+gh workflow run asc-status.yml --repo Rocktier/deeplog
+curl -sS 'https://itunes.apple.com/lookup?id=6840284722&country=us' | python3 -m json.tool
+```
+
+| 核验项 | 结果 | 证据 |
+|---|---|---|
+| ASC 版本状态 | `1.5 | IOS | READY_FOR_SALE | AFTER_APPROVAL` | `asc-status.yml` `47972108049`（2026-12-08 10:35 CST） |
+| 商店前台版本 | `version=1.5` | `itunes.apple.com/lookup?country=us` |
+| 实际上架时间 | `2026-12-07T20:20:37Z`（北京时间 12-08 04:20） | 同上 `currentVersionReleaseDate` |
+| Release Notes | 已是 1.5 文案（`2h 12m` 等） | 同上 `releaseNotes` |
+| 中国区 | 查无结果（与 IAP 剔除中国大陆一致） | 同上 `country=cn` |
+| build / 内购 | `build 8 | VALID`、`com.rocktier.deeplog.pro | APPROVED` | `47972108049` |
+
+**注意**：ASC 里 `1.4` 也仍显示 `READY_FOR_SALE`，那是历史版本记录，不代表它还在商店前台；
+前台版本以公开 lookup 为准。
 
 ---
 
