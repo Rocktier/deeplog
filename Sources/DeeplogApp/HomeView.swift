@@ -11,6 +11,8 @@ struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showNewProject = false
+    /// 机械快门触感：每次主按钮动作 +1，sensoryFeedback 据此触发。
+    @State private var feedbackTick = 0
 
     init(ringNamespace: Namespace.ID? = nil) {
         self.ringNamespace = ringNamespace
@@ -139,6 +141,7 @@ struct HomeView: View {
                 mainButton(for: project)
                     .padding(.horizontal, 24)
                     .padding(.top, 32)
+                    .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
 
                 // Last 行（Ive 减法：一行 caption）
                 if let last = app.recentSession {
@@ -158,14 +161,14 @@ struct HomeView: View {
         if app.runningSession != nil {
             HStack(spacing: 12) {
                 Button {
+                    feedbackTick += 1
                     Task { await app.pauseTimer() }
                 } label: {
                     Text("Pause")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .buttonStyle(PressableBorderedStyle(tint: theme.accent))
 
                 Button {
                     presentTimer()
@@ -175,11 +178,11 @@ struct HomeView: View {
                         .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             }
         } else if app.openPausedSession != nil {
             Button {
+                feedbackTick += 1
                 Task { await app.resumeTimer(for: project) }
             } label: {
                     Text("Resume")
@@ -187,10 +190,10 @@ struct HomeView: View {
                         .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         } else {
             Button {
+                feedbackTick += 1
                 Task {
                     await app.startTimer(for: project)
                     presentTimer()
@@ -201,8 +204,7 @@ struct HomeView: View {
                         .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         }
     }
 }

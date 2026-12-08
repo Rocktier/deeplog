@@ -149,6 +149,7 @@
 "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "딥 모드가 약속한 시간에 도달하면 조용한 소리가 한 번 나요. 기본은 꺼져 있고, 음악과 섞이며, 무음 스위치를 따릅니다.";
 "Open Deeplog to start" = "Deeplog을 열어 시작하세요";
 "Open Settings → Accessibility → Guided Access and turn it on." = "'설정 → 손쉬운 사용 → 안내 모드'를 열고 켜세요.";
+"PROMISE KEPT" = "약속을 지켰다";
 "Pause" = "일시정지";
 "Pause practice" = "연습 일시정지";
 "Pause the running practice session without starting a new one." = "새 세션을 시작하지 않고 진행 중인 연습을 일시정지해요.";

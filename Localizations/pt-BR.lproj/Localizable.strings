@@ -149,6 +149,7 @@
 "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "Um som suave quando uma sessão de modo profundo atinge o tempo prometido. Desativado por padrão, mistura-se com sua música e respeita o modo silencioso.";
 "Open Deeplog to start" = "Abra o Deeplog para começar";
 "Open Settings → Accessibility → Guided Access and turn it on." = "Abra Ajustes → Acessibilidade → Acesso Guiado e ative-o.";
+"PROMISE KEPT" = "PROMESSA CUMPRIDA";
 "Pause" = "Pausar";
 "Pause practice" = "Pausar a prática";
 "Pause the running practice session without starting a new one." = "Pausa a sessão em andamento sem iniciar uma nova.";

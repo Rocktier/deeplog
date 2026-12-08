@@ -162,6 +162,7 @@ struct ProjectDetailView: View {
                     accent: theme.accent,
                     lineWidth: 8,
                     numberFont: .system(size: 20, weight: .semibold),
+                    numberSize: 20,
                     showsSubtitle: false
                 )
                 .frame(width: 92, height: 92)

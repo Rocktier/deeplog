@@ -149,6 +149,7 @@
 "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "ディープモードが約束の時刻に達したとき、静かな音が一度鳴ります。初期設定はオフで、音楽と混ざり、消音スイッチにも従います。";
 "Open Deeplog to start" = "Deeplog を開いて開始";
 "Open Settings → Accessibility → Guided Access and turn it on." = "「設定 → アクセシビリティ → アクセスガイド」を開いてオンにします。";
+"PROMISE KEPT" = "約束を守った";
 "Pause" = "一時停止";
 "Pause practice" = "練習を一時停止";
 "Pause the running practice session without starting a new one." = "新しい記録を始めずに、進行中の練習を一時停止します。";

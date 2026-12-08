@@ -149,6 +149,7 @@
 "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch.";
 "Open Deeplog to start" = "Open Deeplog to start";
 "Open Settings → Accessibility → Guided Access and turn it on." = "Open Settings → Accessibility → Guided Access and turn it on.";
+"PROMISE KEPT" = "PROMISE KEPT";
 "Pause" = "Pause";
 "Pause practice" = "Pause practice";
 "Pause the running practice session without starting a new one." = "Pause the running practice session without starting a new one.";

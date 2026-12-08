@@ -9,11 +9,15 @@ import DeeplogUI
 struct DeepModeView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let session: PracticeSession
     var isPaused: Bool = false
 
     @State private var showEndSheet = false
+    /// 入场柔化：0.22s 淡入 = 「关门专注」的心理切换。
+    @State private var appeared = false
+    @State private var feedbackTick = 0
 
     /// 倒计时数字随 Dynamic Type 放大，但封顶：再大就装不进环里了。
     @ScaledMetric(relativeTo: .largeTitle) private var countdownSize: CGFloat = 56
@@ -50,12 +54,14 @@ struct DeepModeView: View {
 
             VStack(spacing: 0) {
                 Button {
+                    feedbackTick += 1
                     showEndSheet = true
                 } label: {
                     Text("End early")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                 }
+                .buttonStyle(PressScaleButtonStyle())
                 .padding(.bottom, 12)
 
                 Text("Leaving the app marks this session interrupted")
@@ -66,6 +72,15 @@ struct DeepModeView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
+        .opacity(appeared ? 1 : 0)
+        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+        .onAppear {
+            if reduceMotion || AmbientMotion.isUITesting {
+                appeared = true
+            } else {
+                withAnimation(.easeOut(duration: 0.22)) { appeared = true }
+            }
+        }
         .sheet(isPresented: $showEndSheet) {
             EndSheetView()
         }
@@ -79,6 +94,8 @@ struct DeepModeView: View {
                     Text(Format.countdown(remaining))
                         .font(.system(size: min(countdownSize, 72), weight: .semibold))
                         .monospacedDigit()
+                        .contentTransition(.numericText(countsDown: true))
+                        .animation(reduceMotion || AmbientMotion.isUITesting ? nil : .easeOut(duration: 0.2), value: remaining)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text(projectTitle)
@@ -133,6 +150,8 @@ struct DeepModeCompletionView: View {
 
     @State private var ringDrawn = false
     @State private var posterData: EndedPosterData?
+    /// 练满承诺时长才有「PROMISE KEPT」印章：提前结束不盖。
+    @State private var stampDropped = false
 
     private var project: Project? {
         app.projects.first { $0.id == session.projectId }
@@ -145,6 +164,16 @@ struct DeepModeCompletionView: View {
 
     private var interrupted: Bool {
         TimerEngine.isInterrupted(session)
+    }
+
+    /// 承诺兑现：没有中途离开，且实打实坐满了承诺分钟数。
+    private var keptPromise: Bool {
+        !interrupted && minutes >= (session.plannedMinutes ?? 45)
+    }
+
+    /// 印章落下后再浮出分享入口；未盖印（提前结束）时直接可见。
+    private var shareRevealed: Bool {
+        stampDropped || !keptPromise
     }
 
     var body: some View {
@@ -184,6 +213,31 @@ struct DeepModeCompletionView: View {
                     .animation(reduceMotion ? nil : .easeIn(duration: 0.22).delay(0.42), value: ringDrawn)
             }
             .frame(width: 160, height: 160)
+            // 线框印章：轻落定格在环的右下方，像盖章而不是弹窗。
+            .overlay(alignment: .bottomTrailing) {
+                if keptPromise {
+                    Text("PROMISE KEPT")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(2.4)
+                        .foregroundStyle(theme.accent.opacity(0.85))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .stroke(theme.accent.opacity(0.55), lineWidth: 1.2)
+                        )
+                        .rotationEffect(.degrees(-6))
+                        .scaleEffect(stampDropped ? 1 : 1.45)
+                        .opacity(stampDropped ? 1 : 0)
+                        .offset(x: 10, y: 10)
+                        .animation(
+                            reduceMotion || AmbientMotion.isUITesting
+                                ? nil
+                                : .spring(duration: 0.42, bounce: 0.16).delay(0.62),
+                            value: stampDropped
+                        )
+                }
+            }
 
             Text("\(minutes) min invested")
                 .font(.title2.weight(.semibold))
@@ -248,6 +302,14 @@ struct DeepModeCompletionView: View {
             .padding(.top, 14)
             .padding(.bottom, 18)
             .accessibilityIdentifier("completion-share")
+            .opacity(shareRevealed ? 1 : 0)
+            .offset(y: shareRevealed ? 0 : 6)
+            .animation(
+                reduceMotion || AmbientMotion.isUITesting
+                    ? nil
+                    : .easeOut(duration: 0.28).delay(0.78),
+                value: shareRevealed
+            )
 
             Button {
                 finish()
@@ -257,8 +319,7 @@ struct DeepModeCompletionView: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             .padding(.horizontal, 36)
 
             Text("Saved to your record")
@@ -269,9 +330,12 @@ struct DeepModeCompletionView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
+        // 完成的那一下只给一次轻成功触感：无彩带、无声效（产品红线）。
+        .sensoryFeedback(.success, trigger: ringDrawn)
         .onAppear {
             ringDrawn = true
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            // 动画的 delay 负责节奏；ReduceMotion/UI 测试下 animation 为 nil，直接定格。
+            stampDropped = true
         }
         .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
             SharePosterSheet(

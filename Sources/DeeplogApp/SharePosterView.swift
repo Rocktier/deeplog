@@ -115,9 +115,17 @@ struct SharePosterSheet: View {
 
     @State private var posterImage: UIImage?
     @State private var saveState: SaveState = .idle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 手指拖动位移（clamp 到 ±120），映射成 ±6° 的 3D 微倾。
+    @State private var tilt: CGSize = .zero
 
     private enum SaveState {
         case idle, saved
+    }
+
+    /// 拖动 → 角度：120pt 对应 6°，超出即夹住，海报不会被拧成纸片。
+    private func degrees(_ translation: CGFloat) -> Double {
+        Double(max(-6, min(6, translation / 20)))
     }
 
     var body: some View {
@@ -128,8 +136,45 @@ struct SharePosterSheet: View {
                         Image(uiImage: image)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
+                            .overlay {
+                                // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
+                                if !reduceMotion {
+                                    LinearGradient(
+                                        colors: [.white.opacity(0), .white.opacity(0.08), .white.opacity(0)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                    .offset(x: tilt.width * 1.4, y: tilt.height * 1.4)
+                                    .allowsHitTesting(false)
+                                }
+                            }
                             .clipShape(RoundedRectangle(cornerRadius: 18))
+                            .rotation3DEffect(
+                                .degrees(reduceMotion ? 0 : degrees(tilt.width)),
+                                axis: (x: 0, y: 1, z: 0),
+                                perspective: 0.5
+                            )
+                            .rotation3DEffect(
+                                .degrees(reduceMotion ? 0 : degrees(-tilt.height)),
+                                axis: (x: 1, y: 0, z: 0),
+                                perspective: 0.5
+                            )
                             .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+                            .gesture(
+                                DragGesture()
+                                    .onChanged { value in
+                                        guard !reduceMotion else { return }
+                                        tilt = CGSize(
+                                            width: max(-120, min(120, value.translation.width)),
+                                            height: max(-120, min(120, value.translation.height))
+                                        )
+                                    }
+                                    .onEnded { _ in
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                                            tilt = .zero
+                                        }
+                                    }
+                            )
                             .accessibilityLabel(Text("Practice poster preview"))
 
                         if let milestoneLine {

@@ -16,12 +16,15 @@ struct TimerView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var focusText = ""
     @State private var showEndSheet = false
     @State private var showDeepModeSheet = false
     /// End sheet 保存成功后的海报数据（非 nil 时弹分享）
     @State private var posterData: EndedPosterData?
+    /// 机械快门触感：Pause / Resume / End 各 +1。
+    @State private var feedbackTick = 0
     @FocusState private var focusFieldFocused: Bool
 
     /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
@@ -38,12 +41,14 @@ struct TimerView: View {
                 // Deep Mode 会话 → 倒计时环视图（R1Q5：无暂停）
                 if session.deepMode {
                     DeepModeView(session: session)
+                        .transition(.opacity)
                 } else {
                     content(session)
                 }
             } else if let open = app.openPausedSession {
                 if open.deepMode {
                     DeepModeView(session: open, isPaused: true)
+                        .transition(.opacity)
                 } else {
                     content(open, isPaused: true)
                 }
@@ -51,6 +56,7 @@ struct TimerView: View {
                 // Deep Mode 到点已自动收尾（数据已按承诺时刻落盘）：
                 // 停留展示完成态，等用户 Done，而不是把人踢回 Home
                 DeepModeCompletionView(session: completed, onDone: onClose)
+                    .transition(.opacity)
             } else if posterData != nil {
                 // 会话已保存：停留展示海报分享（不立刻踢回 Home）
                 Color.clear
@@ -61,6 +67,8 @@ struct TimerView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
+        // 进入/离开 Deep Mode 的 0.22s 交叉淡入：关门专注，不是硬切。
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: app.runningSession?.deepMode)
         .sheet(isPresented: $showEndSheet) {
             EndSheetView { data in
                 posterData = data
@@ -129,6 +137,9 @@ struct TimerView: View {
                     Text(Format.clock(elapsed))
                         .font(.system(size: min(clockSize, 64), weight: .semibold))
                         .monospacedDigit()
+                        .contentTransition(.numericText(countsDown: false))
+                        // UI 走查下每秒都有的补间会让「等空闲」一直等到超时。
+                        .animation(reduceMotion || AmbientMotion.isUITesting ? nil : .easeOut(duration: 0.2), value: elapsed)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityIdentifier("timer-clock")
@@ -160,6 +171,7 @@ struct TimerView: View {
             // Pause / End（暂停 = 中性底 + 强调色文字；结束 = 强调色底）
             HStack(spacing: 12) {
                 Button {
+                    feedbackTick += 1
                     if isPaused {
                         if let project {
                             Task { await app.resumeTimer(for: project) }
@@ -174,10 +186,10 @@ struct TimerView: View {
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .buttonStyle(PressableBorderedStyle(tint: theme.accent))
 
                 Button {
+                    feedbackTick += 1
                     showEndSheet = true
                 } label: {
                     Text("End session")
@@ -188,8 +200,7 @@ struct TimerView: View {
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             }
             .padding(.horizontal, 36)
 
@@ -230,6 +241,7 @@ struct TimerView: View {
             .padding(.top, 24)
             .padding(.bottom, 24)
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
         .onAppear {
             focusText = session.focus ?? ""
         }
@@ -265,6 +277,7 @@ struct EndSheetView: View {
     @State private var confirmDiscard = false
     /// 时长数字入场滚动（odometer）：0 → 实际值一次落定，给记录以重量感
     @State private var revealDuration = false
+    @State private var feedbackTick = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -325,6 +338,7 @@ struct EndSheetView: View {
                 Spacer()
 
                 Button {
+                    feedbackTick += 1
                     Task {
                         guard let session = app.activeSession else { return }
                         let project = app.projects.first { $0.id == session.projectId }
@@ -349,8 +363,8 @@ struct EndSheetView: View {
                         .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+                .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
                 .padding(.horizontal, 24)
 
                 Button {

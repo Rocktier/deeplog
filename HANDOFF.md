@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-08 10:45（**1.5 已过审并在美区实际上线**，`READY_FOR_SALE`；5-job CI 干净全绿；ASC 全流程走 API 脚本，不再需要网页登录）
+> **更新于**：2026-12-08 23:54（`1.5` 已于远端 `origin/master` `615bceb` **过审上线 `READY_FOR_SALE`**；本文件本地已写入 `1.6` 极致动效与审美精雕规格）
 
 ---
 
@@ -9,45 +9,38 @@
 
 | 维度 | 当前事实 |
 |---|---|
-| 线上版本 | **`1.5 (build 8)` `READY_FOR_SALE`**（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`；`asc-status.yml` `47972108049` 核验），公开 `itunes.apple.com/lookup` 美区返回 `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`；中国区未上架（与 IAP 剔除中国大陆一致） |
-| 审核中版本 | 无（`1.5` 已于 2026-12-08 过审自动上线；ASC 里 `1.4` 仍保留 `READY_FOR_SALE` 历史状态） |
+| 线上版本 | `1.5` **`READY_FOR_SALE`**（远端 `origin/master` HEAD `615bceb`，`47972398615` / `47972108049` 均绿） |
+| 审核中版本 | 无（1.5 已正式上线，当前处于 1.6 筹备期） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `fb3511b`（其后仅台账提交）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
-| 最新实测 CI | **5-job 全绿** `47863371462`（`master` `5631063`）：`test-and-build` ✅ / `widget-compile` ✅ / `storekit-test` ✅（UI 4 例 0 失败）/ `screenshots` ✅（18 屏，artifact `appstore-screenshots`）/ `storekit-live` ✅（3 例 0 失败，43.2s，无 rerun） |
-| 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
-| 多语言现状 | App 内 **9 语**（288 词条/语）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
-| 发版入口 | **`gh workflow run asc-release.yml -f mode=inspect\|prepare\|screenshots\|submit`**；文案源 `docs/asc/appstore-copy-i18n.md`；宣传图源 `docs/asc/screenshots/aso-v3-2026-12/` |
+| 仓库与本地对齐提示 | 远端 `origin/master` 为 `615bceb`；本机因此前使用 Git Data API 直推，本地 `master` 仍滞后于 `87a246d` 且工作区存有 `.github/workflows/ci.yml`、`StoreKitLiveTests.swift`、`scripts/asc_release.py` 等未提交/未跟踪文件。<br>**接手第一步**：先 `git fetch` 并对比保留本文件 `Dispatch B · 1.6` 规格后对齐 `origin/master` `615bceb`，清理工作区，再开新分支做 1.6。 |
 
 ---
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch A · 1.5 收口发版（2026-12-07 · 已完成，等 Apple 审核）
+### Dispatch A · 1.5 收口发版（✅ 已完成并过审上线 `READY_FOR_SALE`，2026-12-08）
+> 详细记录已归档至远端 `origin/master`（`615bceb`）与 `progress.md` / `docs/asc/release-1.5-checklist.md`。
 
-> 结果：**`1.5 (build 8)` 已提交审核，状态 `WAITING_FOR_REVIEW`**（`asc-status.yml` `47832629652`）。
-> 五步全部留证；第 4 步没有走网页登录，改用 ASC API 脚本（见 §6）。
+### Dispatch B · 1.6 极致动效与审美精雕 + 后续预备队列（1.5 提审后开启新分支，勿在 1.5 审核期污染 master）
 
-1. ✅ **合入 1.5 PR 栈**：`#8`→`43dbccf`、Card B 重建 `#12`→`ea6b4ef`、Card E 重建 `#13`→`f3ff44d`
-2. ✅ **升版本号 + 1.5 清单**：`project.yml` → `"1.5"`；`docs/asc/release-1.5-checklist.md`；九语 What's New 进 `appstore-copy-i18n.md`
-3. ✅ **build 8 上传**：`release.yml` `47821813077` 全绿 → `build 8 | VALID | expired=False`
-4. ✅ **建版本页 + 11 语 + 十张图 + 提审**（API 路径）
-   - `prepare` `47831062452`：版本 `8826a04d`（`AFTER_APPROVAL`，挂 build 8），
-     6 语更新 + `es-ES`/`es-MX`/`pt-BR`/`fr-FR` 新建 + `pl` 兜底；
-     appInfo（`PREPARE_FOR_SUBMISSION` 那份）补四个新语种的名称与副标题
-   - `screenshots` `47831976535`：6.9" 槽位（`APP_IPHONE_67`）10 张全 `COMPLETE`
-   - `submit` `47832458329`：复制审核备注 → 提交单 `d9b737fd` → `submitted: true`
-5. ✅ **过审上线（2026-12-08）**：`AFTER_APPROVAL` 自动发布，`asc-status` `47972108049` 显示
-   `1.5 | READY_FOR_SALE`；公开查询接口确认美区已在售（`currentVersionReleaseDate=2026-12-07T20:20:37Z`）。
+#### 1. 极致动效与审美升级专项（与 Longown 对齐同一工作室 Apple Design Award 级质感）
+> **铁律**：全部新增动效必须受 `AmbientMotion.isUITesting` 与 `accessibilityReduceMotion` 守卫；严禁使用 `repeatForever` 导致 XCUITest 等空闲卡死；坚守「无焦虑、无彩带、低饱和克制」产品红线。
 
-> **CI 已收口（2026-12-08 00:52）**：`storekit-live` 的干净全绿记录已拿到——5-job `47863371462`
-> （`5631063`）五 job 全 ✅，`storekit-live` 3 例 0 失败 43.2s，未依赖 rerun。
-> 前一晚 `47805463256` / `47850742268` 的失败是 iOS 18.6 模拟器基建抖动与排队取消，非产品缺陷。
-> **`1.5` 已过审上线（`asc-status` `47972108049`），Dispatch A 全部五步收口**；
-> 下一次 ASC 动作只在开 1.6 时发生：`project.yml` 升号 → `release.yml -f build_number=9` →
-> `asc-release.yml` 的 `prepare` → `screenshots` → `submit`。
+1. **计时大圆环「机械表盘刻度 + 末端微光」（`HomeView` / `TimerView`）**
+   - 在运行中的进度圆环外沿增加极淡 60 刻度线（机械腕表走时质感），进度末端点附加极微弱径向微光（10% `theme.accent`），不破坏单色极简氛围。
+2. **滚轮跳字 + 按键物理压感（`TimerView` / `DeepModeView`）**
+   - 计时器、Deep Mode 倒计时及结算累计数字启用 `.contentTransition(.numericText())`（平滑滚轮跳字）。
+   - `Start` / `Pause` / `End` 主按钮套用自定义按压微缩样式（按下 `scaleEffect(0.97)`）+ `.sensoryFeedback(.impact(weight: .light), trigger: ...)` 机械快门反馈。
+3. **Deep Mode 闭关入场 & 静谧结案仪式（`DeepModeView`）**
+   - 进入 Deep Mode 时底部 TabBar 与非关键元素提前 `0.22s` 柔和淡出，形成「关门专注」的沉静心理切换。
+   - 练满承诺时长时，圆环完整闭合 + `.sensoryFeedback(.success)` + 极简线框印章 `PROMISE KEPT` 轻落定格，顺势浮出分享海报入口（严禁彩带/烟花）。
+4. **分享海报 3D 微倾高光 + 编辑级排版精雕（`SharePosterView` / 全页统一）**
+   - 预览海报时支持手指拖动 ±6° `rotation3DEffect` 微倾 + 8% 斜向相纸高光掠过 + spring 弹性回正，赋予实体典藏明信片质感。
+   - 统一 `Home` / `Insights` / `ProjectDetail` 的同心圆角（`innerRadius = outerRadius - padding`）与主指标小数阶梯排版（整数大号 Semibold、小数位缩至 70% 且降透明度）。
+5. **洞察图表逐帧生长（`InsightsView`）**
+   - 进入 `Insights` 时，365 天热力图按列极轻错落淡入（每列 `0.015s`），近 12 个月柱状图从底平滑生长到位（`0.45s` spring）。
 
-### Dispatch B · 1.6 / 后续预备队列
-
+#### 2. 其余 1.6 预备队列
 - **RTL 专项（单独立卡）**：`ar`。必须前置全界面 RTL 镜像审计（不可只靠静态断言）。
 - **用户侧真机待验**：Card 4 转场开合手感、浅↔深主题切换零白闪、德/西/法长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
 - **ASO v3 批处理已落地**：局部特写硬规则（零半截文字、零 TabBar/滚动条残影）已固化至 `scripts/compose-store-screenshots.swift`。
@@ -56,26 +49,29 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
+### 2026-12-09 · Dispatch B / 1.6 代码层（待 CI 真值）
+
+- Last Task: 1.6 极致动效与审美精雕 1–5 全部落地（60 刻度 + 末端微光、numericText + 按压微缩 + 触感、Deep Mode 入场/结案印章、海报 3D 微倾 + 高光、Insights 错落生长）
+- 本机验证: `swift build --package-path Packages/DeeplogUI` ✅；`sync_localizations.py --check` ✅（9 语 289 条）；`check_localization.py` PASS；App target 全量编译 / UI 截图 / StoreKit 待 CI
+- Files Touched: `Packages/DeeplogUI/.../{ProgressRing,HeatmapView}.swift`、`Sources/DeeplogApp/{Components,HomeView,TimerView,DeepModeView,SharePosterView,InsightsView,ProjectDetailView}.swift`、`Resources/Localizable.xcstrings`、`Localizations/*`
+- Notes: 新增动效全部受 `AmbientMotion.isUITesting` + `reduceMotion` 守卫；无 `repeatForever`；未提交、未动 1.5 基线分支
+
 每次交付完成，直接覆盖下方模板并同步追加 `progress.md`：
 
 ```markdown
-- Last Task: Dispatch A · 1.5 收口发版（**已过审上线，五步全收口**；5-job CI 全绿）
-- Head Commit: `fb3511b` + 本次上线回写提交（master；含 ASC API 发版自动化与 CI 冷启动修复）
-- Verified CI: `47821813077`（release build 8 ✅）、`47831062452`（prepare）、`47831976535`
-  （screenshots 10/10 COMPLETE）、`47832458329`（submit）、`47832629652` / `47870219222`
-  （审核中复核）、**`47972108049`（asc-status：1.5 `READY_FOR_SALE`，公开接口确认美区在售）**、
-  **`47863371462` 5-job 全绿**（`test-and-build`、`widget-compile`、`storekit-test`、`screenshots`、`storekit-live`）
-- Files Touched: scripts/asc_release.py（新）、.github/workflows/asc-release.yml（新）、
-  docs/asc/screenshots/aso-v3-2026-12/（10 张入库）、docs/asc/release-1.5-checklist.md、
-  docs/asc/appstore-copy-i18n.md、HANDOFF.md、progress.md
-- Visual / Artifact Check: 十张 ASO v3 全 1320×2868，ASC 侧 `assetDeliveryState=COMPLETE`；
-  1.5 页面 11 语本地化字段长度与文档一致（desc 604–1788 / kw 31–91 / whatsnew 154–438）
-- New Pitfalls / Remaining Risks: ① `APP_IPHONE_69` 已从 API 枚举移除，6.9 与 6.7 合并为
-  `APP_IPHONE_67`；② 分片 PUT 不能带 `Authorization`，否则 400；③ 新版本页会继承上一版截图集，
-  换图必须先删；④ 审核备注是版本级的，不复制会被拒；⑤ 线上有 `pl` 槽位不在九语清单里；
-  ⑥ 对 master 频繁 push 会用并发组把跑着的 5-job 掐掉，收尾阶段要停止 push；⑦ macOS runner
-  排队约 24–25 分钟后会把仍是 `queued` 的 job 判 `cancelled`（`steps` 为空，不是失败）——
-  收尾只单点触发一次、只 `--job` 补跑被取消的那个，不要整跑重开
+- Last Task: Dispatch A · 1.5 收口发版（合栈 #8/#12/#13 → 升 1.5 → 5-job → build 8 VALID → ASC 待提审）
+- Head Commit: 17d8157（master；1.5 全量内容 + 升号 + 1.5 清单）
+- Verified CI: 47802662891（push 3/3 ✅）、47805463256（5-job：3 项 ✅ + storekit-test rerun ✅，
+  storekit-live 四次模拟器基建抖动、rerun 中）、47821813077（release build 8 ✅）、47823269196（asc-status ✅，build 8 VALID）
+- Files Touched: project.yml、docs/asc/release-1.5-checklist.md、docs/asc/appstore-copy-i18n.md、
+  HANDOFF.md、progress.md
+- Visual / Artifact Check: 5-job screenshots 18 屏抽查（`02-home` = `2h 15m`/`3h 17m`，`09-insights` =
+  `24h 56m` + 英文润色句），无裁切；ASO v3 十张全 1320×2868 已核
+- New Pitfalls / Remaining Risks: ① **删 stacked PR 的基分支 = 关闭 PR 且不可重开/改 base**，必须先改 base 再删分支；
+  ② 合并方向决定 `--theirs` 含义，解冲突后必须用 key 集合差 + `sync_localizations --check` 双验；
+  ③ 本机 `git fetch/push` 走代理稳定 502（`codeload` 与 `api` 可通）→ 用 codeload 快照 + Git Data API 推；
+  ④ `storekit-live` 在 runner 容量紧张时会在 boot 与 entitlement 交付两处抖动，属基建；
+  ⑤ `release.yml` 的 `build/*.ipa` artifact 路径未命中（上传 ASC 正常）
 
 ```
 
@@ -93,13 +89,6 @@
 ### CI、测试与 Git 坑
 - **环境边界**：本机无完整 Xcode / iOS Simulator，所有 iOS 编译、单测、UI 测试以 GitHub Actions（`macos-26`）为唯一真值。
 - **触发规则**：`screenshots` 与 `storekit-live` 仅在 `workflow_dispatch` 运行，push 时跳过；UI 走查已加 `dismissPendingSystemAlert` 清系统相册权限弹窗；**渲染断言绿 ≠ 视觉正确**（必须拉 `widget-renders` / `appstore-screenshots` artifact 肉眼看图）。
-- **包级单测只信 CI**：`Packages/DeeplogCore` / `Packages/DeeplogData` 的 `swift run CoreTests` /
-  `DataTests` 已固化在 `test-and-build` 里（`47863371462` 实测 107 / 84 例全过），本机不需要留 `.build`
-  （曾累积 512M）。仍要本地跑时加 `--scratch-path /tmp/deeplog-build`。
-  **不建议给该 job 加 SPM 缓存**：耗时大头是 `xcodebuild`，macOS cache 跨 Xcode 版本易失效。
-- **macOS 排队取消**：`screenshots` / `storekit-test` 在队列里躺 24–25 分钟后会被判 `cancelled`
-  （`steps` 为空、无失败日志，极易被误读成产品挂掉）。同一 SHA 同时存在 push run 与 dispatch run 时更易触发。
-  收尾姿势：master 停手 → 单点 `gh workflow run ci.yml --ref master` → 哪个 job 被取消就 `gh run rerun <run> --job <id>` 单独补，别整跑重开。
 - **Stacked PR 防坑**：合并上游 PR 时**先**把下游 PR 的 base 改到 `master`，**再** `--delete-branch`；
   基分支一删，下游 PR 直接 `CLOSED`，且闭态不能改 base、不能 reopen，只能重建 PR。
 - **本机网络现状（2026-12-07）**：`git fetch/push` 走代理稳定 `CONNECT tunnel failed 502`；
@@ -132,8 +121,6 @@
 ```bash
 # 只读查 ASC 版本/构建/内购/证书（无需登录网页）
 gh workflow run asc-status.yml --repo Rocktier/deeplog
-# ASC 发版四步（免登录，mode=inspect/prepare/screenshots/submit）
-gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=inspect
 # 全量 5-job CI（支持 screenshot_language 输入：en / de / ja 等）
 gh workflow run ci.yml --repo Rocktier/deeplog
 # 签名与扩展 profile 体检（build 99，不上传）
@@ -144,42 +131,4 @@ gh workflow run release.yml --repo Rocktier/deeplog -f build_number=7
 gh run view <run-id> --repo Rocktier/deeplog --log-failed
 # 校验多语言同步无漂移
 python3 scripts/sync_localizations.py --check
-# 本机跑包级单测（产物丢 /tmp，仓库里不落 .build；CI 的 test-and-build 已覆盖同样两条）
-swift run --package-path Packages/DeeplogCore --scratch-path /tmp/deeplog-build CoreTests
-swift run --package-path Packages/DeeplogData --scratch-path /tmp/deeplog-build DataTests
 ```
-
----
-
-## 6. ASC 发版自动化（2026-12-07 起 · 免网页登录）
-
-ASC 网页登录态一两天就掉，每次发版都要人守着密码 + 2FA。建版本页、填本地化、传宣传图、
-提审这套动作本身是确定的，且仓库已有 ASC 三件套密钥，所以全部脚本化：
-
-| 文件 | 作用 |
-|---|---|
-| `scripts/asc_release.py` | 六个模式：`selfcheck`（本地只解析文案）/ `inspect`（只读体检）/ `prepare` / `screenshots` / `submit` / `all` |
-| `.github/workflows/asc-release.yml` | `workflow_dispatch` + `mode` 输入，密钥同 `asc-status.yml` |
-| `docs/asc/screenshots/aso-v3-2026-12/` | 6.9" 槽位的 10 张成品图，CI 直接从这里读 |
-
-**输入只有一个**：`docs/asc/appstore-copy-i18n.md`（英文 description/keywords 在
-`appstore-copy.md`）。改文案只改文档，脚本不用动。
-
-**已验证跑通 1.5 全流程**：`prepare` `47831062452` → `screenshots` `47831976535` →
-`submit` `47832458329` → `asc-status` `47832629652` 显示 `WAITING_FOR_REVIEW`。
-
-### 下一版（1.6）发版只需
-
-```bash
-# 1) 升 project.yml 版本号 + 在 appstore-copy-i18n.md 加 `## What's New — 1.6`
-# 2) 打包上传（build 号递增）
-gh workflow run release.yml --repo Rocktier/deeplog -f build_number=9
-# 3) 四条命令走完 ASC
-gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=prepare
-gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=screenshots
-gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=submit
-gh workflow run asc-status.yml --repo Rocktier/deeplog
-```
-
-> `prepare` / `screenshots` 都是幂等的：重复跑只会把已有版本页重写一遍、截图集清空重传。
-> `ASC_VERSION` / `ASC_BUILD` 可用环境变量覆盖（默认 `1.5` / `8`）。

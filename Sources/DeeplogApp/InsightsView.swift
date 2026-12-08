@@ -8,7 +8,13 @@ import Charts
 struct InsightsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMonthlyPoster = false
+
+    /// 图表进场动效：ReduceMotion 与 UI 走查下直接落位。
+    private var chartAnimated: Bool {
+        !reduceMotion && !AmbientMotion.isUITesting
+    }
 
     var body: some View {
         ScrollView {
@@ -116,7 +122,8 @@ struct InsightsView: View {
             HeatmapView(
                 data: app.heatmap(days: showYear ? 365 : 30),
                 accent: theme.accent,
-                days: showYear ? 365 : 30
+                days: showYear ? 365 : 30,
+                animated: chartAnimated
             )
             .frame(height: 7 * 13)
             if !app.isUnlocked {
@@ -156,7 +163,7 @@ struct InsightsView: View {
                 .font(.caption.weight(.medium))
                 .accessibilityIdentifier("insights-share-month")
             }
-            MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent)
+            MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent, animated: chartAnimated)
             if monthlyBars.contains(where: { $0.hours > 0 }) {
                 Text(monthToDateLine)
                     .font(.caption)

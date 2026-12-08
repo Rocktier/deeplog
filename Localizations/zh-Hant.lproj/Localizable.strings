@@ -149,6 +149,7 @@
 "One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "深度模式到點時響一聲輕提示。預設關閉，與你的音樂混音，並遵循靜音開關。";
 "Open Deeplog to start" = "打開 Deeplog 開始";
 "Open Settings → Accessibility → Guided Access and turn it on." = "打開「設定 → 輔助使用 → 引導使用模式」並開啟。";
+"PROMISE KEPT" = "承諾兌現";
 "Pause" = "暫停";
 "Pause practice" = "暫停練習";
 "Pause the running practice session without starting a new one." = "暫停正在執行的練習工作階段，不另開一條新的。";

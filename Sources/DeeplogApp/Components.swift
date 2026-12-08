@@ -5,6 +5,23 @@ import DeeplogUI
 
 // MARK: - 沉浸环（倒计时 / 自由计时共用）
 
+/// 60 段机械刻度路径。独立函数：整段塞进 Canvas 闭包会拖垮类型检查。
+private func ticksPath(in size: CGSize, lineWidth: CGFloat) -> Path {
+    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+    let outer = min(size.width, size.height) / 2 - lineWidth / 2 - 3
+    let inner = outer - 4
+    var path = Path()
+    guard inner > 0 else { return path }
+    for i in 0..<60 {
+        let angle = Double(i) / 60 * 2 * .pi - .pi / 2
+        let dx = cos(angle)
+        let dy = sin(angle)
+        path.move(to: CGPoint(x: center.x + dx * inner, y: center.y + dy * inner))
+        path.addLine(to: CGPoint(x: center.x + dx * outer, y: center.y + dy * outer))
+    }
+    return path
+}
+
 /// 计时页的大环。
 ///
 /// 直径跟 Dynamic Type 缩放，但**封顶**：字号放大到 AX 档时，环继续等比放大
@@ -61,6 +78,39 @@ struct ImmersiveRing<Content: View>: View {
             content
         }
         .frame(width: diameter, height: diameter)
+        // 60 枚机械刻度：极淡、静态，给大环一点「表盘」的走时质感。
+        .overlay {
+            Canvas { context, size in
+                context.stroke(
+                    ticksPath(in: size, lineWidth: lineWidth),
+                    with: .color(accent.opacity(0.10)),
+                    lineWidth: 1
+                )
+            }
+            .allowsHitTesting(false)
+        }
+        // 进度末端微光：10% 强调色径向衰减，随弧长移动。
+        .overlay {
+            if let progress, progress > 0 {
+                GeometryReader { geo in
+                    let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
+                    let angle = progress * 2 * .pi - .pi / 2
+                    Circle()
+                        .fill(RadialGradient(
+                            colors: [accent.opacity(0.10), accent.opacity(0)],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: lineWidth * 2
+                        ))
+                        .frame(width: lineWidth * 4, height: lineWidth * 4)
+                        .position(
+                            x: geo.size.width / 2 + cos(angle) * radius,
+                            y: geo.size.height / 2 + sin(angle) * radius
+                        )
+                }
+                .allowsHitTesting(false)
+            }
+        }
         .accessibilityElement(children: .contain)
     }
 
@@ -108,6 +158,60 @@ enum AmbientMotion {
             let rest = argument.dropFirst(marker.count)
             return rest.isEmpty || rest.first!.isUppercase
         }
+    }
+}
+
+/// 按压微缩：主按钮按下 0.97，松开回弹。手感是机械快门的那一下，不加颜色/阴影。
+struct PressScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .modifier(PressEffect(isPressed: configuration.isPressed))
+    }
+}
+
+/// 按压微缩的可达性外壳：ReduceMotion / UI 测试下不做缩放，也不挂动画。
+private struct PressEffect: ViewModifier {
+    let isPressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion && !AmbientMotion.isUITesting ? 0.97 : 1)
+            .animation(
+                reduceMotion || AmbientMotion.isUITesting ? nil : .easeOut(duration: 0.12),
+                value: isPressed
+            )
+    }
+}
+
+/// 主按钮：强调色底 + 按下 0.97 微缩（替掉 .borderedProminent 的静态按压）。
+struct PressableProminentStyle: ButtonStyle {
+    let tint: Color
+    let textColor: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(textColor)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(tint.opacity(configuration.isPressed ? 0.88 : 1))
+            )
+            .modifier(PressEffect(isPressed: configuration.isPressed))
+    }
+}
+
+/// 次按钮：淡强调底 + 强调色文字 + 同款按压微缩。
+struct PressableBorderedStyle: ButtonStyle {
+    let tint: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(tint)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(tint.opacity(configuration.isPressed ? 0.16 : 0.07))
+            )
+            .modifier(PressEffect(isPressed: configuration.isPressed))
     }
 }
 
@@ -276,16 +380,26 @@ struct WeekTrendChart: View {
 struct MonthlyTrendChart: View {
     let monthly: [(label: String, hours: Double)]
     let accent: Color
+    /// 进场生长（0.45s spring）。UI 测试/ReduceMotion 时直接落位，不做动画。
+    var animated: Bool = false
+
+    @State private var grown = false
+
+    private var top: Double {
+        max(1, (monthly.map(\.hours).max() ?? 0) * 1.1)
+    }
 
     var body: some View {
         Chart(monthly.indices, id: \.self) { i in
             BarMark(
                 x: .value("Month", monthly[i].label),
-                y: .value("Hours", monthly[i].hours)
+                y: .value("Hours", grown ? monthly[i].hours : 0)
             )
             .foregroundStyle(accent.opacity(0.85))
             .cornerRadius(3)
         }
+        // 固定 Y 轴：让柱子从 0 长上去，而不是整张图先按 0 重排再跳一次刻度。
+        .chartYScale(domain: 0...top)
         .chartXAxis {
             AxisMarks { _ in
                 AxisValueLabel()
@@ -300,6 +414,14 @@ struct MonthlyTrendChart: View {
             }
         }
         .frame(height: 130)
+        .onAppear {
+            guard !grown else { return }
+            if animated {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { grown = true }
+            } else {
+                grown = true
+            }
+        }
     }
 }
 

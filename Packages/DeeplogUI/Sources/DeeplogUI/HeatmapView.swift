@@ -12,19 +12,25 @@ public struct HeatmapView: View {
     let days: Int
     var cellSize: CGFloat
     var spacing: CGFloat
+    /// 进场按列错落淡入（每列 0.015s）。UI 测试/ReduceMotion 时关掉，直接落位。
+    var animated: Bool
+
+    @State private var revealed = false
 
     public init(
         data: [Date: TimeInterval],
         accent: Color,
         days: Int = 30,
         cellSize: CGFloat = 10,
-        spacing: CGFloat = 3
+        spacing: CGFloat = 3,
+        animated: Bool = false
     ) {
         self.data = data
         self.accent = accent
         self.days = days
         self.cellSize = cellSize
         self.spacing = spacing
+        self.animated = animated
     }
 
     /// 强度：1 小时为满格。
@@ -62,17 +68,28 @@ public struct HeatmapView: View {
                         RoundedRectangle(cornerRadius: 2)
                             .fill(accent.opacity(0.12 + 0.88 * intensity(data[day] ?? 0)))
                             .frame(width: cellSize, height: cellSize)
+                            .opacity(revealed ? 1 : 0)
+                            .animation(columnAnimation(i), value: revealed)
                     } else {
                         // 幽灵格：未来日占位（与全 App 未选中填充色 token 一致）
                         RoundedRectangle(cornerRadius: 2)
                             .fill(Color.primary.opacity(0.05))
                             .frame(width: cellSize, height: cellSize)
+                            .opacity(revealed ? 1 : 0)
+                            .animation(columnAnimation(i), value: revealed)
                     }
                 }
             }
         }
+        .onAppear { revealed = true }
         .accessibilityElement(children: .ignore)
         // 显式 Text 重载：字符串重载是原文直出，读屏不会查表
         .accessibilityLabel(Text("Practice heatmap for the last \(days) days"))
+    }
+
+    /// 每列（7 行）延迟 0.015s：自左向右的极轻错落，不是波浪。
+    private func columnAnimation(_ index: Int) -> Animation? {
+        guard animated else { return nil }
+        return .easeOut(duration: 0.28).delay(Double(index / 7) * 0.015)
     }
 }
