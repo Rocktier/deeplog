@@ -196,6 +196,7 @@ struct PressableProminentStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(tint.opacity(configuration.isPressed ? 0.88 : 1))
             )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .modifier(PressEffect(isPressed: configuration.isPressed))
     }
 }
@@ -211,6 +212,7 @@ struct PressableBorderedStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(tint.opacity(configuration.isPressed ? 0.16 : 0.07))
             )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .modifier(PressEffect(isPressed: configuration.isPressed))
     }
 }

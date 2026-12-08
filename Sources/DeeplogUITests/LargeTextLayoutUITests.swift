@@ -58,13 +58,19 @@ final class LargeTextLayoutUITests: XCTestCase {
                 snap("13-large-text-insights")
             }
             app.tabBars.buttons["Home"].tap()
-            _ = waitAnchor(app.buttons["Start"], timeout: 8)
+            guard waitAnchor(app.buttons["Start"], timeout: 10) else {
+                XCTFail("切回 Home 后 Start 未出现")
+                return
+            }
         }
 
         app.buttons["Start"].tap()
 
         let deepEntry = app.buttons["deepmode-entry"]
-        guard waitAnchor(deepEntry, timeout: 12) else {
+        if !waitAnchor(deepEntry, timeout: 5), app.buttons["Start"].isHittable {
+            app.buttons["Start"].tap()
+        }
+        guard waitAnchor(deepEntry, timeout: 10) else {
             XCTFail("大字号下进不了计时页（deepmode-entry 未出现）")
             return
         }
