@@ -12,10 +12,10 @@
 
 ## Current Phase
 
-Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— 代码完成，分支 `1.6-motion-polish`（基于 `origin/master` `615bceb`），5-job CI `48261620945` 全绿，未合并 master：
+Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— **已合入 master、升号 1.6、build 9 上传 `VALID`**：
 - 已落地：60 刻度 + 末端微光、`.numericText` 跳字 + 按压 0.97 + 触感、Deep Mode 入场/`PROMISE KEPT` 印章、海报 3D 微倾 + 高光、Insights 错落生长；`PROMISE KEPT` 8 语，目录 289 条
-- 1.5 已过审上线 `READY_FOR_SALE`（build 8）；`project.yml:85` 仍 `"1.5"`，下一个 build 号 `9`
-- **剩余**：合并 1.6 → 升号 1.6 → `release.yml build_number=9` → `asc-release.yml` prepare/screenshots/submit；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
+- 1.5 仍线上 `READY_FOR_SALE`（build 8）；`project.yml:85` 已升 `"1.6"`；build 9 `VALID`（`48286300881`）
+- **剩余**：`asc-release.yml` prepare（建 1.6 版本页）→ screenshots → submit；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
 
 ## Governing Skills（本项目遵循的工作流）
 

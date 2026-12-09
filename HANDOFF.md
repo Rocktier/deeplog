@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-09（1.5 已上线 `READY_FOR_SALE`；1.6 动效精雕落分支 `1.6-motion-polish`，5-job CI `48261620945` 全绿，待合并/升号/发包）
+> **更新于**：2026-12-09（1.6 已合入 master、升号 1.6、build 9 上传 `VALID`；1.5 仍线上 `READY_FOR_SALE`；待 ASC 建 1.6 版本页并提审）
 
 ---
 
@@ -12,11 +12,11 @@
 | 线上版本 | **`1.5 (build 8)` `READY_FOR_SALE`**（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`；`asc-status.yml` `47972108049` 核验），公开 `itunes.apple.com/lookup` 美区返回 `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`；中国区未上架（与 IAP 剔除中国大陆一致） |
 | 审核中版本 | 无（`1.5` 已于 2026-12-08 过审自动上线；ASC 里 `1.4` 仍保留 `READY_FOR_SALE` 历史状态） |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `615bceb`（1.5 上线台账）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
-| 最新实测 CI | **5-job 全绿** `47863371462`（`master` `5631063`）：`test-and-build` ✅ / `widget-compile` ✅ / `storekit-test` ✅（UI 4 例 0 失败）/ `screenshots` ✅（18 屏，artifact `appstore-screenshots`）/ `storekit-live` ✅（3 例 0 失败，43.2s，无 rerun） |
-| 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `6464900`（1.6 合并 + 升号 + 台账）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
+| 最新实测 CI | **5-job 全绿** `48261620945`（分支 `1.6-motion-polish`，代码即当前 master 1.6）+ master push CI `48282960594` 3/3 ✅；1.5 基线 5-job `47863371462` 全绿 |
+| 当前版本号 | `project.yml:85` 现为 `"1.6"`；`build 9` 已上传 `VALID`（`48286300881`，2026-12-09，release `48282977871` ✅）；下一个可用 build 号为 **`10`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（289 词条/语，1.6 新增 `PROMISE KEPT`）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
-| 1.6 开发分支 | `1.6-motion-polish`，基于 `origin/master` `615bceb`；代码 `20177d2` + `8275ef6`，台账 `1b796d6`；5-job CI **`48261620945` 全绿**（test-and-build / widget-compile / storekit-test / storekit-live / screenshots） |
+| 1.6 交付状态 | 已合入 `master`（`41838ba`）+ 升号 `a82989b`；`build 9 | VALID`；release `48282977871` ✅；待 ASC `prepare` / `screenshots` / `submit` |
 | 发版入口 | **`gh workflow run asc-release.yml -f mode=inspect\|prepare\|screenshots\|submit`**；文案源 `docs/asc/appstore-copy-i18n.md`；宣传图源 `docs/asc/screenshots/aso-v3-2026-12/` |
 
 ---
@@ -49,6 +49,8 @@
 
 ### Dispatch B · 1.6 极致动效与审美精雕 + 后续预备队列（分支 `1.6-motion-polish`，勿在审核期污染 master）
 
+> **状态（2026-12-09）**：代码已合入 master、升号 1.6、build 9 `VALID`；剩余 ASC `prepare` → `screenshots` → `submit`，以及真机四项待验。
+
 #### 1. 极致动效与审美升级专项（与 Longown 对齐同一工作室 Apple Design Award 级质感）
 > **铁律**：全部新增动效必须受 `AmbientMotion.isUITesting` 与 `accessibilityReduceMotion` 守卫；严禁使用 `repeatForever` 导致 XCUITest 等空闲卡死；坚守「无焦虑、无彩带、低饱和克制」产品红线。
 
@@ -74,6 +76,14 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-09 · 1.6 合并 / 升号 / build 9 上传（build VALID）
+
+- Last Task: 合并 `1.6-motion-polish` → master；`project.yml` 升 `"1.6"`；补 9 语 `What's New — 1.6`；`release.yml -f build_number=9` 上传 ASC
+- Commits: `41838ba`（1.6 代码 + 台账）→ `a82989b`（升号 + 文案 + ASC 脚本默认 1.6/9）→ `6464900`（台账漂移清理）→ 本次台账提交
+- Verified: release `48282977871` ✅；master push CI `48282960594` ✅；`asc-status` `48286300881` → **`build 9 | VALID | expired=False`**（上传 2026-12-09T02:42:20-08:00）；1.6 版本页尚未创建（等待 `prepare`）
+- 文案: `asc_release.py selfcheck` 通过，10 个 locale 无缺失；en What's New 425 字符
+- Notes: 无 1.5 线上改动；1.5 仍 `READY_FOR_SALE`
 
 ### 2026-12-09 · Dispatch B / 1.6 代码层（CI 5/5 全绿）
 
@@ -120,6 +130,7 @@
 
 ### CI、测试与 Git 坑
 - **环境边界**：本机无完整 Xcode / iOS Simulator，所有 iOS 编译、单测、UI 测试以 GitHub Actions（`macos-26`）为唯一真值。
+- **ITMS-90725（已知，不阻塞）**：Xcode 26.5 / iOS 26.5 SDK 打包会收到 Apple 前瞻警告；**2027-04 起必须 iOS 27 SDK**，届时把 runner 换到 Xcode 27 重打包即可，代码不改。build 9 已正常 `VALID`。
 - **触发规则**：`screenshots` 与 `storekit-live` 仅在 `workflow_dispatch` 运行，push 时跳过；UI 走查已加 `dismissPendingSystemAlert` 清系统相册权限弹窗；**渲染断言绿 ≠ 视觉正确**（必须拉 `widget-renders` / `appstore-screenshots` artifact 肉眼看图）。
 - **包级单测只信 CI**：`Packages/DeeplogCore` / `Packages/DeeplogData` 的 `swift run CoreTests` /
   `DataTests` 已固化在 `test-and-build` 里（`47863371462` 实测 107 / 84 例全过），本机不需要留 `.build`

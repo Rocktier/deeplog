@@ -1272,3 +1272,14 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 7. 本地化：新增 `PROMISE KEPT`（8 语），目录 289 条；`sync_localizations.py --check` 与 `check_localization.py` 通过；`swift build --package-path Packages/DeeplogUI` 通过。
 8. 附带 UI 测试加固：`LargeTextLayoutUITests` 切回 Home 后给 Start 更宽等待窗，重试点 Start 再等 `deepmode-entry`，降低大字号走查抖动。
 9. CI 真值：`1.6-motion-polish` dispatch run `48261620945` **5-job 全绿**——`test-and-build` 191s / `widget-compile` 144s / `storekit-test` 928s / `storekit-live` 915s / `screenshots` 816s；artifact `appstore-screenshots`（4.0MB）与 `widget-renders` 已产出。push 分支不触发 CI（仅 `master`/`main`），故走 `workflow_dispatch`。
+
+## Session: 2026-12-09（1.6 合并 · 升号 · build 9 上传）
+
+1. **合并**：`1.6-motion-polish` 快进合入 `master`（`41838ba`）；分支基点即 `615bceb`，无冲突。
+2. **升号**：`project.yml:85` `"1.5"` → `"1.6"`，build 号注释补「1.6 用 9」；`scripts/asc_release.py` 默认 `ASC_VERSION=1.6` / `ASC_BUILD=9`。
+3. **商店文案**：`appstore-copy-i18n.md` 新增 `## What's New — 1.6`（en / zh-Hans / zh-Hant / ja / ko / de / es-ES / es-MX / pt-BR / fr-FR；`pl` 回落英文），`appstore-copy.md` 补 1.6 英文基线。`asc_release.py selfcheck`：10 个 locale 无缺失，en What's New 425 字符。
+4. **提交与推送**：`a82989b`（升号 + 文案 + 脚本默认）、`6464900`（台账漂移清理：task_plan 旧阶段段、1.4 收口勾选、findings 1.6 条目）。
+5. **build 9**：`release.yml -f build_number=9` run `48282977871` ✅（ARCHIVE/EXPORT/Upload 全过）；master push CI `48282960594` 3/3 ✅。
+6. **ASC 核验**：`asc-status.yml` run `48286300881` → **`build 9 | VALID | expired=False`**（上传 `2026-12-09T02:42:20-08:00`）；1.5 仍 `READY_FOR_SALE`，IAP `APPROVED`；1.6 版本页尚未创建。
+7. **Apple 邮件 ITMS-90725**：build 9 SDK 前瞻警告（Xcode 26.5 / iOS 26.5），`delivery was successful`，不阻塞；2027-04 起需 iOS 27 SDK，届时换 Xcode 27 runner 重打包。已记入 findings 与 HANDOFF 坑位。
+8. **剩余**：`asc-release.yml` `prepare`（建 1.6 版本页）→ `screenshots`（10 张 ASO v3）→ `submit`；真机四项待验。

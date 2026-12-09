@@ -209,6 +209,7 @@
 - **分支 push 不跑 CI**：`ci.yml` 的 `push` 只监听 `master` / `main`；feature 分支必须 `gh workflow run ci.yml --ref <branch>` 才能跑 5-job，别把「没触发」当成「没配置」。
 - **1.6 发版参数已固化**：`scripts/asc_release.py` 默认 `ASC_VERSION=1.6`、`ASC_BUILD=9`；`What's New — 1.6` 已进 `appstore-copy-i18n.md`（9 语，`pl` 回落英文）。
 - **`screenshots` artifact 是发布前必看件**：run `48261620945` 产物 `appstore-screenshots` 4.0MB；动效改动不会改变静态截图内容，但仍需确认 18 屏无布局回归。
+- **ITMS-90725 是已知前瞻警告**：Xcode 26.5 / iOS 26.5 SDK 上传会收到，`delivery was successful`；2027-04 起必须 iOS 27 SDK，届时换 Xcode 27 runner 重打包即可。1.5 build 8 与 1.6 build 9 都带此警告正常 `VALID`。
 
 ---
 
