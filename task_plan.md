@@ -17,12 +17,6 @@ Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— 代码完成，分
 - 1.5 已过审上线 `READY_FOR_SALE`（build 8）；`project.yml:85` 仍 `"1.5"`，下一个 build 号 `9`
 - **剩余**：合并 1.6 → 升号 1.6 → `release.yml build_number=9` → `asc-release.yml` prepare/screenshots/submit；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
 
-Phase 11 / 1.4 发版收口 ✅ 已提审（2026-12-06 17:41 北京）— 1.3 线上 `READY_FOR_SALE`（build 6），1.4（build 7）`WAITING_FOR_REVIEW`，过审后自动替换。
-按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、
-Card 2 `7d7463f`（补丁 `52b89e5`）、Card 4 `258e715` 全部合入，代码基线 master `487f027`（已升 1.4）。
-Dispatch A 五步全部完成：升号 `487f027` → 升号后 CI `47630000057`（3/3）+ `47631081198`（5/5）→ build 7 `47633462518`（VALID）→ ASC 五语提审 → API 核验 `47634485043` 三行全中。
-**当前只剩**：等 1.4 过审（48h 内）→ 按 #8 → #9 顺序合并 → 升 1.5 发版；真机三项手感确认（转场开合 / 浅深零白闪 / 德语与法语长词裁切）；`ar` RTL 与 Dispatch C 的 OpenPencil 版式重构另立卡。
-
 ## Governing Skills（本项目遵循的工作流）
 
 | 技能 | 作用 | 状态 |
@@ -182,7 +176,7 @@ Dispatch A 五步全部完成：升号 `487f027` → 升号后 CI `47630000057`�
   - `dismiss` 空操作三处改回调（返回箭头 / 无会话 / 完成页 `onDone`），覆盖层补 `.accessibilityAddTraits(.isModal)`、底层 `.accessibilityHidden`
   - 主题切换用 `Transaction().disablesAnimations` 包，窗口根垫 `rootTheme.background` 抹掉 `preferredColorScheme` 变更那一帧系统底色
   - `AmbientMotionTests` 3 条（含 `-uiTestingDisable` 不被误判为 UI 测试）
-- [ ] **1.4 收口发版**：`project.yml` 升 1.4 → 升号后 CI 复验 → `release.yml` build 7 → ASC 五语 What's New 提审（完整派单见 `HANDOFF.md` Dispatch A）
+- [x] **1.4 收口发版**：`project.yml` 升 1.4 → 升号后 CI 复验 → `release.yml` build 7 → ASC 五语 What's New 提审（完整派单见 `HANDOFF.md` Dispatch A）— 已完成并上线，后续 1.5 / 1.6 见 Current Phase
   - 走查已过：de `47625349327`（5/5 ✅）、ja `47625358139`（5/5 ✅），截图逐张看过无裁切；注：`47620308900` 为 PR #7 修复弹窗前的旧 run（已由补丁后两轮全绿覆盖）
   - 剩：升 1.4 + build 7 + 五语 What's New 提审（等用户点头）；真机还欠转场手感与主题一帧白的肉眼确认
 

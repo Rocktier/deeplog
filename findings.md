@@ -201,4 +201,15 @@
 
 ---
 
+## 1.6 动效精雕（2026-12-09）
+
+- **按压样式必须自带命中形状**：自定义 `ButtonStyle` 只改 `scaleEffect` 时，按钮的点击区域会缩成标签实际绘制范围；`PressScaleButtonStyle` 需在 label 上加 `.contentShape(Rectangle())`，否则小字号/大字号下都出现「看着能点、点不到」。这是 `8275ef6` 修的第二个问题。
+- **`numericText` 只给会变的数**：计时秒数、Deep Mode 倒计时、结算数字加 `.contentTransition(.numericText())` + 0.2s 补间；静态标签不加，避免每秒重排。
+- **动效守卫是两把锁**：`AmbientMotion.isUITesting`（防 XCUITest 等空闲卡死）与 `accessibilityReduceMotion`（尊重系统减弱动态）。两者缺一，UI 测试或无障碍任一环境会翻车。
+- **分支 push 不跑 CI**：`ci.yml` 的 `push` 只监听 `master` / `main`；feature 分支必须 `gh workflow run ci.yml --ref <branch>` 才能跑 5-job，别把「没触发」当成「没配置」。
+- **1.6 发版参数已固化**：`scripts/asc_release.py` 默认 `ASC_VERSION=1.6`、`ASC_BUILD=9`；`What's New — 1.6` 已进 `appstore-copy-i18n.md`（9 语，`pl` 回落英文）。
+- **`screenshots` artifact 是发布前必看件**：run `48261620945` 产物 `appstore-screenshots` 4.0MB；动效改动不会改变静态截图内容，但仍需确认 18 屏无布局回归。
+
+---
+
 *2-Action Rule：每 2 次查看/浏览器/搜索操作后立即更新本文件。*
