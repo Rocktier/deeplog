@@ -12,11 +12,10 @@
 
 ## Current Phase
 
-Phase 12 / 1.5 开发完成，等 1.4 过审合并（2026-12-07 凌晨）— 三条卡全部 CI 全绿、均未合并 master：
-- **Card A**（9 语 287 条，+es/pt-BR/fr）+ **Card D**（9 语宣传图脚本、三语各 5 张示范图）→ PR #8 `feature/card-a-localization-es-ptbr-fr`
-- **Card B**（补录焦点 + 校验 + 会话微调/删除）→ PR #9 `feature/card-b-manual-session-edit`（base = PR #8）
-- **Card C**（macOS 兼容）核实为**已满足无需改动**：两包早已含 `.macOS(.v14)`、零 UIKit，CI 本就在 macos-26 跑 Core/Data 测试
-- 全程未动 `CFBundleShortVersionString`（`project.yml:85` 仍 "1.4"）。1.4 过审后按 #8 → #9 顺序合并，再升号发 1.5。
+Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— 代码完成，分支 `1.6-motion-polish`（基于 `origin/master` `615bceb`），5-job CI `48261620945` 全绿，未合并 master：
+- 已落地：60 刻度 + 末端微光、`.numericText` 跳字 + 按压 0.97 + 触感、Deep Mode 入场/`PROMISE KEPT` 印章、海报 3D 微倾 + 高光、Insights 错落生长；`PROMISE KEPT` 8 语，目录 289 条
+- 1.5 已过审上线 `READY_FOR_SALE`（build 8）；`project.yml:85` 仍 `"1.5"`，下一个 build 号 `9`
+- **剩余**：合并 1.6 → 升号 1.6 → `release.yml build_number=9` → `asc-release.yml` prepare/screenshots/submit；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
 
 Phase 11 / 1.4 发版收口 ✅ 已提审（2026-12-06 17:41 北京）— 1.3 线上 `READY_FOR_SALE`（build 6），1.4（build 7）`WAITING_FOR_REVIEW`，过审后自动替换。
 按 `deeplog-v1.4-task-cards.md` 派单：Card 0 `d4beecf`、Card 1 `b106dd3`、Card 5 `44c6b67`、Card 3 `c5ec91e`、

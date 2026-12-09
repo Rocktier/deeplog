@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-09（1.5 已上线 `READY_FOR_SALE`；1.6 动效精雕代码已落分支 `1.6-motion-polish`，基于 `origin/master` `615bceb`，待 CI 真值）
+> **更新于**：2026-12-09（1.5 已上线 `READY_FOR_SALE`；1.6 动效精雕落分支 `1.6-motion-polish`，5-job CI `48261620945` 全绿，待合并/升号/发包）
 
 ---
 
@@ -16,7 +16,7 @@
 | 最新实测 CI | **5-job 全绿** `47863371462`（`master` `5631063`）：`test-and-build` ✅ / `widget-compile` ✅ / `storekit-test` ✅（UI 4 例 0 失败）/ `screenshots` ✅（18 屏，artifact `appstore-screenshots`）/ `storekit-live` ✅（3 例 0 失败，43.2s，无 rerun） |
 | 当前版本号 | `project.yml:85` 现为 `"1.5"`；`build 8` 已上传 `VALID`（`47821813077`）；下一个可用 build 号为 **`9`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（289 词条/语，1.6 新增 `PROMISE KEPT`）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
-| 1.6 开发分支 | `1.6-motion-polish`，基于 `origin/master` `615bceb`；1.6 代码与台账已提交，CI 以该分支 push run 为真值 |
+| 1.6 开发分支 | `1.6-motion-polish`，基于 `origin/master` `615bceb`；代码 `20177d2` + `8275ef6`，台账 `1b796d6`；5-job CI **`48261620945` 全绿**（test-and-build / widget-compile / storekit-test / storekit-live / screenshots） |
 | 发版入口 | **`gh workflow run asc-release.yml -f mode=inspect\|prepare\|screenshots\|submit`**；文案源 `docs/asc/appstore-copy-i18n.md`；宣传图源 `docs/asc/screenshots/aso-v3-2026-12/` |
 
 ---
@@ -75,11 +75,12 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
-### 2026-12-09 · Dispatch B / 1.6 代码层（待 CI 真值）
+### 2026-12-09 · Dispatch B / 1.6 代码层（CI 5/5 全绿）
 
 - Last Task: 1.6 极致动效与审美精雕 1–5 全部落地（60 刻度 + 末端微光、numericText + 按压微缩 + 触感、Deep Mode 入场/结案印章、海报 3D 微倾 + 高光、Insights 错落生长）
-- Head Commit: `8275ef6`（`1.6-motion-polish`，基于 `origin/master` `615bceb`；1.6 代码）+ 本台账提交
-- 本机验证: `swift build --package-path Packages/DeeplogUI` ✅；`sync_localizations.py --check` ✅（9 语 289 条）；`check_localization.py` PASS；App target 全量编译 / UI 截图 / StoreKit 待 CI
+- Head Commit: `8275ef6`（`1.6-motion-polish`，基于 `origin/master` `615bceb`；1.6 代码）+ 台账 `1b796d6`
+- Verified CI: `48261620945`（`1.6-motion-polish`）**5-job 全绿**：`test-and-build` 191s / `widget-compile` 144s / `storekit-test` 928s / `storekit-live` 915s / `screenshots` 816s；artifact `appstore-screenshots` 4.0MB + `widget-renders`
+- 本机验证: `swift build --package-path Packages/DeeplogUI` ✅；`sync_localizations.py --check` ✅（9 语 289 条）；`check_localization.py` PASS
 - Files Touched: `Packages/DeeplogUI/.../{ProgressRing,HeatmapView}.swift`、`Sources/DeeplogApp/{Components,HomeView,TimerView,DeepModeView,SharePosterView,InsightsView,ProjectDetailView}.swift`、`Sources/DeeplogUITests/LargeTextLayoutUITests.swift`、`Resources/Localizable.xcstrings`、`Localizations/*`
 - Notes: 新增动效全部受 `AmbientMotion.isUITesting` + `reduceMotion` 守卫；无 `repeatForever`；未动 1.5 线上基线
 
@@ -134,6 +135,7 @@
 - **Git 推送防坑**：通过 Git Data API 推送时，文件 mode 必须照抄 `git ls-tree`（`scripts/*.sh` 为 `100755`），移动/删除文件必须按 `--name-status` 对旧路径发 `sha: null`；`git fetch` 失败时**严禁 `git reset --hard origin/master`**。
 
 ### Portal / ASC / Ego Lite 坑
+- **极简人工红线**：能不让用户操作就不让用户操作；GitHub/Portal/ASC 网页配置、填表、上传、提交一律由 Agent 通过 `ego-browser` 或 ASC API 脚本完成，**用户只负责登录与二次验证（2FA）**。
 - **Portal 能力现状（勿重复操作）**：`com.rocktier.deeplog.widget`（id `46ZR6XDJ79`）已开 `ICLOUD` + `XCODE_6`（复用 `iCloud.com.rocktier.deeplog`，勿新建容器）+ `APP_GROUPS`（`group.com.rocktier.deeplog`，勿误勾 `AltStore` group）。Portal 改任何 capability 点 Save 后必点二次 Confirm。
 - **ASC 网页交互**：中文界面遇空白弹窗时用 `page.cdp("Emulation.setLocaleOverride", {locale:"en-US"})` + 重载；表格行非 `<tr>` 时用搜索框过滤；DOM ref 跨轮易失效，点击前现场重取 snapshot；页面仅出 canvas 空壳时 reload 一次；脚本末必须 `await task.finish({ keep: [] })`。
 - **截图槽位**：1320×2868 仅能传 6.9"「带灵动岛的 iPhone（大显示屏）」槽位，单槽位硬上限 10 张。

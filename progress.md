@@ -1251,7 +1251,7 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | **`1.5 (build 8)` 已过审并在美区实际上线**（`READY_FOR_SALE`，`asc-status` `47972108049` + 公开 lookup `version=1.5` / 发布于 `2026-12-07T20:20:37Z`）；1.6 代码已落分支 `1.6-motion-polish`（基于 `origin/master` `615bceb`，待 CI）；9 语 App 内 289 条文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地；5-job CI `47863371462` 全绿 |
+| Where am I? | **`1.5 (build 8)` 已过审并在美区实际上线**（`READY_FOR_SALE`，`asc-status` `47972108049` + 公开 lookup `version=1.5` / 发布于 `2026-12-07T20:20:37Z`）；1.6 代码在分支 `1.6-motion-polish`（基于 `615bceb`），5-job CI `48261620945` 全绿，未合并 master；9 语 App 内 289 条文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地 |
 | Where am I going? | 开 1.6（`project.yml` 升号 → `build_number=9` → ASC 四步；RTL `ar` 专项另立卡）；期间推进真机四项待验（转场手感、浅深零白闪、德/西/法长词裁切、CloudKit 双设备 + StoreKit 沙盒） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
 | What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier；⑧ macOS runner 排队 24–25 分钟会把仍 `queued` 的 job 判 `cancelled`（`steps` 为空），像失败其实是没抢到机器；⑨ ASC 截图槽位枚举会随年份漂移（6.9 与 6.7 已并为 `APP_IPHONE_67`），写死就会 409 |
@@ -1271,4 +1271,4 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 6. 洞察：热力图按列 0.015s 错落淡入；近 12 个月柱状图固定 Y 域后 0.45s spring 生长；均受 `AmbientMotion.isUITesting` / `reduceMotion` 守卫。
 7. 本地化：新增 `PROMISE KEPT`（8 语），目录 289 条；`sync_localizations.py --check` 与 `check_localization.py` 通过；`swift build --package-path Packages/DeeplogUI` 通过。
 8. 附带 UI 测试加固：`LargeTextLayoutUITests` 切回 Home 后给 Start 更宽等待窗，重试点 Start 再等 `deepmode-entry`，降低大字号走查抖动。
-9. 待 CI 真值：App target 全量编译、UI 截图、StoreKit；分支 push run 为准。
+9. CI 真值：`1.6-motion-polish` dispatch run `48261620945` **5-job 全绿**——`test-and-build` 191s / `widget-compile` 144s / `storekit-test` 928s / `storekit-live` 915s / `screenshots` 816s；artifact `appstore-screenshots`（4.0MB）与 `widget-renders` 已产出。push 分支不触发 CI（仅 `master`/`main`），故走 `workflow_dispatch`。
