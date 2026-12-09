@@ -54,10 +54,102 @@
   `EXPORT SUCCEEDED` → 上传成功；`asc-status` `47823269196` 确认 **`build 8 | VALID | expired=False`**。
   - 附带 warning：`build/*.ipa` 路径未命中（artifact 上传为空），但不影响 ASC 上传本身。
 
-### 步骤 4 · ASC 建 1.5 版本页 + 9 语 + ASO v3 提审（进行中）
+### 步骤 4 · ASC 建 1.5 版本页 + 11 语 + ASO v3 提审（改用 ASC API，已完成）
 
-- ASC 登录态已过期（`/login?authResult=FAILED`），已通过 ego-browser `task.handOff()` 交给用户完成
-  账号 + 2FA；登录后继续建版本页、填九语、换 10 张宣传图、提交审核。
+- 原计划走 `ego-browser` 网页，登录态 `/login?authResult=FAILED`，已 `handOff` 给用户；
+  但网页这条路每天都要人守 2FA，且建版本页/填本地化/传图/提审本身是确定的动作。
+- **改为 ASC API 自动化**（仓库早有 `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY`，
+  `release.yml` 与 `asc-status.yml` 在用）：
+  - 新增 `scripts/asc_release.py`：`selfcheck` / `inspect` / `prepare` / `screenshots` / `submit` / `all`；
+    文案解析自 `docs/asc/appstore-copy-i18n.md`（英文 description/keywords 取 `appstore-copy.md`）。
+  - 新增 `.github/workflows/asc-release.yml`：`workflow_dispatch` + `mode` 输入。
+  - 十张 ASO v3 图入库 `docs/asc/screenshots/aso-v3-2026-12/`，CI 直接读。
+- **inspect 发现两件事**：① 1.4 线上其实有 **7 个本地化槽位**，多出一个 `pl`（内容是英文模板），
+  九语清单会漏掉它 → 补进目标列表并用英文兜底；② `build 8` = `76fed651` `VALID`。
+- **prepare** `47831062452`：建版本 `8826a04d`（`AFTER_APPROVAL`，挂 build 8），
+  `en-US`/`zh-Hans`/`zh-Hant`/`ja`/`ko`/`de-DE`/`pl` 更新 + `es-ES`/`es-MX`/`pt-BR`/`fr-FR` 新建；
+  appInfo 选 `PREPARE_FOR_SUBMISSION` 那份（新建版本后才出现），补四个新语种的名称/副标题。
+- **screenshots** `47831976535`：10 张全部 `COMPLETE`，截图集 `b64fe7e1`。
+- **submit** `47832458329`：挂 build → 复制上一版审核备注 → 提交单 `d9b737fd` → `submitted: true`。
+- **核验** `asc-status.yml` `47832629652`：**`1.5 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**，
+  `1.4 | READY_FOR_SALE`，`build 8 | VALID`。
+
+#### ASC API 当天踩的四个坑（已固化进脚本）
+
+1. `APP_IPHONE_69` **不在**合法枚举里（报错列出 33 个值）：2026-12 起 6.9 与 6.7 合并为
+   `APP_IPHONE_67`，同槽位接受 1320×2868 → 改 `SHOT_TYPES` 按序试。
+2. 分片 PUT 到预签名 URL **不能带 `Authorization`**，多一个 header 就 `400 Invalid request`
+   → 单独 `upload_put()` 只带 `requestHeaders`。
+3. 新建版本页会**继承上一版截图集**（inspect 看到「已有 10 张」），换图必须先 DELETE 旧集。
+4. 审核备注 `appStoreReviewDetail` 是版本级的，新版页为空，不复制就提交会被拒。
+   另：`appStoreVersionSubmissions` 已弃用，要走 `reviewSubmissions` 三步。
+
+#### 过程性事故
+
+- 对 master 连续 push（脚本修正 4 次）会用并发组把跑着的 5-job **掐掉**：`47805463256` 的
+  `storekit-live` 最终 `cancelled` 而非 `failure`。收尾阶段应停止 push 再跑全量。
+- Git Data API 上传 blob 偶发 `HTTP 400`（8MB 图批里一次），加 5 次重试后全通。
+
+### 步骤 5 · CI 收口：5-job 干净全绿（2026-12-08 00:52 · run `47863371462`）
+
+原派单里唯一没收口的是 `storekit-live` 缺一次干净全绿。当晚它反复挂模拟器基建
+（boot 后设备不可见 / 90s 内 entitlement 未交付），修完闸门与 allowance 后仍被排队取消反复打乱，
+最后用「停手 → 单点触发 → 只补被取消的那个 job」走通：
+
+- `47850742268`（attempt 2）：`storekit-live` 首次真绿——3 例 0 失败，**30.3s** 跑完
+  （`testClearedTransactionsStopUnlocking` 27.4s / `testLivePurchaseUnlocks` 2.7s /
+  `testPurchaseSurvivesFreshInstall` 0.14s），证明 180s 轮询 + 240/300 allowance 的修法有效；
+  同 run 的 `screenshots` / `widget-compile` 也 ✅，但 `test-and-build` 与 `storekit-test` 被取消。
+- `47863371462`（`5631063`，attempt 2）**五 job 全 ✅**：
+
+  | job | 结果 | 证据 |
+  |---|---|---|
+  | `test-and-build` | ✅ 2m52s | macOS 上 `swift run CoreTests/DataTests` 全过 |
+  | `widget-compile` | ✅ 2m31s | 扩展 target 编译通过 |
+  | `storekit-test` | ✅ 14m | UI 4 例 0 失败，`153.758s`；`PaywallTapUITests` 56.2s、`SimulatorCoverageUITests` 97.6s |
+  | `storekit-live` | ✅ 14m8s | 3 例 0 失败 `43.167s`，无 rerun |
+  | `screenshots` | ✅ 13m20s | 18 屏入库 `appstore-screenshots`（3.1MB），含 `12/13/14-large-text-*`、`09b-insights-bottom` |
+
+- `screenshots` 在第一次排队 25 分钟后被判 `cancelled`，单 job `gh run rerun --job` 后 13m20s 绿。
+- `asc-status` `47870219222` 复核：`1.5 | WAITING_FOR_REVIEW`、`1.4 | READY_FOR_SALE`、`build 8 | VALID`、
+  `com.rocktier.deeplog.pro | APPROVED`——**状态没退，不需要重新提交**。
+
+#### 新增坑：排队取消会伪装成失败
+
+GitHub 的 macOS runner 队列在 24–25 分钟后会把仍是 `queued` 的 job 判 `cancelled`，
+`steps` 数组为空、没有任何日志。看起来像产品挂了，其实是没抢到机器。
+同一天里 `47850683280` / `47850742268` / `47863371462` 各被取消过一个 job。
+判据：`gh api .../jobs` 里该 job `steps` 为空 + `conclusion=cancelled` → 直接 `--job` 补跑，不要改代码。
+
+#### 清理与本地缓存（2026-12-08 01:00）
+
+- 删 `Packages/DeeplogCore/.build`（254M）与 `Packages/DeeplogData/.build`（258M），仓库体积 551M → 39M。
+  两者是被 `.gitignore` 忽略的 SPM 缓冲，来自 12-06 / 12-07 本机手动 `swift run`，删掉不影响 CI 任何环节。
+- 顺带清掉 `/tmp` 六份台账底稿（`handoff-master/new.md`、`progress-master/new.md`、`h2.md`、`p2.md`）。
+- **包级构建本来就在 GitHub 上跑**，不是本地专属：`test-and-build` 依次执行
+  `sync_localizations.py --check` → `swift run --package-path Packages/DeeplogCore CoreTests` →
+  `swift run --package-path Packages/DeeplogData DataTests` → `xcodegen generate` → `xcodebuild build`。
+  `47863371462` 实测：`CoreTests: 107 passed, 0 failed`、`DataTests: 84 passed, 0 failed`，
+  CoreTests 全量编译 13.36s，job 总时长 2m52s，末行 `** BUILD SUCCEEDED **`。
+- **决定：不给 `test-and-build` 加 SPM 缓存**。该 job 的耗时大头是 `xcodebuild` 而不是 SPM 解析/编译；
+  macOS runner 的 cache 跨 Xcode 版本容易失效、命中率不稳，省 10–15 秒不值得多一层维护面。
+  等 job 时长真涨起来（或 `xcodebuild` 拆成独立 job 后）再议。
+- 本机若仍要跑包级单测，用 `--scratch-path` 把产物丢到 `/tmp`，仓库里不再落 `.build`。
+
+### 步骤 6 · 过审上线（2026-12-08 10:36 · run `47972108049`）
+
+- 用户收到 Apple 的「通过」通知后，跑 `asc-status.yml` 复核：
+  **`1.5 | IOS | READY_FOR_SALE | releaseType=AFTER_APPROVAL`**，`1.4` 仍是 `READY_FOR_SALE`
+  （ASC 保留历史版本记录，不表示它还在商店前台）。`build 8 | VALID`，内购 `APPROVED`。
+- 再用公开接口确认「真的上架」，不能只看 ASC 状态：
+  `https://itunes.apple.com/lookup?id=6840284722&country=us` →
+  `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`（北京时间 12-08 04:20）、
+  `trackName=Deeplog - Practice Timer`，Release Notes 已是 1.5 文案（`2h 12m` 等）。
+  `country=cn` 查无结果，与中国区未上架一致。
+- **教训**：ASC 的 `READY_FOR_SALE` 只说明版本在可发布状态；是否真的推到商店前台，
+  必须用 `itunes.apple.com/lookup` 交叉验证版本与时间，两个源都留证才算收口。
+- `HANDOFF.md` Dispatch A 五步至此全绿；下一次 ASC 动作等 1.6：`project.yml` 升号 →
+  `release.yml -f build_number=9` → `asc-release.yml` 的 `prepare` / `screenshots` / `submit`。
 
 ---
 
@@ -1159,21 +1251,24 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | 1.3 线上 `READY_FOR_SALE`（build 6）；1.4（build 7）提审中、`WAITING_FOR_REVIEW`；**1.5 三条 feature 分支已全部绿**：A（9 语 + 商店文案）与 D（多语言宣传图）在 PR #8，B（补录焦点 + 会话微调删除）在 stacked PR #9；C 核实为已满足无需改动。全程未动 `CFBundleShortVersionString`（`project.yml:85` 仍 "1.4"） |
-| Where am I going? | 等 1.4 过审 → 先合 PR #8（A+D）再合 PR #9（B）→ 升 1.5 版本号发版 → 真机三项手感确认（转场、浅深零白闪、德语裁切）→ ar RTL 与 Dispatch C 的 OpenPencil 版式重构另立卡 |
+| Where am I? | **`1.5 (build 8)` 已过审并在美区实际上线**（`READY_FOR_SALE`，`asc-status` `47972108049` + 公开 lookup `version=1.5` / 发布于 `2026-12-07T20:20:37Z`）；1.6 代码已落分支 `1.6-motion-polish`（基于 `origin/master` `615bceb`，待 CI）；9 语 App 内 289 条文案 + 11 个 ASC 商店槽位 + ASO v3 十张图全部落地；5-job CI `47863371462` 全绿 |
+| Where am I going? | 开 1.6（`project.yml` 升号 → `build_number=9` → ASC 四步；RTL `ar` 专项另立卡）；期间推进真机四项待验（转场手感、浅深零白闪、德/西/法长词裁切、CloudKit 双设备 + StoreKit 沙盒） |
 | What's the goal? | 让 Deeplog 从「要打开的 App」变成「一直在身边的一层」，同时保证记录等于事实 |
-| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier |
-| What have I done? | 1.1/1.2/1.3 三版上线；1.4 六张卡全部进 master 并提审；1.5 的 A（es/pt-BR/fr 扩语，9 语 287 条）/ D（9 语宣传图脚本 + 三语示范套图）/ B（补录校验 + 会话微调删除）三条分支都以全绿收口 |
+| What have I learned? | ① 派单文档的「零冲突」判断有误，Card 1/3/5 都碰 `WidgetViews.swift`；② 漏翻在 CI 里是绿的（SwiftUI 缺 key 静默显示英文），必须靠 catalog 覆盖率测试兜；③ 每版 release 会新建一张 `Created via API` 开发证；④ 同一 `@Namespace` 的两端隔着 `fullScreenCover` 配不上，这是 Card 4 必须拆掉呈现边界的根本原因；⑤ `repeatForever` 会让 XCUITest 的「等空闲」永不返回；⑥ **文案宽度必须在目标字号下真测**——法语完成页标题溢出画布，是跑图才发现的；⑦ `Button(label: 复合视图)` 的可访问性标签会被拼接，UI 测试按纯标题定位必落空，得挂 identifier；⑧ macOS runner 排队 24–25 分钟会把仍 `queued` 的 job 判 `cancelled`（`steps` 为空），像失败其实是没抢到机器；⑨ ASC 截图槽位枚举会随年份漂移（6.9 与 6.7 已并为 `APP_IPHONE_67`），写死就会 409 |
+| What have I done? | **1.1–1.5 五版上线**；1.5 全流程收口：PR 栈合入（#8/#12/#13）→ 升号 1.5 → build 8 上传 `VALID` → ASC API 建版本页/11 语/10 张图/提交审核 → 5-job CI 干净全绿 → 过审自动上线；ASC 发版从「每天守网页 + 2FA」改成四条命令 |
 
 ---
 
 *每个阶段完成后或遇到错误时更新。*
 
-## Session: 2026-12-09（Dispatch B · 1.6 代码层）
+## Session: 2026-12-09（分支对齐 · Dispatch B / 1.6 代码层）
 
-1. 大环机械质感：`ProgressRing` / `ImmersiveRing` 外沿 60 刻度（10% 强调色 Canvas，静态）+ 进度末端 10% 径向微光（随弧长移动）；环心数字小数阶梯（整数大号、小数 70% / 55% 透明）。
-2. 跳字与触感：计时时钟、Deep Mode 倒计时 `.contentTransition(.numericText())` + 0.2s 补间（`AmbientMotion.isUITesting` / `reduceMotion` 双守卫）；新增 `PressableProminentStyle` / `PressableBorderedStyle` / `PressScaleButtonStyle`（按下 0.97，`PressEffect` 内做守卫），Start/Pause/Resume/End/Save/Done 全部挂 `.sensoryFeedback(.impact(weight: .light))`。
-3. Deep Mode 仪式：入场 0.22s 柔化 + TimerView 分支 `.transition(.opacity)` 交叉淡入；练满承诺（未中断且达 planned）时圆环闭合 + `.sensoryFeedback(.success)` + `PROMISE KEPT` 线框印章 spring 落定，分享入口延时浮出；提前结束不盖章。
-4. 海报：预览支持拖拽 ±6° 双轴 `rotation3DEffect` + 8% 斜向高光 + `spring(0.45, 0.72)` 回正，`reduceMotion` 下禁用。
-5. 洞察：热力图按列 0.015s 错落淡入；近 12 个月柱状图固定 Y 域后 0.45s spring 生长；均受 `AmbientMotion.isUITesting` / `reduceMotion` 守卫。
-6. 本地化：新增 `PROMISE KEPT`（8 语），目录 289 条；`sync_localizations.py --check` 与 `check_localization.py` 通过；`swift build --package-path Packages/DeeplogUI` 通过。App target 全量编译/截图/StoreKit 以 CI 为真值，待跑。
+1. **仓库对齐**：本地 `master` 原停在 `87a246d`（落后 11 个提交），工作区遗留 1.5 的 ci 修复、ASC 脚本、ASO 图与 1.6 未提交代码。先确认 `origin/master` = `615bceb`（1.5 上线台账），把与远端逐字节一致的未跟踪文件移出工作区，再以 `origin/master` 为基点开分支 `1.6-motion-polish`；本地 `master` 指针未动，另存 `backup/pre-1.6-align` 便于回滚。
+2. 大环机械质感：`ProgressRing` / `ImmersiveRing` 外沿 60 刻度（10% 强调色 Canvas，静态）+ 进度末端 10% 径向微光（随弧长移动）；环心数字小数阶梯（整数大号、小数 70% / 55% 透明）。
+3. 跳字与触感：计时时钟、Deep Mode 倒计时 `.contentTransition(.numericText())` + 0.2s 补间（`AmbientMotion.isUITesting` / `reduceMotion` 双守卫）；新增 `PressableProminentStyle` / `PressableBorderedStyle` / `PressScaleButtonStyle`（按下 0.97，`PressEffect` 内做守卫），Start/Pause/Resume/End/Save/Done 全部挂 `.sensoryFeedback(.impact(weight: .light))`。
+4. Deep Mode 仪式：入场 0.22s 柔化 + TimerView 分支 `.transition(.opacity)` 交叉淡入；练满承诺（未中断且达 planned）时圆环闭合 + `.sensoryFeedback(.success)` + `PROMISE KEPT` 线框印章 spring 落定，分享入口延时浮出；提前结束不盖章。
+5. 海报：预览支持拖拽 ±6° 双轴 `rotation3DEffect` + 8% 斜向高光 + `spring(0.45, 0.72)` 回正，`reduceMotion` 下禁用。
+6. 洞察：热力图按列 0.015s 错落淡入；近 12 个月柱状图固定 Y 域后 0.45s spring 生长；均受 `AmbientMotion.isUITesting` / `reduceMotion` 守卫。
+7. 本地化：新增 `PROMISE KEPT`（8 语），目录 289 条；`sync_localizations.py --check` 与 `check_localization.py` 通过；`swift build --package-path Packages/DeeplogUI` 通过。
+8. 附带 UI 测试加固：`LargeTextLayoutUITests` 切回 Home 后给 Start 更宽等待窗，重试点 Start 再等 `deepmode-entry`，降低大字号走查抖动。
+9. 待 CI 真值：App target 全量编译、UI 截图、StoreKit；分支 push run 为准。
