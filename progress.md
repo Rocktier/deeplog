@@ -1283,3 +1283,12 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 6. **ASC 核验**：`asc-status.yml` run `48286300881` → **`build 9 | VALID | expired=False`**（上传 `2026-12-09T02:42:20-08:00`）；1.5 仍 `READY_FOR_SALE`，IAP `APPROVED`；1.6 版本页尚未创建。
 7. **Apple 邮件 ITMS-90725**：build 9 SDK 前瞻警告（Xcode 26.5 / iOS 26.5），`delivery was successful`，不阻塞；2027-04 起需 iOS 27 SDK，届时换 Xcode 27 runner 重打包。已记入 findings 与 HANDOFF 坑位。
 8. **剩余**：`asc-release.yml` `prepare`（建 1.6 版本页）→ `screenshots`（10 张 ASO v3）→ `submit`；真机四项待验。
+
+## Session: 2026-12-09（1.6 ASC 提审 · API 脚本 · WAITING_FOR_REVIEW）
+
+1. **方案**：API 脚本（`asc-release.yml`），不碰网页登录，token 消耗最低。
+2. **prepare** `48287588746`：创建 1.6 版本 `7881a02b-67c7-4863-b237-2f546e84a445`，挂 build 9（`c24c8d56`）；9 语商店字段 + What's New 写入。
+3. **screenshots** `48287772774`：旧截图集先清空，10 张带注释 ASO v3（1320×2868，6.9"）全部 `COMPLETE`。
+4. **submit** `48288057261`：审核备注已存在 → 新建提交单 `6858a79f-78f8-4b47-ac5f-dde3f14a56a2` → 1.6 已提交审核。
+5. **核验** `asc-status.yml` `48288194049`：**`1.6 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**；1.5 `READY_FOR_SALE`；`build 9 | VALID`；IAP `APPROVED`。
+6. **下一步**：等审核（过审自动上线）；真机四项（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡。

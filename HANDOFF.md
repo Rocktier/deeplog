@@ -1,7 +1,7 @@
 # HANDOFF · Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，只保留当前基线、待派发指令、硬约束与关键资源。已完成版本（1.0–1.3）的历史排障归档在 `progress.md` 与 git 历史，不再堆放于此。
-> **更新于**：2026-12-09（1.6 已合入 master、升号 1.6、build 9 上传 `VALID`；1.5 仍线上 `READY_FOR_SALE`；待 ASC 建 1.6 版本页并提审）
+> **更新于**：2026-12-09（1.6 已提交审核 `WAITING_FOR_REVIEW`（build 9，版本 id `7881a02b`，提交单 `6858a79f`）；1.5 仍线上 `READY_FOR_SALE`）
 
 ---
 
@@ -10,13 +10,13 @@
 | 维度 | 当前事实 |
 |---|---|
 | 线上版本 | **`1.5 (build 8)` `READY_FOR_SALE`**（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`；`asc-status.yml` `47972108049` 核验），公开 `itunes.apple.com/lookup` 美区返回 `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`；中国区未上架（与 IAP 剔除中国大陆一致） |
-| 审核中版本 | 无（`1.5` 已于 2026-12-08 过审自动上线；ASC 里 `1.4` 仍保留 `READY_FOR_SALE` 历史状态） |
+| 审核中版本 | **`1.6 (build 9)` `WAITING_FOR_REVIEW`**（版本 id `7881a02b`，提交单 `6858a79f`，`AFTER_APPROVAL`；`asc-status.yml` `48288194049` 核验）；1.5 仍 `READY_FOR_SALE` |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
 | 仓库主干 | `Rocktier/deeplog` `master` HEAD `6464900`（1.6 合并 + 升号 + 台账）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
 | 最新实测 CI | **5-job 全绿** `48261620945`（分支 `1.6-motion-polish`，代码即当前 master 1.6）+ master push CI `48282960594` 3/3 ✅；1.5 基线 5-job `47863371462` 全绿 |
 | 当前版本号 | `project.yml:85` 现为 `"1.6"`；`build 9` 已上传 `VALID`（`48286300881`，2026-12-09，release `48282977871` ✅）；下一个可用 build 号为 **`10`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（289 词条/语，1.6 新增 `PROMISE KEPT`）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
-| 1.6 交付状态 | 已合入 `master`（`41838ba`）+ 升号 `a82989b`；`build 9 | VALID`；release `48282977871` ✅；待 ASC `prepare` / `screenshots` / `submit` |
+| 1.6 交付状态 | 已合入 `master`（`41838ba`）+ 升号 `a82989b`；`build 9 | VALID`；ASC 版本 `7881a02b` 已建、10 张带注释宣传图 `COMPLETE`、已提交审核 `WAITING_FOR_REVIEW` |
 | 发版入口 | **`gh workflow run asc-release.yml -f mode=inspect\|prepare\|screenshots\|submit`**；文案源 `docs/asc/appstore-copy-i18n.md`；宣传图源 `docs/asc/screenshots/aso-v3-2026-12/` |
 
 ---
@@ -49,7 +49,7 @@
 
 ### Dispatch B · 1.6 极致动效与审美精雕 + 后续预备队列（分支 `1.6-motion-polish`，勿在审核期污染 master）
 
-> **状态（2026-12-09）**：代码已合入 master、升号 1.6、build 9 `VALID`；剩余 ASC `prepare` → `screenshots` → `submit`，以及真机四项待验。
+> **状态（2026-12-09）**：代码已合入 master、升号 1.6、build 9 `VALID`、ASC 已提审 `WAITING_FOR_REVIEW`；剩余真机四项待验。
 
 #### 1. 极致动效与审美升级专项（与 Longown 对齐同一工作室 Apple Design Award 级质感）
 > **铁律**：全部新增动效必须受 `AmbientMotion.isUITesting` 与 `accessibilityReduceMotion` 守卫；严禁使用 `repeatForever` 导致 XCUITest 等空闲卡死；坚守「无焦虑、无彩带、低饱和克制」产品红线。
@@ -76,6 +76,13 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-09 · 1.6 ASC 提审（WAITING_FOR_REVIEW）
+
+- Last Task: ASC API 三步——`prepare`（建 1.6 版本页 + 9 语商店字段）→ `screenshots`（10 张带注释 ASO v3）→ `submit`
+- Runs: `48287588746`（prepare，建版本 `7881a02b`，挂 build 9）/ `48287772774`（screenshots，10 张 `COMPLETE`）/ `48288057261`（submit，提交单 `6858a79f`）
+- Verified: `asc-status.yml` `48288194049` → **`1.6 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**；1.5 `READY_FOR_SALE`；`build 9 | VALID`；IAP `APPROVED`
+- Notes: 全程 API 脚本，无网页登录；配图为库里 10 张带注释图（1320×2868，6.9" 槽位）；旧截图集由脚本先清空再传
 
 ### 2026-12-09 · 1.6 合并 / 升号 / build 9 上传（build VALID）
 

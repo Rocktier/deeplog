@@ -12,10 +12,11 @@
 
 ## Current Phase
 
-Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— **已合入 master、升号 1.6、build 9 上传 `VALID`**：
+Phase 13 / 1.6 极致动效与审美精雕（2026-12-09）— **已合入 master、升号 1.6、build 9 `VALID`、ASC 已提审 `WAITING_FOR_REVIEW`**：
 - 已落地：60 刻度 + 末端微光、`.numericText` 跳字 + 按压 0.97 + 触感、Deep Mode 入场/`PROMISE KEPT` 印章、海报 3D 微倾 + 高光、Insights 错落生长；`PROMISE KEPT` 8 语，目录 289 条
-- 1.5 仍线上 `READY_FOR_SALE`（build 8）；`project.yml:85` 已升 `"1.6"`；build 9 `VALID`（`48286300881`）
-- **剩余**：`asc-release.yml` prepare（建 1.6 版本页）→ screenshots → submit；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
+- 1.5 仍线上 `READY_FOR_SALE`（build 8）；`project.yml:85` 已升 `"1.6"`；build 9 `VALID`
+- ASC：版本 `7881a02b` + 10 张带注释图 `COMPLETE` + 提交单 `6858a79f`，过审自动上线
+- **剩余**：等审核；真机四项待验（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡
 
 ## Governing Skills（本项目遵循的工作流）
 
