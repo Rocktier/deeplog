@@ -70,7 +70,21 @@ practice,timer,willpower,discipline,focus,habits,tracker,deliberate,consistency,
 
 ## What's New
 
-### 1.4（待发布）
+### 1.6（待发布）
+
+**en-US**
+```
+A mechanical dial for your timer ring: subtle tick marks and a soft glow at the progress tip.
+Smoother rolling digits, plus light tactile feedback when you start, pause, or finish.
+Entering Deep Mode now quietly fades the interface away; complete your promise and a minimal PROMISE KEPT seal appears.
+Share posters tilt gently with your touch and catch a soft light sheen.
+Insights charts now grow in calmly as you open them.
+```
+
+> 其余 9 语（zh-Hans / zh-Hant / ja / ko / de / es-ES / es-MX / pt-BR / fr-FR）见
+> `appstore-copy-i18n.md` 的 `## What's New — 1.6`。
+
+### 1.4（已发布）
 
 **en-US**
 ```

@@ -808,6 +808,103 @@ Localisation complète et soignée en espagnol, portugais (Brésil) et français
 
 ---
 
+## What's New — 1.6
+
+> 1.6 是纯体验打磨版：不新增功能入口，只写用户看得见、摸得着的质感变化。
+> 9 语齐备；`pl` 槽位缺译文时由脚本回落英文。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+A mechanical dial for your timer ring: subtle tick marks and a soft glow at the progress tip.
+Smoother rolling digits, plus light tactile feedback when you start, pause, or finish.
+Entering Deep Mode now quietly fades the interface away; complete your promise and a minimal PROMISE KEPT seal appears.
+Share posters tilt gently with your touch and catch a soft light sheen.
+Insights charts now grow in calmly as you open them.
+```
+
+### zh-Hans
+
+```
+计时圆环加入机械表盘刻度，进度末端带一层微光。
+数字滚动更顺滑，开始、暂停、结束时新增轻微触感反馈。
+进入 Deep Mode 时界面柔和隐去；练满承诺后落下极简的「PROMISE KEPT」印章。
+分享海报可随手指轻倾，表面掠过一层柔和高光。
+打开洞察页时，图表会安静地生长出现。
+```
+
+### zh-Hant
+
+```
+計時圓環加入機械錶盤刻度，進度末端帶一層微光。
+數字滾動更順暢，開始、暫停、結束時新增輕微觸感回饋。
+進入 Deep Mode 時介面柔和隱去；練滿承諾後落下極簡的「PROMISE KEPT」印章。
+分享海報可隨手指輕傾，表面掠過一層柔和高光。
+開啟洞察頁時，圖表會安靜地生長出現。
+```
+
+### ja
+
+```
+タイマーリングに機械式の目盛りと、進行末端の柔らかな光を追加しました。
+数字のスクロールがより滑らかになり、開始・一時停止・終了時に軽い触覚フィードバックが加わります。
+Deep Mode に入ると画面が静かにフェードし、約束を完遂すると控えめな「PROMISE KEPT」の印章が現れます。
+共有ポスターは指で軽く傾けられ、表面に柔らかな光沢が走ります。
+インサイトを開くと、グラフが穏やかに伸びて表示されます。
+```
+
+### ko
+
+```
+타이머 링에 기계식 다이얼 눈금과 진행 끝부분의 은은한 빛을 더했습니다.
+숫자 스크롤이 더 부드러워지고, 시작·일시정지·종료 시 가벼운 촉각 피드백이 추가됩니다.
+Deep Mode에 들어가면 화면이 조용히 사라지고, 약속을 채우면 미니멀한 ‘PROMISE KEPT’ 도장이 나타납니다.
+공유 포스터는 손가락으로 살짝 기울일 수 있고, 표면에 부드러운 광택이 흐릅니다.
+인사이트를 열면 차트가 차분하게 자라납니다.
+```
+
+### de
+
+```
+Der Timer-Ring erhält ein mechanisches Zifferblatt mit feinen Teilstrichen und einem sanften Licht am Fortschrittsende.
+Zahlen rollen weicher, und beim Starten, Pausieren oder Beenden gibt es eine leichte haptische Rückmeldung.
+Beim Eintritt in den Deep Mode blendet sich die Oberfläche ruhig aus; nach erfülltem Versprechen erscheint ein minimalistischer „PROMISE KEPT“-Stempel.
+Geteilte Poster lassen sich mit dem Finger leicht neigen und fangen einen weichen Lichtschein ein.
+Die Diagramme in „Insights“ wachsen beim Öffnen ruhig heran.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+El anillo del temporizador incorpora un dial mecánico con marcas sutiles y un brillo suave en el extremo del progreso.
+Los números se deslizan con más suavidad y hay una ligera respuesta táctil al iniciar, pausar o terminar.
+Al entrar en Deep Mode, la interfaz se desvanece con calma; al cumplir tu promesa aparece un sello minimalista «PROMISE KEPT».
+Los pósteres compartidos se inclinan ligeramente con el dedo y reciben un suave brillo.
+Los gráficos de Insights ahora crecen con calma al abrirlos.
+```
+
+### pt-BR
+
+```
+O anel do cronômetro ganhou um mostrador mecânico com marcações sutis e um brilho suave na ponta do progresso.
+Os números rolam com mais suavidade e há um leve retorno tátil ao iniciar, pausar ou encerrar.
+Ao entrar no Deep Mode, a interface se dissolve com calma; ao cumprir sua promessa, surge um selo minimalista “PROMISE KEPT”.
+Os pôsteres compartilhados inclinam levemente com o dedo e recebem um brilho suave.
+Os gráficos de Insights agora crescem com calma ao abri-los.
+```
+
+### fr-FR
+
+```
+L'anneau du minuteur accueille un cadran mécanique avec de fines graduations et une douce lueur à l'extrémité de la progression.
+Les chiffres défilent plus souplement, avec un léger retour tactile au démarrage, à la pause et à la fin.
+À l'entrée en Deep Mode, l'interface s'efface en douceur ; une fois la promesse tenue, un sceau minimaliste « PROMISE KEPT » apparaît.
+Les affiches de partage s'inclinent légèrement sous le doigt et captent un doux reflet.
+Les graphiques d'Insights s'épanouissent calmement à l'ouverture.
+```
+
+---
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
