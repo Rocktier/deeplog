@@ -12,7 +12,7 @@
 | 线上版本 | **`1.5 (build 8)` `READY_FOR_SALE`**（`AFTER_APPROVAL`；版本 id `8826a04d`，提交单 `d9b737fd`；`asc-status.yml` `47972108049` 核验），公开 `itunes.apple.com/lookup` 美区返回 `version=1.5`、`currentVersionReleaseDate=2026-12-07T20:20:37Z`；中国区未上架（与 IAP 剔除中国大陆一致） |
 | 审核中版本 | **`1.6 (build 9)` `WAITING_FOR_REVIEW`**（版本 id `7881a02b`，提交单 `6858a79f`，`AFTER_APPROVAL`；`asc-status.yml` `48288194049` 核验）；1.5 仍 `READY_FOR_SALE` |
 | 内购 | `com.rocktier.deeplog.pro`（Non-Consumable，$6.99，`APPROVED`，174/175 区，剔除中国大陆） |
-| 仓库主干 | `Rocktier/deeplog` `master` HEAD `6464900`（1.6 合并 + 升号 + 台账）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
+| 仓库主干 | `Rocktier/deeplog` `master` HEAD `e8c21b1`（1.6 提审台账）；1.5 合入路径 `#8`→`43dbccf`、`#12`（Card B 重建）→`ea6b4ef`、`#13`（Card E 重建）→`f3ff44d`，其后新增 ASC API 发版自动化 `3b14e35` |
 | 最新实测 CI | **5-job 全绿** `48261620945`（分支 `1.6-motion-polish`，代码即当前 master 1.6）+ master push CI `48282960594` 3/3 ✅；1.5 基线 5-job `47863371462` 全绿 |
 | 当前版本号 | `project.yml:85` 现为 `"1.6"`；`build 9` 已上传 `VALID`（`48286300881`，2026-12-09，release `48282977871` ✅）；下一个可用 build 号为 **`10`**（同版本重传才需要） |
 | 多语言现状 | App 内 **9 语**（289 词条/语，1.6 新增 `PROMISE KEPT`）；商店 **11 个 ASC 槽位**（9 语 + `es-MX` + 线上遗留的 `pl`） |
@@ -68,9 +68,17 @@
 5. **洞察图表逐帧生长（`InsightsView`）**
    - 进入 `Insights` 时，365 天热力图按列极轻错落淡入（每列 `0.015s`），近 12 个月柱状图从底平滑生长到位（`0.45s` spring）。
 
-#### 2. 其余 1.6 预备队列
+#### 2. 其余 1.7 / 长期高标准升级队列
+- **代码架构升级**：
+  - **Session 冷热分区归档与 iCloud 状态透明化**：随着老用户累计上万条 Session，引入按年分区聚合缓存，并在 Settings 显示明确的 iCloud 同步状态指示（消除换机同步焦虑）。
+  - **Live Activity 端到端状态机压测**：补全跨进程杀进程/超时边界测试。
+- **UI 与跨端体验**：
+  - **iPad / Apple Silicon Mac 双栏原生适配** + **Deep Mode OLED 纯黑沉浸省电模式**。
+  - **真机待验（含即将到货的 iPhone SE 2）**：Card 4 转场开合手感、浅↔深主题零白闪、1.6 新动效流畅度、4.7 寸小屏防裁切、德/西/法长词、CloudKit 双设备与 StoreKit 沙盒。
+- **产品独特亮点挖掘**：
+  - **「专注年轮 / 声波指纹」年度海报**：除热力图格子外，将全年专注时长映射成同心年轮或声波纹，打造年度级高审美晒单传播物。
+  - **Apple Watch 极简伴侣端（1.8/2.0）**：针对练琴、绘画、阅读等手机远离双手的场景，实现抬腕一键 Start / Pause。
 - **RTL 专项（单独立卡）**：`ar`。必须前置全界面 RTL 镜像审计（不可只靠静态断言）。
-- **用户侧真机待验**：Card 4 转场开合手感、浅↔深主题切换零白闪、德/西/法长词裁切、CloudKit 双设备同步与 StoreKit 真实沙盒四项。
 - **ASO v3 批处理已落地**：局部特写硬规则（零半截文字、零 TabBar/滚动条残影）已固化至 `scripts/compose-store-screenshots.swift`。
 
 ---
@@ -158,7 +166,8 @@
 - **ASC 网页交互**：中文界面遇空白弹窗时用 `page.cdp("Emulation.setLocaleOverride", {locale:"en-US"})` + 重载；表格行非 `<tr>` 时用搜索框过滤；DOM ref 跨轮易失效，点击前现场重取 snapshot；页面仅出 canvas 空壳时 reload 一次；脚本末必须 `await task.finish({ keep: [] })`。
 - **截图槽位**：1320×2868 仅能传 6.9"「带灵动岛的 iPhone（大显示屏）」槽位，单槽位硬上限 10 张。
 
-### 产品不可破红线（勿再议）
+### 产品与盈利不可破红线（勿再议）
+- **最严苛评审 & 盈利唯一准则**：所有后续版本与新功能必须以 **最严苛 App Store 评审 + 非中国大陆市场盈利最大化** 为唯一衡量标准，绝不迎合、不报喜不报忧，优先修补影响转化、留存与 ASO 获客的真实短板。
 - 商店名 `Deeplog - Practice Timer`（`Deeplog` 已被占）；App 内显示 `Deeplog`。
 - 8 款主题 ID 稳定勿改（默认 Blue Hour）。
 - Deep Mode 无暂停、离开即如实记中断；永远不做 streak 羞辱、徽章墙、排行榜、彩带、番茄钟。

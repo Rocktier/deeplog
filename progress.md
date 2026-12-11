@@ -1292,3 +1292,9 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 4. **submit** `48288057261`：审核备注已存在 → 新建提交单 `6858a79f-78f8-4b47-ac5f-dde3f14a56a2` → 1.6 已提交审核。
 5. **核验** `asc-status.yml` `48288194049`：**`1.6 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`**；1.5 `READY_FOR_SALE`；`build 9 | VALID`；IAP `APPROVED`。
 6. **下一步**：等审核（过审自动上线）；真机四项（转场手感、浅深零白闪、长词裁切、CloudKit/StoreKit 沙盒）；`ar` RTL 另立卡。
+
+## Session: 2026-12-12（1.6 等待审核 · 本机复核）
+
+1. 本机复跑：`CoreTests 107/107`、`DataTests 84/84`、`DeeplogUI swift build` 通过（scratch `/tmp/deeplog-verify`）。
+2. 状态：1.6 (build 9) `WAITING_FOR_REVIEW`；1.5 线上 `READY_FOR_SALE`；未做任何 ASC 操作。
+3. 台账修正：HANDOFF 主干 HEAD `6464900` → `e8c21b1`。
