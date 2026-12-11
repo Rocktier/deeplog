@@ -239,3 +239,56 @@ gh workflow run asc-status.yml --repo Rocktier/deeplog
 
 > `prepare` / `screenshots` 都是幂等的：重复跑只会把已有版本页重写一遍、截图集清空重传。
 > `ASC_VERSION` / `ASC_BUILD` 可用环境变量覆盖（默认 `1.5` / `8`）。
+
+
+---
+
+## 7. 代码级深度准备包（1.7+ 差异化功能亮点 & 极致动效规格 · 2026-12-12 源码审计）
+
+> **约束**：当前 `1.6 (build 9)` 正在 `WAITING_FOR_REVIEW`，以下全部落于 `1.7+` 分支，**勿在过审前改写 1.6 基线代码**。所有设计以「最严苛评审 + 非大陆盈利最大化」为唯一标准，且严守「无番茄钟、无 streak 羞辱、无徽章墙、无排行榜」红线。
+
+### A. 竞品空白功能亮点（直接基于现有 `PracticeSession` / `Aggregation` / `AVAudioEngine`）
+
+1. **「练习档案本 & 专注年轮」（Focus Series + Annual Rings）**
+   - **现状缺口**：`PracticeSession`（`Packages/DeeplogCore/Sources/DeeplogCore/Models.swift`）已记录 `focus`（练前意图）与 `note`（练后反思），但目前仅在明细行与 `MonthlyReview.highlightFocus` 零散展示，未形成纵向复盘价值。
+   - **代码方案**：
+     - `DeeplogCore/Aggregation.swift` 新增 `focusSeries(for projectId:)`：对标准化后的 `focus` 聚类，按时间线串联「同一曲目 / 同一技能点」的历次时长走势与反思笔记，形成**刻意练习复盘流**。
+     - `DeeplogCore/Aggregation.swift` 新增 `annualRings(year:sessions:)`：将全年 365 天每日时长映射为极坐标同心年轮数据；`DeeplogUI` 新增 `AnnualRingCanvas`，并在 `SharePosterView` 增加「年轮指纹」高审美导出卡。
+   - **盈利锚点**：作为 Pro 高客单价核心权益（可打印 PDF 年度/项目练习档案册 + 年轮海报），支撑海外音乐人/语言学习者/独立开发者群体从 `$6.99` 向 `$9.99–$12.99` 溢价。
+
+2. **「诚实深度矩阵」（Best-Hour Depth Matrix）**
+   - **现状缺口**：`Aggregation.dominantTimeOfDay` 当前仅输出单一标签，未利用 `startedAt` + `accumulatedSeconds` + `leftAppAt`。
+   - **代码方案**：在 `Aggregation.swift` 新增 `timeOfDayDepth(sessions:)`，按 `morning / afternoon / evening / lateNight` 四时段统计**平均单次持续时长**与 **Deep Mode 兑现率**（无数据时为 `nil`）。只呈现实证，不说教，帮助用户找出“一天中自己最能坐得住的时段”。
+
+3. **零体积合成声景 & 触觉节拍（`AmbientSoundEngine`）**
+   - **现状缺口**：`CompletionChime.swift` 已搭好 `AVAudioEngine` + `.ambient` + `.mixWithOthers` 管线，但仅用于结束提示音。
+   - **代码方案**：扩展 `Sources/DeeplogApp/CompletionChime.swift`（或拆 `AmbientSoundEngine.swift`），纯算法实时合成可选粉噪/轻雨白噪或 60BPM 低频机械节拍（0 音频文件体积、不抢用户音乐声道），配合 `Haptics.swift` 提供可选「整 15 分钟轻脉冲」物理感知。
+
+4. **灵动岛与多项目桌面小组件交互纵深**
+   - **现状缺口**：`DeeplogLiveActivity.swift` 灵动岛展开态尚无交互按钮；`WidgetSnapshot` 仅绑定单一 `currentProject`。
+   - **代码方案**：在 `DeeplogLiveActivity.swift` 展开态接入 `Button(intent: PauseSessionIntent())` / `FinishSessionIntent()`；Pro 开放 `SelectProjectWidgetIntent`（`AppIntents.swift`），允许用户为不同项目钉选独立桌面小组件。
+
+### B. 极致动效与视觉升级规格（精确到视图与手势）
+
+1. **Home → Timer 蓄力启动（Hold-to-Start）**：
+   - 将 `HomeView` 普通点击升级为可选/默认 `0.45s` 长按蓄力启动（外圈 `ImmersiveRing` `trim` 随按压填充 + `Haptics` 渐强脉冲），满格触发 `SessionRingMatch`（`Components.swift:224-237`）弹簧展开进入 `TimerView`，把“坐下来开始练习”做成物理快门仪式。
+2. **TimerView 运行态时间物理感**：
+   - 解决自由计时仅靠 1.4% 轨道呼吸的空洞感：在 `ImmersiveRing`（`Components.swift:30-135`）60 枚 `Canvas` 刻度上加入 `TimelineView(.animation(minimumInterval: 1/30))` 驱动的秒级微光游标（`reduceMotion` 下关闭，主计时数字保持 `monospacedDigit` 静止）。
+3. **Insights 图表可探索化（Scrubbing）**：
+   - `HeatmapView.swift`（目前 `.accessibilityElement(children: .ignore)` 无点击交互）支持点击/拖拽查看单日时长浮层气泡；`MonthlyTrendChart` / `WeekTrendChart` 支持长按十字准星 Scrub 游标 + `Haptics.selectionTick()`。
+4. **PaywallView 真实数据预览锚点**：
+   - 替代当前静态文字列表（`PaywallView.swift:36-69`），用用户已有历史数据实时渲染「模糊→清晰」365 天热力图缩略预览，直观展示“解锁后你的数据长什么样”。
+
+
+### C. 真机到位前可执行队列（Pre-Device Sprint · 不等 SE 2）
+
+> 严格在独立分支 `feat/1.7-prep` 推进，**绝不改动/覆盖正在审核的 `1.6 (build 9)` 主干**。
+
+1. **纯逻辑与单测先行（本机 `CoreTests` + `DataTests` 即可全验证）**：
+   - 在 `DeeplogCore/Aggregation.swift` 实现 `focusSeries(for:)`、`annualRings(year:sessions:)`、`timeOfDayDepth(sessions:)` 并补全单元测试。
+2. **纯 UI/动效与 CI 截图验证（GitHub Actions `ci.yml` 5-job）**：
+   - 实现 `AnnualRingCanvas`、`SharePosterView` 年轮模板、`HeatmapView` / 趋势图 Scrubbing 交互、`PaywallView` 真实热力图预览；跑 `ci.yml` 验证编译与截图产物。
+3. **1.6 审核追踪**：
+   - 定时或手动跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog` 关注 `1.6` 过审自动发布状态。
+4. **留待 SE 2 到货后实测（不可提前盲改手感参数）**：
+   - 1.6 真机四项（Card 4 转场、浅↔深零白闪、4.7 寸长词防裁切、CloudKit/StoreKit 沙盒）及 1.7 `Hold-to-Start` 触觉强度、`AVAudioEngine` 锁屏/后台声景混音。
