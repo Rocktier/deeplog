@@ -1298,3 +1298,12 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
 1. 本机复跑：`CoreTests 107/107`、`DataTests 84/84`、`DeeplogUI swift build` 通过（scratch `/tmp/deeplog-verify`）。
 2. 状态：1.6 (build 9) `WAITING_FOR_REVIEW`；1.5 线上 `READY_FOR_SALE`；未做任何 ASC 操作。
 3. 台账修正：HANDOFF 主干 HEAD `6464900` → `e8c21b1`。
+
+## Session: 2026-12-12（1.7 真机前纯逻辑 Sprint）
+
+1. 分支 `feat/1.7-prep`（`65f2e65`，master 未动）：新增 `DeeplogCore/FocusInsights.swift`
+   - `focusSeries(for:)`：focus 去空白/忽略大小写聚类，输出会话数、累计小时、最近练习时间与最近非空反思。
+   - `annualRings(year:)`：全年逐日小时数（含闰年），无练习日为 0，供极坐标年轮渲染。
+   - `timeOfDayDepth(days:)`：四时段平均单次分钟数与 Deep Mode 兑现/中断计数，无数据 ratio = nil。
+2. 单测新增 15 条；`CoreTests 122 passed / 0 failed`（本机 scratch `/tmp/deeplog-verify`）。
+3. 未做 UI 接线（AnnualRingCanvas / Scrubbing / Paywall 预览），按 HANDOFF §7 C.2 留在下一步。

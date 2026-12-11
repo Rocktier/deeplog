@@ -285,7 +285,7 @@ gh workflow run asc-status.yml --repo Rocktier/deeplog
 > 严格在独立分支 `feat/1.7-prep` 推进，**绝不改动/覆盖正在审核的 `1.6 (build 9)` 主干**。
 
 1. **纯逻辑与单测先行（本机 `CoreTests` + `DataTests` 即可全验证）**：
-   - 在 `DeeplogCore/Aggregation.swift` 实现 `focusSeries(for:)`、`annualRings(year:sessions:)`、`timeOfDayDepth(sessions:)` 并补全单元测试。
+   - ✅ 2026-12-12 已落地（分支 `feat/1.7-prep`，`65f2e65`）：`DeeplogCore/FocusInsights.swift` 新增 `focusSeries(for:)`、`annualRings(year:sessions:)`、`timeOfDayDepth(sessions:)`，覆盖聚类归一、全年 365 格、四时段平均时长与 Deep Mode 兑现率；`CoreTests` **122/122** 本机全绿。master 未动。
 2. **纯 UI/动效与 CI 截图验证（GitHub Actions `ci.yml` 5-job）**：
    - 实现 `AnnualRingCanvas`、`SharePosterView` 年轮模板、`HeatmapView` / 趋势图 Scrubbing 交互、`PaywallView` 真实热力图预览；跑 `ci.yml` 验证编译与截图产物。
 3. **1.6 审核追踪**：
