@@ -142,6 +142,24 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            #if os(iOS)
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                HStack {
+                    Text("Language")
+                        .foregroundStyle(.primary)
+                    Spacer()
+                    Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English")
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "arrow.up.forward")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            #endif
         } header: {
             Text("Appearance")
         }
