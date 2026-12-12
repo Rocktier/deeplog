@@ -14,7 +14,8 @@ struct PaywallView: View {
     @State private var errorText: String?
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 0) {
             HStack {
                 Spacer()
                 Button {
@@ -144,8 +145,10 @@ struct PaywallView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
+            }
         }
-        .background(theme.background)
+        .scrollBounceBehavior(.basedOnSize)
+        .background(theme.background.ignoresSafeArea())
         .alert("Purchase failed", isPresented: .init(
             get: { errorText != nil },
             set: { if !$0 { errorText = nil } }

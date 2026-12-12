@@ -46,6 +46,7 @@ struct SettingsView: View {
         .task { await checkiCloud() }
         .sheet(isPresented: $showGuidedAccess) {
             GuidedAccessSheet()
+                .applyTheme(theme)
         }
         .sheet(isPresented: .init(
             get: { csvURL != nil },
@@ -54,6 +55,7 @@ struct SettingsView: View {
             if let csvURL {
                 ActivityShareSheet(items: [csvURL])
                     .ignoresSafeArea()
+                    .applyTheme(theme)
             }
         }
         .sheet(isPresented: .init(
@@ -63,6 +65,7 @@ struct SettingsView: View {
             if let backupURL {
                 ActivityShareSheet(items: [backupURL])
                     .ignoresSafeArea()
+                    .applyTheme(theme)
             }
         }
         // 选中文件后只记 URL，真正的读盘与合并在 .task(id:) 里做：

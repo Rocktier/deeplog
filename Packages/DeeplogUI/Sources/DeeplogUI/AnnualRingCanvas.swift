@@ -114,15 +114,15 @@ public struct AnnualRingPoster: View {
             }
 
             AnnualRingCanvas(days: days, accent: accent, lineWidth: 2)
-                .frame(width: 560, height: 560)
-                .padding(20)
+                .frame(width: 460, height: 460)
+                .padding(16)
 
             HStack(spacing: 40) {
                 stat(value: formattedHours, label: "hours")
                 stat(value: "\(activeDays)", label: "active days")
             }
         }
-        .padding(56)
+        .padding(48)
         .frame(width: 640, height: 800)
         .background(background)
     }
