@@ -287,7 +287,8 @@ gh workflow run asc-status.yml --repo Rocktier/deeplog
 1. **纯逻辑与单测先行（本机 `CoreTests` + `DataTests` 即可全验证）**：
    - ✅ 2026-12-12 已落地（分支 `feat/1.7-prep`，`65f2e65`）：`DeeplogCore/FocusInsights.swift` 新增 `focusSeries(for:)`、`annualRings(year:sessions:)`、`timeOfDayDepth(sessions:)`，覆盖聚类归一、全年 365 格、四时段平均时长与 Deep Mode 兑现率；`CoreTests` **122/122** 本机全绿。master 未动。
 2. **纯 UI/动效与 CI 截图验证（GitHub Actions `ci.yml` 5-job）**：
-   - 实现 `AnnualRingCanvas`、`SharePosterView` 年轮模板、`HeatmapView` / 趋势图 Scrubbing 交互、`PaywallView` 真实热力图预览；跑 `ci.yml` 验证编译与截图产物。
+   - ✅ 2026-12-12（`b789f3d`）：`DeeplogUI/AnnualRingCanvas.swift` 已提供 `AnnualRingCanvas` 与 `AnnualRingPoster`，本机 `swift build --package-path Packages/DeeplogUI` 通过；尚未接入 App 页面。
+   - 剩余：分享海报接入年轮模板、`HeatmapView` / 趋势图 Scrubbing、`PaywallView` 真实热力图预览；接线后跑 `ci.yml` 验证截图。
 3. **1.6 审核追踪**：
    - 定时或手动跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog` 关注 `1.6` 过审自动发布状态。
 4. **留待 SE 2 到货后实测（不可提前盲改手感参数）**：

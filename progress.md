@@ -1307,3 +1307,10 @@ ko 没单独派发：韩语词条长度介于中英之间（App Name 16 / Subtit
    - `timeOfDayDepth(days:)`：四时段平均单次分钟数与 Deep Mode 兑现/中断计数，无数据 ratio = nil。
 2. 单测新增 15 条；`CoreTests 122 passed / 0 failed`（本机 scratch `/tmp/deeplog-verify`）。
 3. 未做 UI 接线（AnnualRingCanvas / Scrubbing / Paywall 预览），按 HANDOFF §7 C.2 留在下一步。
+
+## Session: 2026-12-12（1.7 UI 组件预研）
+
+1. 分支 `feat/1.7-prep`（`b789f3d`）：新增 `DeeplogUI/AnnualRingCanvas.swift`
+   - `AnnualRingCanvas`：全年逐日极坐标年轮，含 25/50/75/100% 参考环；空白天保留淡刻痕；受 `reduceMotion` 控制，无 `repeatForever`。
+   - `AnnualRingPoster`：640×800 分享卡（年份、年轮、总小时、活跃天数）。
+2. `swift build --package-path Packages/DeeplogUI` 本机通过；未接入 App 页面，未动 1.6 基线。
