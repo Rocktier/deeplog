@@ -293,3 +293,12 @@ gh workflow run asc-status.yml --repo Rocktier/deeplog
    - 定时或手动跑 `gh workflow run asc-status.yml --repo Rocktier/deeplog` 关注 `1.6` 过审自动发布状态。
 4. **留待 SE 2 到货后实测（不可提前盲改手感参数）**：
    - 1.6 真机四项（Card 4 转场、浅↔深零白闪、4.7 寸长词防裁切、CloudKit/StoreKit 沙盒）及 1.7 `Hold-to-Start` 触觉强度、`AVAudioEngine` 锁屏/后台声景混音。
+
+
+### D. 1.7 同源修复与 TestFlight 说明（2026-12-12）
+
+- **TestFlight 未更新说明**：`1.6 (build 9)` 仍在 `WAITING_FOR_REVIEW`，严守红线未在 `master` 打新包，故 TestFlight 仍停在旧版（如需让 SE 2 用 TestFlight 测 `1.6 build 9`，先在 ASC 检查 `build 9` 是否已分配给 Internal Testing Group）。
+- **分支 `feat/1.7-prep` 最新落盘**：
+  - `51f22bb`：同源 `applyTheme(_:followSystem:)` 覆盖根窗及全 App 14 处 `.sheet`（修复 `ContentView` `paywallContext` 与 `OnboardingView` 边界漏洞）；修 `AnnualRingCanvas` 防裁切、`DeepModeSheet` `[.medium, .large]` + `ScrollView`、`PaywallView` `ScrollView`。
+  - `0f8432b`：`PaywallView` 接入用户真实 30 天清晰 → 365 天模糊热力图预览；`InsightsView` 补齐 30 天截断点击弹墙与「专注年轮」卡片/海报预览（`CoreTests 122/122`、`DataTests 84/84`、`DeeplogUI`、`9 语 289 条`全绿）。
+- **下一 Agent 执行动作**：等待 `1.6` 过审后，在 `feat/1.7-prep` 补齐新增英文词条的 9 语翻译、完成图表 Scrubbing 与 SE 2 真机四项复测，再合并 `master` 发 `1.7`。
